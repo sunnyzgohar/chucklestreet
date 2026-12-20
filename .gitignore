@@ -1,0 +1,5 @@
+# renders, stills and contact sheets are build output - never committed
+out/
+__pycache__/
+*.pyc
+.env

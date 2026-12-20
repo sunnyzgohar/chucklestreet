@@ -1,0 +1,56 @@
+name: Render episode
+
+# Renders one episode on GitHub's servers (never on the owner's PC) and attaches the MP4 as a download.
+# Start it from the Actions tab -> "Render episode" -> Run workflow, and type the episode file name.
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode script in episodes/ (e.g. s01e04_the_peel.py)"
+        required: true
+        default: "s01e04_the_peel.py"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install ffmpeg and libsndfile
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Check the episode exists
+        env:
+          EP: ${{ inputs.episode }}
+        run: |
+          case "$EP" in *[!a-z0-9_.]*) echo "bad episode name: $EP"; exit 1;; esac
+          test -f "episodes/$EP"
+
+      - name: Render (4 parallel slices, then mix to -14 LUFS)
+        env:
+          EP: ${{ inputs.episode }}
+        run: |
+          cd episodes
+          python "$EP" --beats
+          python "$EP"
+
+      - name: Loudness check
+        run: |
+          for f in out/*.mp4; do
+            echo "$f"
+            ffmpeg -hide_banner -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:" | tail -2
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.episode }}-video
+          path: out/*.mp4
+          retention-days: 14
