@@ -1,0 +1,58 @@
+name: Publish to YouTube
+
+# Uploads Mr. Bowly Season 1 (publish/season1.py) to the Chuckle Street channel - titles, descriptions, tags,
+# thumbnails, playlist, publish times - on GitHub's servers, never the owner's PC. A run uploads at most
+# max_uploads episodes (the daily YouTube API allowance is shared with the owner's other two channels); the daily
+# run picks up whatever is still missing and does nothing once everything is up.
+on:
+  workflow_dispatch:
+    inputs:
+      max_uploads:
+        description: "Most episodes to upload in this run"
+        required: true
+        default: "1"
+      dry_run:
+        description: "Only show what would happen"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "30 8 * * *"   # 1:30 pm PKT, just after the daily API allowance resets
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install google-api-python-client google-auth
+
+      - name: Fetch the rendered episodes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python publish/season1.py --artifacts | while read -r run name; do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$name" -D videos || echo "could not fetch $name (run $run)"
+          done
+          find videos -name '*.mp4' -printf '%P  %s bytes\n' || true
+
+      - name: Publish
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          MAX_UPLOADS: ${{ inputs.max_uploads || '1' }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          case "$MAX_UPLOADS" in ''|*[!0-9]*) echo "max_uploads must be a number"; exit 1;; esac
+          python publish/youtube_publish.py --videos videos --max-uploads "$MAX_UPLOADS" $DRY_RUN
