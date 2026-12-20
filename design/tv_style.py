@@ -149,8 +149,8 @@ def bowly_tv(ink, x, y, fc=1, s=1.0, face=None, arms="down"):
     hat, hat_hi = (44, 46, 66), (86, 90, 122)
     pants, shoe = (52, 54, 72), (30, 30, 38)
     ink.d.ellipse([(x - 86 * s) * F, (y - 9 * s) * F, (x + 86 * s) * F, (y + 11 * s) * F], fill=(30, 36, 70, 52))
-    # back arm (behind the body)
-    shb, wrb = (X(-50), Y(-158)), ((X(-74), Y(-104)) if arms != "up" else (X(-84), Y(-262)))
+    # back arm (behind the body, hanging at his side)
+    shb, wrb = (X(-60), Y(-166)), ((X(-86), Y(-104)) if arms != "up" else (X(-92), Y(-266)))
     if arms == "belly":
         wrb = (X(-14), Y(-116))
     ink.tube(shb, wrb, 22 * s, coat_sh)
@@ -172,43 +172,43 @@ def bowly_tv(ink, x, y, fc=1, s=1.0, face=None, arms="down"):
     ink.shaded(hx, hy, 134 * s, 128 * s, skin, skin_sh)
     if f["blush"]:
         ink.ell(X(18), Y(-250), 26 * s, 14 * s, (246, 166, 150), line=False)
-    for ex, ew, eh in ((X(16), 28 * s, 36 * s), (X(44), 23 * s, 32 * s)):      # eyes (3/4 view)
-        eye(ink, ex, Y(-290 - f["raise_"]), ew, eh, f["lid"], f["lx"] * fc, f["ly"], f["closed"], skin, s=s)
-    for i, (ex, ln) in enumerate(((X(16), 30 * s), (X(44), 24 * s))):          # brows
-        tilt = f["brow"] * (1 if i == 0 else -1) * fc * 7 * s
-        brow(ink, ex, Y(-318 - f["raise_"] * 1.6), ln, tilt, s)
-    mo = f["mouth"]                                                            # mouth (under the moustache)
-    mx, my = X(44), Y(-226)
+    for ex, ew, eh in ((X(14), 30 * s, 38 * s), (X(44), 25 * s, 34 * s)):      # eyes (3/4 view)
+        eye(ink, ex, Y(-279 - f["raise_"]), ew, eh, f["lid"], f["lx"] * fc, f["ly"], f["closed"], skin, s=s)
+    for i, (ex, ln) in enumerate(((X(14), 34 * s), (X(44), 28 * s))):          # brows (below the hat brim)
+        tilt = f["brow"] * (1 if i == 0 else -1) * fc * 13 * s
+        brow(ink, ex, Y(-306 - f["raise_"] * 1.6), ln, tilt, s * 1.15)
+    mo = f["mouth"]                                                            # mouth (right under the moustache)
+    mx, my = X(44), Y(-231)
     if mo in ("open", "grin", "laugh"):
-        h = {"open": 30, "grin": 18, "laugh": 30}[mo] * s
-        w = {"open": 26, "grin": 40, "laugh": 42}[mo] * s
-        if mo == "open":
-            ink.ell(mx, my + h * 0.3, w, h, (96, 30, 40))
-            ink.ell(mx, my + h * 0.55, w * 0.6, h * 0.36, (226, 96, 108), line=False)
-        else:
+        if mo == "open":                                                       # a gasp
+            ink.ell(mx, my + 16 * s, 30 * s, 36 * s, (96, 30, 40))
+            ink.ell(mx, my + 26 * s, 18 * s, 12 * s, (226, 96, 108), line=False)
+        else:                                                                  # a big grin: teeth + tongue
+            w, h = (50 if mo == "grin" else 54) * s, (24 if mo == "grin" else 32) * s
             ink.chord(mx, my, w, h * 2, 0, 180, (96, 30, 40))
+            ink.ell(mx, my + h * 0.62, w * 0.52, h * 0.55, (226, 96, 108), line=False)
+            ink.chord(mx, my, w * 0.92, h * 0.9, 0, 180, (255, 255, 255))
             ink.arc(mx, my, w, h * 2, 0, 180, ink.lw * 0.7, ink.lc((96, 30, 40)) or (96, 30, 40))
-            ink.rrect(mx - w * 0.42, my - 2 * s, mx + w * 0.42, my + 7 * s, 3 * s, (255, 255, 255), line=False)
-            ink.ell(mx, my + h * 0.62, w * 0.5, h * 0.5, (226, 96, 108), line=False)
+            ink.line([(mx - w / 2, my), (mx + w / 2, my)], ink.lw * 0.7, ink.lc((96, 30, 40)) or (96, 30, 40))
     elif mo == "frown":
-        ink.arc(mx, my + 14 * s, 30 * s, 20 * s, 200, 340, 3.4 * s, (70, 40, 36))
+        ink.arc(mx, my + 16 * s, 34 * s, 22 * s, 200, 340, 3.6 * s, (70, 40, 36))
     elif mo == "smirk":
-        ink.line([(mx - 14 * s * fc, my + 4 * s), (mx + 12 * s * fc, my - 2 * s)], 3.4 * s, (70, 40, 36))
-        ink.line([(mx + 12 * s * fc, my - 2 * s), (mx + 17 * s * fc, my - 7 * s)], 3.0 * s, (70, 40, 36))
+        ink.line([(mx - 16 * s * fc, my + 8 * s), (mx + 12 * s * fc, my + 2 * s)], 3.6 * s, (70, 40, 36))
+        ink.line([(mx + 12 * s * fc, my + 2 * s), (mx + 19 * s * fc, my - 5 * s)], 3.2 * s, (70, 40, 36))
     else:
-        ink.arc(mx, my - 4 * s, 34 * s, 22 * s, 20, 160, 3.4 * s, (70, 40, 36))
+        ink.arc(mx, my - 2 * s, 40 * s, 26 * s, 20, 160, 3.6 * s, (70, 40, 36))
     for dx, w in ((30, 36), (58, 32)):                                         # a bushy moustache
         ink.ell(X(dx), Y(-242), w * s, 18 * s, (74, 52, 44), k=0.8)
     ink.ell(X(44), Y(-246), 26 * s, 14 * s, (74, 52, 44), line=False)
     ink.ell(X(54), Y(-264), 34 * s, 30 * s, (242, 174, 146), k=0.9)            # a proper nose
     ink.ell(X(59), Y(-271), 10 * s, 7 * s, (255, 228, 210), line=False)
-    ink.rrect(X(-48), Y(-382), X(52), Y(-326), 28 * s, hat)                    # the bowler
-    ink.rrect(X(-32), Y(-374), X(-20), Y(-346), 5 * s, hat_hi, line=False)
-    ink.rrect(X(-48), Y(-344), X(52), Y(-330), 2 * s, (255, 200, 60), k=0.6)
-    ink.ell(X(2), Y(-326), 152 * s, 22 * s, hat)
-    shf, wrf = (X(52), Y(-158)), (X(74), Y(-104))                              # front arm + glove
+    ink.rrect(X(-48), Y(-392), X(52), Y(-334), 28 * s, hat)                    # the bowler (sits ON the head)
+    ink.rrect(X(-32), Y(-384), X(-20), Y(-356), 5 * s, hat_hi, line=False)
+    ink.rrect(X(-48), Y(-352), X(52), Y(-338), 2 * s, (255, 200, 60), k=0.6)
+    ink.ell(X(2), Y(-334), 152 * s, 22 * s, hat)
+    shf, wrf = (X(62), Y(-166)), (X(88), Y(-104))                              # front arm + glove (at his side)
     if arms == "up":
-        wrf = (X(88), Y(-264))
+        wrf = (X(96), Y(-268))
     elif arms == "belly":
         wrf = (X(30), Y(-112))
     elif arms == "point":
