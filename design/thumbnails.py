@@ -22,10 +22,25 @@ EPISODES = {1: "s01e01_icy_step.py", 2: "s01e02_snow_shovel.py", 3: "s01e03_the_
 STEP = 4.0
 YELLOW, INK = (255, 214, 64), (30, 24, 32)
 
-# Chosen from the contact sheets. t = seconds; cam = None (camera as aired) or (zoom, dx, dy) centred on Bowly,
-# dx/dy in the 1600x900 logical units, measured from his feet; pos = where the words go.
-PICKS = {}
-BRAND = {}  # "avatar": dict(n, t, cam) - his face; "banner": dict(n, t, cam) - a wide street
+# Chosen from the contact sheets (2026-12-21): 3 candidates per episode, the best one is picked by eye afterwards.
+# t = seconds; cam = None (camera as aired), (zoom, dx, dy) centred on Bowly (dx/dy in the 1600x900 logical units,
+# measured from his feet; negative dx puts him right of centre) or ("abs", cx, cy, zoom); pos = where the words go.
+PICKS = {
+    1: [dict(t=213.0, cam=(1.8, -150, -185), text="FROZEN!", pos="left"),            # kettle -> ice block
+        dict(t=275.5, cam=(1.6, 120, -200), text="12 TRIES!", pos="top-right"),      # magnet catches Pidge
+        dict(t=156.5, cam=(1.8, -150, -170), text="OUCH!", pos="left")],             # tea-tray sledge crash
+    2: [dict(t=264.0, cam=(1.7, -150, -170), text="LATE!!", pos="left"),             # umbrella off the roof
+        dict(t=357.5, cam=(1.5, 150, -220), text="MISSED IT!", pos="top-left"),      # the bus, SPLOSH
+        dict(t=224.5, cam=(1.8, -150, -180), text="POOF!", pos="left")],             # vacuum the pigeons
+    3: [dict(t=318.0, cam=(1.25, 220, -320), text="BIGGER!", pos="top-left"),        # the giant snowman
+        dict(t=30.5, cam=(1.8, -120, -150), text="SQUASHED!", pos="left"),           # it rolls over him
+        dict(t=200.0, cam=(1.5, 60, -180), text="MY CARROT!", pos="top-left")],      # the chase with Biscuit
+    4: [dict(t=284.5, cam=(2.0, -150, -230), text="SPLAT!", pos="left"),             # cream cake on the doormat
+        dict(t=244.0, cam=None, text="THE CAKE!", pos="top-left"),                   # the stand-off with Pidge
+        dict(t=118.0, cam=(1.8, -150, -200), text="PARANOID!", pos="left")],         # the peel on his hat
+}
+BRAND = {"avatar": dict(n=1, t=21.0, cam=(3.2, 0, -280)),        # his face, close
+         "banner": dict(n=1, t=14.0, cam=("abs", 800, 450, 1.0))}  # the whole street
 
 
 def load(n):
@@ -41,9 +56,13 @@ def frame(mod, scene, t, cam=None):
     ep = mod.ep
     if cam is None:
         return ep.frame(scene, t)
-    zoom, dx, dy = cam
-    s = next(a for a in ep.actors if a.name == "bowly").state_at(t)
-    ep.shot_at = lambda _t: (s["x"] + dx, s["y"] + dy, zoom)  # instance attribute hides the method for one frame
+    if cam[0] == "abs":
+        view = (cam[1], cam[2], cam[3])
+    else:
+        zoom, dx, dy = cam
+        s = next(a for a in ep.actors if a.name == "bowly").state_at(t)
+        view = (s["x"] + dx, s["y"] + dy, zoom)
+    ep.shot_at = lambda _t: view  # an instance attribute hides the method for this one frame
     try:
         return ep.frame(scene, t)
     finally:
@@ -75,8 +94,8 @@ def contact(n):
     print("contact sheet:", OUT / f"S01E{n:02d}_contact.png", flush=True)
 
 
-def words(img, text, pos="top-left", scale=1.0):
-    """Big thumbnail words: yellow, thick dark outline, drop shadow. `text` may hold line breaks (\\n)."""
+def words(img, text, pos="top-left", scale=1.0, dy=0, colour=YELLOW):
+    """Big thumbnail words: thick dark outline, drop shadow. `text` may hold line breaks (\\n); dy shifts them down."""
     from PIL import ImageDraw, ImageFont
 
     d = ImageDraw.Draw(img)
@@ -92,15 +111,16 @@ def words(img, text, pos="top-left", scale=1.0):
         y0 = margin
     elif pos.startswith("bottom"):
         y0 = h - margin - lh * len(lines)
-    else:  # "center"
+    else:  # "left", "right", "center": middle of the height
         y0 = (h - lh * len(lines)) / 2
+    y0 += dy
     for i, s in enumerate(lines):
         tw = d.textlength(s, font=font)
         x = margin if pos.endswith("left") else (w - margin - tw if pos.endswith("right") else (w - tw) / 2)
         y = y0 + i * lh
         sh, st = max(4, size // 18), max(6, size // 14)
         d.text((x + sh, y + sh), s, font=font, fill=INK, stroke_width=st, stroke_fill=INK)
-        d.text((x, y), s, font=font, fill=YELLOW, stroke_width=st, stroke_fill=INK)
+        d.text((x, y), s, font=font, fill=colour, stroke_width=st, stroke_fill=INK)
 
 
 def make():
@@ -110,16 +130,21 @@ def make():
     if not PICKS:
         raise SystemExit("PICKS is empty - choose the moments from the contact sheets first")
     OUT.mkdir(parents=True, exist_ok=True)
+    made = {}  # (episode, letter) -> picture, for the review sheet
     wanted = sorted(set(PICKS) | {b["n"] for b in BRAND.values()})
     for n in wanted:
         mod, scene = load(n)
-        if n in PICKS:
-            p = PICKS[n]
-            img = frame(mod, scene, p["t"], p.get("cam")).resize((1280, 720), Image.LANCZOS)
-            img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.15)).enhance(1.06)
-            words(img, p["text"], p.get("pos", "top-left"))
-            img.save(OUT / f"S01E{n:02d}_thumbnail.jpg", quality=92)
-            print("thumbnail:", OUT / f"S01E{n:02d}_thumbnail.jpg", flush=True)
+        for letter, p in zip("ABC", PICKS.get(n, [])):
+            try:  # one bad candidate must not cost the others
+                img = frame(mod, scene, p["t"], p.get("cam")).resize((1280, 720), Image.LANCZOS)
+                img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.15)).enhance(1.06)
+                words(img, p["text"], p.get("pos", "top-left"))
+                name = OUT / f"S01E{n:02d}_thumb_{letter}.jpg"
+                img.save(name, quality=92)
+                made[(n, letter)] = img
+                print("thumbnail:", name, flush=True)
+            except Exception as e:  # noqa: BLE001 - report and carry on
+                print(f"S01E{n:02d} {letter} FAILED: {e!r}", flush=True)
         for kind, b in BRAND.items():
             if b["n"] != n:
                 continue
@@ -131,11 +156,30 @@ def make():
                     OUT / "channel_avatar_800.png")
             else:  # 2560 x 1440; only the middle 1546 x 423 shows on every device, so the words go there
                 img = ImageEnhance.Color(img).enhance(1.1)
-                words(img, "CHUCKLE STREET", "center", scale=0.62)
+                words(img, "CHUCKLE STREET", "center", scale=0.62, dy=-60)
+                words(img, "MR. BOWLY  |  NEW EPISODE EVERY SATURDAY", "center", scale=0.2, dy=95,
+                      colour=(255, 255, 255))
                 img.save(OUT / "channel_banner_2560x1440.jpg", quality=90)
             print(kind, "done", flush=True)
         del mod, scene
         gc.collect()
+
+    # review sheet: one row per episode, candidates A B C
+    from PIL import ImageDraw, ImageFont
+    tw, th, bar, top = 640, 360, 40, 60
+    rows = sorted(PICKS)
+    sheet = Image.new("RGB", (3 * tw, top + len(rows) * (th + bar)), (22, 24, 34))
+    d = ImageDraw.Draw(sheet)
+    big, small = ImageFont.truetype(FONT, 40), ImageFont.truetype(FONT, 28)
+    d.text((10, 8), "THUMBNAIL CANDIDATES  -  pick one per episode", font=big, fill=YELLOW)
+    for r, n in enumerate(rows):
+        for c, letter in enumerate("ABC"):
+            x, y = c * tw, top + r * (th + bar)
+            if (n, letter) in made:
+                sheet.paste(made[(n, letter)].resize((tw, th), Image.LANCZOS), (x, y))
+            d.text((x + 8, y + th + 4), f"EP {n}  {letter}", font=small, fill=(240, 240, 240))
+    sheet.save(OUT / "00_THUMB_CANDIDATES.png")
+    print("review sheet done", flush=True)
 
 
 def main():
