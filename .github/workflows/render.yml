@@ -44,7 +44,7 @@ jobs:
 
       - name: Loudness check
         run: |
-          for f in out/*.mp4; do
+          for f in $(find out -name "*.mp4"); do
             echo "$f"
             ffmpeg -hide_banner -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:" | tail -2
           done
@@ -52,5 +52,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.episode }}-video
-          path: out/*.mp4
+          path: out/**/*.mp4
           retention-days: 14
