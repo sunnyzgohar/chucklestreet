@@ -1,0 +1,64 @@
+name: Thumbnails
+
+# YouTube thumbnails and channel art from the episode code, on GitHub's servers (never on the owner's PC).
+#   contact : one sheet per episode with a frame every 4 s (to choose the moments) + each episode's beat list
+#   make    : the chosen thumbnails (PICKS in design/thumbnails.py) + channel avatar and banner
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "contact = sheets to choose moments, make = final thumbnails and channel art"
+        required: true
+        default: contact
+        type: choice
+        options: [contact, make]
+
+permissions:
+  contents: read
+
+jobs:
+  contact:
+    if: ${{ inputs.mode == 'contact' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install ffmpeg and libsndfile
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+      - run: pip install -r requirements.txt
+      - name: Contact sheet
+        env:
+          EPISODE: ${{ matrix.episode }}
+        run: python design/thumbnails.py --contact "$EPISODE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contact-${{ matrix.episode }}
+          path: out/thumbnails/*
+          retention-days: 3
+
+  make:
+    if: ${{ inputs.mode == 'make' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install ffmpeg and libsndfile
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+      - run: pip install -r requirements.txt
+      - name: Thumbnails and channel art
+        run: python design/thumbnails.py --make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thumbnails
+          path: out/thumbnails/*
+          retention-days: 14

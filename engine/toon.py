@@ -11,6 +11,7 @@ Methods from the saved catalogue: stickman-video-director "code engine", synctoo
 animation-principles, ECC audio-design (music ducked under dialogue), -14 LUFS rule (lemo-opuscar).
 """
 import math
+import os
 import random
 import re
 import subprocess
@@ -22,7 +23,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 OL = (40, 30, 35)
 FPS = 24
-OUT_W, OUT_H = 1280, 720
+# Episodes render at 1280x720. Stills for thumbnails and the channel banner can ask for more pixels
+# (design/thumbnails.py sets TOON_OUT=2560x1440 before importing the engine); everything below scales with F.
+OUT_W, OUT_H = (int(v) for v in os.environ.get("TOON_OUT", "1280x720").lower().split("x"))
 SS = 2
 F = OUT_W * SS / 1600                    # logical canvas is 1600 x 900
 RW, RH = int(1600 * F), int(900 * F)
