@@ -1,0 +1,79 @@
+name: AI model sheets
+
+# Round 2 of the AI look, on GitHub's servers (never on the owner's PC): Mr. Bowly with his look locked, in the two
+# styles the owner picked (1 classic TV cartoon, 8 chibi) - 3 full-body designs + 6 big expression close-ups per
+# style, drawn by SDXL + the 8-step SDXL-Lightning UNet on the CPU (design/ai_sheets.py, model code in
+# design/ai_draw.py). Everything comes back in the artifact "ai-model-sheets".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        # keep in step with JOBS in design/ai_sheets.py
+        job: [classic-design, classic-faces1, classic-faces2, chibi-design, chibi-faces1, chibi-faces2]
+    env:
+      HF_HOME: /mnt/hf
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Model cache on the big disk
+        run: sudo mkdir -p /mnt/hf && sudo chown "$USER" /mnt/hf
+
+      - name: Install the CPU image-model stack
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3"
+          pip install "diffusers>=0.30,<1" "transformers>=4.44,<5" "safetensors>=0.4" accelerate pillow numpy
+
+      - name: Draw
+        env:
+          JOB: ${{ matrix.job }}
+        run: python design/ai_sheets.py --job "$JOB"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sheet-${{ matrix.job }}
+          path: out/ai_sheets/*.png
+          retention-days: 3
+          if-no-files-found: error
+
+  sheets:
+    needs: draw
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sheet-*
+          merge-multiple: true
+          path: out/ai_sheets
+
+      - name: Model sheets
+        run: python design/ai_sheets.py --sheets out/ai_sheets
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-model-sheets
+          path: out/ai_sheets/*.png
+          retention-days: 7
