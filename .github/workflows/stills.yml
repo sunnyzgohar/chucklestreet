@@ -1,0 +1,56 @@
+name: Render stills
+
+# Preview images on GitHub's servers (never on the owner's PC): design explorations (design/*.py) and episode
+# checks (episodes/*.py --stills 12.5,40  |  --beats  |  --camera). Images come back as a downloadable artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script to run: design/<name>.py or episodes/<name>.py"
+        required: true
+        default: "design/tv_style.py"
+      args:
+        description: "Arguments, e.g. --stills 12.5,40 (empty for design scripts)"
+        required: false
+        default: ""
+
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install ffmpeg and libsndfile
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Check the request
+        env:
+          SCRIPT: ${{ inputs.script }}
+          ARGS: ${{ inputs.args }}
+        run: |
+          case "$SCRIPT" in design/*.py|episodes/*.py) ;; *) echo "only design/*.py or episodes/*.py"; exit 1;; esac
+          case "$SCRIPT $ARGS" in *[!a-zA-Z0-9_./,\ -]*) echo "unexpected characters"; exit 1;; esac
+          test -f "$SCRIPT"
+
+      - name: Run
+        env:
+          SCRIPT: ${{ inputs.script }}
+          ARGS: ${{ inputs.args }}
+        run: |
+          cd "$(dirname "$SCRIPT")"
+          python "$(basename "$SCRIPT")" $ARGS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: out/**/*.png
+          retention-days: 7
+          if-no-files-found: ignore
