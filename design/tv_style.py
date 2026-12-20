@@ -283,7 +283,7 @@ def lineup(ink_mode, shade, path, label):
     if ink_mode == "now":                                                      # today's characters, same staging
         p = T.Pen(layer)
         R.draw_biscuit(p, dict(R.BISCUIT_DEFAULT, x=620.0, y=float(BASE), facing=1, length=300.0, wag=1), {}, 0.0)
-        face = dict(lx=4, ly=0, smile=0.55, lid_l=0.15, lid_r=0.15, bl=0, br=0, smirk=0, til=0, tir=0, eye=1.0)
+        face = dict(T.NEUTRAL, lx=4.0, smile=0.55, lid_l=0.15, lid_r=0.15)    # the engine's full face set
         R.draw_bowly(p, dict(R.BOWLY_DEFAULT, x=900.0, y=float(BASE), facing=1), face, 0.0)
         R.draw_pidge(p, dict(R.PIDGE_DEFAULT, x=1325.0, y=float(BASE - 150), facing=-1), dict(lid_l=0.45), 0.0)
     else:
