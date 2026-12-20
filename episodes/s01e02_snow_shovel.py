@@ -29,10 +29,11 @@ import toon as T                               # noqa: E402
 from director import Episode, ease             # noqa: E402
 
 T.STYLE["mode"] = "flat"
-OUT = ROOT / "out"
+OUT = ROOT / "out" / "s01e02"
 NAME = "S01E02_Snow_Shovel"
 
 BASE, DOOR_X, GATE_X = S.BASE, S.DOOR_X, S.GATE_X
+HOME_DOOR = S.Door(*S.HOME_DOOR_TALL, label="1")     # his front door: really opens and shuts (see Door)
 LAMP_X, PERCH_Y = S.LAMP_X, S.PERCH_Y
 SNOW0, SNOW1 = 360.0, 1330.0          # the deep snow: from the doorstep to the gate
 DEEP = 130.0                          # waist-deep
@@ -118,8 +119,65 @@ def _fan(p, s, t):
     p.ell((x - 12, y - 162, x + 12, y - 138), (60, 64, 74), w=0)
 
 
+def _skis_ground(p, s, t):
+    """His skis, taken off and left lying by the door."""
+    x, y = s["x"], s["y"]
+    for dy in (0, -9):
+        p.line([(x - 100, y + dy), (x + 100, y + dy)], w=8, fill=(56, 118, 200))
+        p.line([(x + 96, y + dy), (x + 118, y + dy - 12)], w=8, fill=(56, 118, 200))
+
+
+def _stick(p, x, y, fc, t):
+    """What's left of the spare shovel after the SNAP: just its handle."""
+    p.line([(x - 40 * fc, y - 60), (x + 30 * fc, y + 70)], w=8, fill=(150, 104, 62))
+    p.poly([(x + 26 * fc, y + 62), (x + 36 * fc, y + 66), (x + 30 * fc, y + 76)], (230, 220, 200), w=0)
+
+
+def _fan_carried(p, x, y, fc, t):
+    """The big fan, hugged in front of him (being carried out of the house)."""
+    p.rect((x - 4, y - 10, x + 6, y + 70), (90, 96, 110), r=2, w=0)
+    p.rect((x - 30, y + 62, x + 34, y + 74), (70, 74, 86), r=4, w=0)
+    p.ell((x - 60, y - 70, x + 60, y + 40), (226, 230, 238), w=0)
+    for k in range(3):
+        ang = 0.3 + k * 2 * math.pi / 3
+        bx, by = x + 32 * math.cos(ang), y - 15 + 32 * math.sin(ang)
+        p.ell((bx - 20, by - 20, bx + 20, by + 20), (90, 150, 210), w=0)
+    p.ell((x - 11, y - 26, x + 11, y - 4), (60, 64, 74), w=0)
+
+
+def _ladder_carried(p, x, y, fc, t):
+    """The ladder, carried flat under his arm, sticking out both ends."""
+    p.rect((x - 150, y - 12, x + 150, y), (176, 128, 74), r=3, w=0)
+    for k in range(9):
+        rx = x - 140 + k * 35
+        p.rect((rx, y - 12, rx + 6, y), (120, 84, 46), r=1, w=0)
+
+
+def draw_blower(p, x, yb, fc, handle_from=None):
+    """The red snow-blower; (x, yb) = the middle of its base. handle_from = his hands (else a parked handle)."""
+    hx, hy = handle_from if handle_from else (x - 72 * fc, yb - 100)
+    p.line([(hx, hy), (x - 10 * fc, yb - 64)], w=6, fill=(60, 64, 74))
+    p.rect((x - 46, yb - 74, x + 46, yb - 8), (220, 58, 50), r=10, w=0)
+    p.ell((x + 30 * fc - 26, yb - 66, x + 30 * fc + 26, yb - 14), (40, 40, 48), w=0)
+    p.line([(x - 6 * fc, yb - 72), (x - 26 * fc, yb - 120), (x - 54 * fc, yb - 130)], w=12, fill=(200, 50, 44))
+    p.ell((x - 32, yb - 14, x - 12, yb + 6), (30, 30, 36), w=0)
+    p.ell((x + 12, yb - 14, x + 32, yb + 6), (30, 30, 36), w=0)
+
+
+def _blade(p, x, y, fc, t):
+    p.poly([(x - 26, y - 14), (x + 24, y - 18), (x + 28, y + 14), (x - 26, y + 12)], (204, 60, 52), w=0)
+
+
+R.PROPS["stick"] = _stick
+R.PROPS["blade"] = _blade
+R.PROPS["blower"] = lambda p, x, y, fc, t: draw_blower(p, x, y, fc)
+R.PROPS["skis_pair"] = lambda p, x, y, fc, t: _skis_ground(p, {"x": x, "y": y}, t)
+R.PROPS["fan_carried"] = _fan_carried
+R.PROPS["ladder_carried"] = _ladder_carried
+
 shovel_g = ep.actor("shovel", spun(_shovel_ground), PROP, is_prop=True, x=212.0, y=float(BASE - 2), spin=96.0,
                     visible=1)
+skis_g = ep.actor("skis", spun(_skis_ground), PROP, is_prop=True)
 case_g = ep.actor("case", spun(_case), PROP, is_prop=True)
 canister = ep.actor("canister", spun(_canister), PROP, is_prop=True)
 ladder = ep.actor("ladder", spun(_ladder), PROP, is_prop=True)
@@ -129,8 +187,57 @@ silences, galops, waltzes = [], [], []
 beats = {}
 marks = dict(door=[], wall=None, dig=[], sprays=[], lumps=[], caps=[], floured=[], watch=[], think=(0, 0),
              blade=None, blower=(0, 0), hose=(0, 0), tunnel=None, bus=None, snowman=None, arm=(0, 0),
-             white_pigeons=(0, 0), pidge_buried=(0, 0), snowhands=(0, 0), shovel_fall=None, fan=(0, 0))
+             white_pigeons=(0, 0), pidge_buried=(0, 0), snowhands=(0, 0), shovel_fall=None, fan=(0, 0),
+             flyers=[], hose_drop=None, blower_left=None)
 last = {"toss": 0.0}
+
+
+def fly(t0, dur, p0, p1, prop, h=-120.0, spin=0.0):
+    """Something thrown / yanked / dropped: drawn in FRONT of the characters while it's in the air."""
+    marks["flyers"].append((t0, t0 + dur, p0[0], p0[1], p1[0], p1[1], h, spin, prop))
+    return t0 + dur
+
+
+def bowly_point(s, dx, dy, oy=0.0):
+    """Scene position of a point on Bowly (local: facing right, feet at 0,0), following facing, squash, walk bob,
+    sitting, waist bend, tumble and lean exactly as rigs.draw_bowly draws him. Returns x, y, angle."""
+    x, y, fc = s["x"], s["y"], (1 if s["facing"] >= 0 else -1)
+    sx, sy, legs, lift = s["sx"], s["sy"], s["legs"], s["lift"]
+    low = s["sink"] + {"splits": 55 * s["splay"], "sit": 52.0, "kneel": 28.0}.get(legs, 0.0)
+    bob = -abs(math.sin(s["phase"])) * 7 if legs == "walk" else 0.0
+
+    def Q(a, b):
+        return x + a * sx * fc, y + (b - lift + (bob + low) * (b <= -45)) * sy
+    px, py = Q(dx, dy)
+    py += oy
+    rots, ang = [], 0.0
+    if abs(s.get("lean", 0.0)) >= 0.5:
+        rots.append((x, y, s["lean"] * fc))
+    if abs(s["rot"]) >= 0.01:
+        rots.append((x, y - 150 * sy - lift, s["rot"]))
+    if abs(s.get("bend", 0.0)) >= 0.5:
+        hx, hy = Q(0, -60)
+        rots.append((hx, hy, s["bend"] * fc))
+    for qx, qy, deg in reversed(rots):
+        a = math.radians(deg)
+        ddx, ddy = px - qx, py - qy
+        px, py = qx + ddx * math.cos(a) - ddy * math.sin(a), qy + ddx * math.sin(a) + ddy * math.cos(a)
+        ang += deg
+    return px, py, ang
+
+
+def hat_top(s):
+    r = 62 * (abs(s["sx"]) + s["sy"]) / 2
+    return bowly_point(s, 0, -262, oy=-(r - 18 + 52 + s["hat_lift"]))
+
+
+def hand(s, t=0.0):
+    """His front hand - where whatever he holds is drawn."""
+    fc = 1 if s["facing"] >= 0 else -1
+    sw = 13 * math.sin(s["phase"]) if s["legs"] == "walk" else 0
+    hx, hy = R._bowly_arm(s["arms"], 1, fc, sw, t, s["arm_phase"])
+    x, y, _ = bowly_point(s, hx, hy)
+    return x, y
 
 
 # ------------------------------------------------------------------ helpers
@@ -183,20 +290,65 @@ RUMMAGE = (("drop-item.wav", "impact-wood-light.wav", "coins-clink-sequence.wav"
            ("impact-wood-light.wav", "coin-clink.wav", "impact-soft-3.wav"))
 
 
-def at_door(a, t, sound="drop-item.wav", **kv):
-    """CUT: a moment later - crashing about inside the house... and out he comes with the next bright idea,
-    showing it off to us first."""
-    a.at(t).set(visible=0)
-    ep.shot(t, "hold", cut=True, cx=600, cy=450, zoom=1.25)
+def wade(a, to_x, speed=110.0, arms=None, rate=12.0):
+    """Walk - wading (crunch, crunch) wherever the deep snow is. Busy hands stay busy after the walk."""
+    if abs(to_x - a.st["x"]) < 2:
+        return a
+    n0 = len(a.steps)
+    a.walk(to_x, speed=speed, arms=arms or "swing", rate=rate)
+    for st in a.steps[n0:]:
+        if SNOW0 <= a.state_at(st)["x"] <= SNOW1:
+            ep.cue(st, C.scrape(0.18), 0.25)
+    if arms:
+        a.set(arms=arms)
+    return a
+
+
+def go_inside(a, shut=True, speed=120.0):
+    """Back through his own snow trench to the front door: hand to the handle, the door swings open, he steps in
+    BEHIND the frame and pulls it shut. Whatever he's holding goes in with him."""
+    arms = a.st["arms"] if a.st["prop"] else None
+    if a.st["legs"] in ("sit", "kneel", "splits"):
+        A.stand_up(ep, a, 0.5)
+    if a.st["legs"] != "stand" or abs(a.st["rot"]) > 0.1:
+        a.pose(0.2, legs="stand", rot=0.0)
+    wade(a, HOME_DOOR.cx, speed=speed, arms=arms)
+    if HOME_DOOR.amount(a.t) < 0.5:
+        a.pose(0.22, arms=arms or "reach")
+        HOME_DOOR.set(a.t, 1.0, 0.45)
+        ep.cue(a.t, C.creak(0.45), 0.4)
+        a.wait(0.4)
+    HOME_DOOR.inside.append([a.t, None])
+    a.pose(0.45, "inout", sx=0.82, sy=0.82, y=a.st["y"] - 14.0)
+    if shut:
+        HOME_DOOR.set(a.t, 0.0, 0.4)
+        ep.cue(a.t + 0.36, "stamp-thud.wav", 0.4)
+        a.wait(0.42)
+    a.set(visible=0)
+    HOME_DOOR.inside[-1][1] = a.t
+    return a.set(sx=1.0, sy=1.0, y=a.st["y"] + 14.0)
+
+
+def door_trip(a, t, sound="drop-item.wav", shut_after=True, **kv):
+    """Off he wades to the house, in through the door (it shuts), a crash about inside... and out he comes with
+    the next bright idea (the door shuts behind him), showing it off to us first."""
+    later(a, t)
+    if abs(a.st["x"] - HOME_DOOR.cx) > 260:
+        follow(a.t, ease_s=0.6)
+    go_inside(a)
+    t_in = a.t
+    ep.shot(t_in - 0.5, "hold", cx=620, cy=450, zoom=1.18, ease=0.6)
     sounds = RUMMAGE[int(t * 3) % 3]
     for k, snd in enumerate(sounds):
-        ep.cue(t + 0.3 + 0.5 * k, snd, 0.35)
-    ep.cue(t + 0.3 + 0.5 * len(sounds), sound, 0.35)
-    st = dict(visible=1, x=float(DOOR_X), y=float(BASE), facing=1, legs="stand", arms="down", prop="", rot=0.0,
-              lift=0.0, sx=1.0, sy=1.0, bend=0.0, sink=0.0, lean=0.0, mittens=0, rackets=0, skis=0, stars=0)
+        ep.cue(t_in + 0.3 + 0.5 * k, snd, 0.35)
+    ep.cue(t_in + 0.3 + 0.5 * len(sounds), sound, 0.35)
+    st = dict(legs="stand", arms="down", prop="", rot=0.0, lift=0.0, bend=0.0, sink=0.0, lean=0.0, mittens=0,
+              rackets=0, skis=0, stars=0)
     st.update(kv)
-    a.wait(0.9 + 0.5 * len(sounds)).set(**st).face(**A.SMUG)
-    a.walk(340.0, speed=90, arms=st.get("arms", "down")).set(arms=st.get("arms", "down"))
+    A.come_out(ep, a, HOME_DOOR, t=t_in + 0.6 + 0.5 * len(sounds), shut=shut_after, **st)
+    a.face(**A.SMUG)
+    busy = st["arms"] if (st["prop"] or st["arms"] != "down") else None
+    wade(a, 340.0, speed=90, arms=busy)
     return A.smug_to_camera(ep, a, 0.9)
 
 
@@ -273,7 +425,7 @@ ep.shot(0.0, "hold", cx=800, cy=450, zoom=1.0)
 ep.cue(INTRO, "whoosh-long-2s.wav", 0.25)
 ep.cue(INTRO + 1.8, "whoosh-long-2s.wav", 0.2)
 OPEN = 9.0
-marks["door"].append((OPEN, True))
+HOME_DOOR.set(OPEN - 0.3, 1.0, 0.4)                                   # the door swings in... onto a wall of snow
 ep.shot(OPEN - 1.0, "hold", cx=540, cy=460, zoom=1.45, ease=1.0)
 ep.cue(OPEN - 0.6, "bell-ding.wav", 0.15)                             # (an alarm clock, somewhere inside)
 ep.cue(OPEN, C.creak(), 0.5)
@@ -286,11 +438,23 @@ ep.cue(SHOVE, C.zip_up(0.3), 0.3)
 ep.cue(SHOVE + 0.45, C.thwump(), 0.6)
 ep.cue(SHOVE + 0.45, "dry-thud.wav", 0.4)
 spray(SHOVE + 0.45, 0.8, 440.0, BASE - 20, (-150, 250), (-260, -80), n=16, size=10, seed=2)
-bowly.at(SHOVE).set(visible=1, arms="push").face(**F(A.DETERMINED, lx=4))
-bowly.wait(0.6).pose(0.25, arms="down").face(**A.CONTENT)
-bowly.walk(330.0, speed=90)
+HOME_DOOR.inside.append([SHOVE, SHOVE + 1.05])                       # (still in the doorway, behind the frame)
+bowly.at(SHOVE).set(visible=1, x=HOME_DOOR.cx, y=BASE - 14.0, sx=0.82, sy=0.82, arms="push",
+                    facing=1).face(**F(A.DETERMINED, lx=4))
+bowly.wait(0.6).pose(0.45, "inout", sx=1.0, sy=1.0, y=float(BASE), x=HOME_DOOR.cx + 44.0,
+                     arms="down").face(**A.CONTENT)                   # ...and out he steps
+bowly.set(facing=-1).pose(0.22, arms="reach")                         # pulls the door shut behind him
+HOME_DOOR.set(bowly.t, 0.0, 0.4)
+ep.cue(bowly.t + 0.36, "stamp-thud.wav", 0.4)
+bowly.wait(0.42)
+A.pick_up(ep, bowly)                                                  # ...sets his briefcase down by the door
+CASE_STAND = bowly.st["x"]
+CASE_X, _cy = hand(bowly.st)
 bowly.set(prop="")
-case_g.at(bowly.t).set(visible=1, x=252.0, y=float(BASE - 40))
+case_g.at(bowly.t).set(visible=1, x=CASE_X, y=float(BASE - 42))
+ep.cue(bowly.t, "impact-soft-3.wav", 0.25)
+A.straighten(ep, bowly)
+bowly.set(facing=1)
 check_watch(bowly, 52)                                                # 7:52
 bowly.face(**F(A.CONTENT, lx=7, ly=-2)).wait(0.4)
 SIGN = beats["the bus stop, 8:00"] = bowly.t
@@ -453,14 +617,18 @@ bowly.wait(2.0)
 
 # ------------------------------------------------------------------ ATTEMPT 4: Pidge steals the shovel
 A4 = beats["attempt 4: Pidge steals the shovel"] = bowly.t
-bowly.set(prop="").pose(0.3, arms="tip")                               # puts it down to wipe his hat...
-shovel_g.at(bowly.t - 0.3).set(visible=1, x=bowly.st["x"] + 96.0, y=float(BASE - 4), spin=0.0)
+bowly.pose(0.25, arms="reach")                                         # lays it on the snow...
+SH4 = bowly.st["x"] + 96.0
+bowly.set(prop="")
+shovel_g.at(bowly.t).set(visible=1, x=SH4, y=float(TOP + 2), spin=0.0)
+ep.cue(bowly.t, "drop-item.wav", 0.2)
+bowly.pose(0.3, arms="tip")                                            # ...to wipe his hat
 ep.cue(bowly.t, C.shaker(2), 0.3)
 spray(bowly.t, 0.6, bowly.st["x"], BASE - 350, (-120, 120), (-160, -40), n=9, size=9, seed=21)
 bowly.pose(0.3, arms="down").face(**A.CONTENT)
 SWOOP = bowly.t - 0.4
 later(pidge, SWOOP - 1.2)
-A.pidge_fly(ep, pidge, bowly.st["x"] + 150.0, float(BASE - 4), 1.2, -60)   # ...SWOOP
+A.pidge_fly(ep, pidge, SH4 + 54.0, float(TOP), 1.2, -60)               # ...SWOOP (beak right on the shovel)
 pidge.set(facing=-1, carry="shovel").face(lid_l=0.5)
 shovel_g.at(pidge.t).set(visible=0)
 ep.cue(pidge.t, C.boop(700, 1200, 0.1), 0.35)
@@ -552,23 +720,31 @@ silences.append((BLAST + 2.2, BLAST + 5.0))
 bowly.wait(1.4).pose(0.3, arms="down").face(**A.DEADPAN).wait(1.8)  # snowed under. By the neighbour.
 ep.cue(bowly.t, C.shaker(3), 0.35)
 bowly.pose(0.12, x=bowly.st["x"] + 5).pose(0.12, x=bowly.st["x"] - 5).pose(0.12, x=bowly.st["x"])
-check_watch(bowly.set(prop=""), 54)                                   # 7:54
+bowly.set(facing=1).pose(0.25, arms="reach")                          # (the shovel goes down on the snow)
+SH5 = bowly.st["x"] + 110.0
+bowly.set(prop="")
+shovel_g.at(bowly.t).set(visible=1, x=SH5, y=float(TOP + 2), spin=0.0)
+ep.cue(bowly.t, "drop-item.wav", 0.2)
+check_watch(bowly, 54)                                                # 7:54
 
 # ------------------------------------------------------------------ ATTEMPT 6: mittens
 A6 = beats["attempt 6: frozen fingers, mittens"] = bowly.t
 bowly.pose(0.3, arms="watch").face(**F(A.ALARM, ly=4))                # his fingers... frozen
 ep.cue(bowly.t, C.hiss(0.5), 0.25)
 ep.cue(bowly.t + 0.6, C.hiss(0.5), 0.25)
-bowly.wait(1.2).set(mittens=1).pose(0.3, arms="shrug").face(**A.SMUG)   # MITTENS. Toasty.
+bowly.wait(0.8).pose(0.22, arms="pocket")                            # (from his coat pocket...)
+ep.cue(bowly.t, "paper-shuffle.wav", 0.25)
+bowly.wait(0.15).set(mittens=1).pose(0.3, arms="shrug").face(**A.SMUG)   # MITTENS. Toasty.
 ep.cue(bowly.t, C.boop(500, 900, 0.1), 0.35)
 bowly.wait(0.8)
 for k in range(3):                                                    # ...but he can't grip a thing
-    bowly.set(prop="shovel", arms="hold").wait(0.4)
-    bowly.set(prop="")
-    ep.cue(bowly.t, "drop-item.wav", 0.35)
-    shovel_g.at(bowly.t).set(visible=1, x=bowly.st["x"] + 110.0, y=TOP + 2.0, spin=50.0).pose(0.25, "in", spin=-8.0)
-    bowly.face(**F(A.ANNOYED, ly=5)).wait(0.45)
+    bowly.pose(0.25, arms="pick", bend=10.0).face(**F(A.DETERMINED, ly=5))   # picks it up off the snow...
     shovel_g.at(bowly.t).set(visible=0)
+    bowly.set(prop="shovel").pose(0.2, arms="hold", bend=0.0).wait(0.3)
+    bowly.set(prop="")                                                 # ...and it slips straight out
+    ep.cue(bowly.t, "drop-item.wav", 0.35)
+    shovel_g.at(bowly.t).set(visible=1, x=SH5, y=TOP - 40.0, spin=50.0).pose(0.25, "in", spin=-8.0, y=TOP + 2.0)
+    bowly.face(**F(A.ANNOYED, ly=5)).wait(0.45)                      # (and there it stays)
 bowly.face(**A.DETERMINED).pose(0.3, arms="dig")                      # fine - with his HANDS then
 ep.cue(bowly.t, C.scrape(0.3), 0.4)
 bowly.wait(0.4).pose(0.35, "out", arms="shrug")
@@ -578,12 +754,15 @@ bowly.face(**A.DEADPAN).wait(0.9)
 ep.cue(bowly.t, C.poof(), 0.5)                                        # clap. poof.
 bowly.pose(0.15, arms="push")
 spray(bowly.t, 0.8, bowly.st["x"] + 100, BASE - 170, (-220, 220), (-300, -60), n=16, size=10, seed=41)
-bowly.pose(0.25, arms="down").set(mittens=0).wait(0.6)
+bowly.pose(0.25, arms="down").wait(0.3).pose(0.22, arms="pocket")   # (mittens back in the pocket)
+ep.cue(bowly.t, "paper-shuffle.wav", 0.25)
+bowly.set(mittens=0).pose(0.22, arms="down").wait(0.4)
 
 # ------------------------------------------------------------------ ATTEMPT 6b: the hairdryer
 A6B = beats["attempt 6b: hairdryer"] = bowly.t
 idea(bowly, ("F6", "A6"))
-at_door(bowly, bowly.t + 0.3, sound=C.boop(500, 800, 0.1), prop="hairdryer", arms="hold")
+door_trip(bowly, bowly.t + 0.3, sound=C.boop(500, 800, 0.1), shut_after=False, prop="hairdryer", arms="hold")
+# (the door stays open: the flex runs back inside, to the socket)
 marks["cord"] = (bowly.t, None)
 DRY = bowly.t
 ep.cue(DRY, C.vacuum(3.4, 0.3), 0.3)                                  # whirrrr
@@ -599,10 +778,13 @@ bowly.wait(0.3).face(**A.DETERMINED).pose(0.3, "in", x=500.0)          # a good 
 PLUG = bowly.t
 ep.cue(PLUG, "pop-1.wav", 0.6)                                        # ...pop: the plug, inside
 marks["cord"] = (marks["cord"][0], PLUG + 0.5)
+hd_ = hand(bowly.st)
 bowly.set(prop="").face(**F(A.ALARM, eye=1.2))
-lump(PLUG + 0.1, 0.45, bowly.st["x"] + 70, BASE - 150, float(DOOR_X), BASE - 120.0, h=-60, size=14)   # ZIP - gone
-ep.cue(PLUG + 0.1, C.zip_up(0.3), 0.45)
+fly(PLUG + 0.1, 0.45, hd_, (HOME_DOOR.cx - 10.0, BASE - 130.0), "hairdryer", h=-60, spin=-300)   # ZIP - yanked
+ep.cue(PLUG + 0.1, C.zip_up(0.3), 0.45)                                                         # back indoors
+HOME_DOOR.set(PLUG + 0.55, 0.0, 0.2)                                   # ...and the door SLAMS behind it
 ep.cue(PLUG + 0.6, "impact-soft-2.wav", 0.4)
+ep.cue(PLUG + 0.72, "stamp-thud.wav", 0.5)
 ep.cue(PLUG + 0.9, C.xylo(C.hz("C7"), 0.6), 0.3)                     # ...and the puddle freezes. Tink.
 bowly.wait(1.0).face(**F(A.DEADPAN, ly=6)).wait(0.6)
 bowly.face(**F(A.ALARM, ly=6)).pose(0.4, "linear", legs="walk", arms="windmill", phase=bowly.st["phase"] + 14)
@@ -617,7 +799,7 @@ A.stand_up(ep, bowly, 0.5)
 
 # ------------------------------------------------------------------ ATTEMPT 7: stuck... SNAP
 A7 = beats["attempt 7: stuck... SNAP"] = bowly.t
-at_door(bowly, bowly.t + 0.2, sound="impact-wood-light.wav", prop="shovel", arms="hold")   # the spare shovel
+door_trip(bowly, bowly.t + 0.2, sound="impact-wood-light.wav", prop="shovel", arms="hold")   # the spare shovel
 bowly.walk(450.0, speed=80, arms="hold").set(arms="hold")
 bowly.pose(0.3, arms="reach")
 bowly.set(prop="shovel_dig", arms="dig").face(**A.DETERMINED)         # jams it in...
@@ -631,14 +813,16 @@ SNAP = bowly.t
 ep.cue(SNAP, "pop-2.wav", 0.7)
 ep.cue(SNAP, "impact-wood-light.wav", 0.6)
 marks["blade"] = (SNAP, bowly.st["x"] + 150.0)
-bowly.set(prop="", sy=1.0, arms="up").face(**F(A.ALARM, eye=1.3))
+bowly.set(prop="stick", sy=1.0, arms="up").face(**F(A.ALARM, eye=1.3))   # (the handle stays in his hand)
 bowly.arc(0.45, bowly.st["x"] - 70.0, float(BASE), -70, legs="sit")
 ep.cue(bowly.t, C.bonk(), 0.6)
 floomp(bowly)
-bowly.set(arms="down").face(**A.DEADPAN).wait(1.2)                    # (just a stick now)
+bowly.set(arms="hold").face(**F(A.DEADPAN, lx=4, ly=2)).wait(1.2)    # (just a stick now)
 bowly.pose(0.25, arms="up").face(**F(A.ANNOYED, lx=7))
 TOSS = bowly.t
-lump(TOSS, 1.0, bowly.st["x"] + 20, BASE - 380.0, 1720.0, 400.0, h=-160, size=12)   # he flings the stick away...
+hd_ = hand(bowly.st)
+bowly.set(prop="")
+fly(TOSS, 1.0, hd_, (1720.0, 400.0), "stick", h=-160, spin=720)      # he flings the stick away...
 ep.cue(TOSS, "whoosh-short.wav", 0.35)
 ep.cue(TOSS + 1.05, "impact-wood-light.wav", 0.3)
 ep.cue(TOSS + 1.15, C.boop(240, 160, 0.3), 0.45)                     # ...over the fence. OW!
@@ -649,7 +833,7 @@ bowly.wait(1.5)
 # ------------------------------------------------------------------ ATTEMPT 8: a broom
 A8 = beats["attempt 8: a broom"] = bowly.t
 idea(bowly, ("D6", "A6"))
-at_door(bowly, bowly.t + 0.3, prop="broom", arms="sweep")
+door_trip(bowly, bowly.t + 0.3, prop="broom", arms="sweep")
 bowly.set(arms="sweep").face(**A.DETERMINED)
 SWEEP = bowly.t
 ep.cue(SWEEP, C.drumroll(2.2), 0.25)
@@ -668,10 +852,10 @@ bowly.face(**A.DEADPAN).wait(1.8)
 # ------------------------------------------------------------------ ATTEMPT 9: the snow-blower
 A9 = beats["attempt 9: snow-blower"] = bowly.t
 idea(bowly, ("C6", "E6", "G6"))
-at_door(bowly, bowly.t + 0.3, sound=C.clank(), arms="grip")
-BL0 = bowly.t
+door_trip(bowly, bowly.t + 0.3, sound=C.clank(), arms="grip")       # (pushing the snow-blower out of the door)
+BL0 = HOME_DOOR.inside[-1][0]
 marks["blower"] = (BL0, None)
-ep.shot(BL0, "hold", cx=660, cy=450, zoom=1.25, ease=0.6)
+ep.shot(bowly.t, "hold", cx=660, cy=450, zoom=1.25, ease=0.6)
 bowly.wait(0.5)
 for k in range(2):                                                    # pull... cough. pull... cough.
     ep.cue(bowly.t, C.pull_cord(), 0.5)
@@ -691,7 +875,8 @@ for k in range(14):                                                   # it eats 
           seed=70 + k, grav=520)
 END_RUN = bowly.t
 ep.cue(END_RUN, C.sputter(1.2), 0.5)
-marks["blower"] = (BL0, END_RUN + 1.3)
+marks["blower"] = (BL0, END_RUN)                                      # it stalls - and stays where it stopped
+marks["blower_left"] = (END_RUN, bowly.state_at(END_RUN)["x"] + 96.0)
 bowly.pose(0.4, lean=0.0, legs="stand").face(**F(A.BLISS)).wait(0.6)
 bowly.set(facing=-1).face(**F(A.CONTENT, lx=-4)).wait(0.4)            # looks back at his lovely path...
 bowly.face(**F(A.DEADPAN, lx=0)).wait(1.8)                            # ...which isn't there.
@@ -704,10 +889,14 @@ bowly.wait(1.8)
 # ------------------------------------------------------------------ ATTEMPT 9b: a big fan (the neighbour strikes back)
 A9B = beats["attempt 9b: a big fan"] = bowly.t
 idea(bowly, ("D6", "G6"))
-at_door(bowly, bowly.t + 0.3, sound="impact-wood-light.wav")
-fan.at(bowly.t).set(visible=1, x=372.0, y=float(BASE), spin=0.0)
+door_trip(bowly, bowly.t + 0.3, sound="impact-wood-light.wav", prop="fan_carried", arms="carry")   # (the big fan)
+A.pick_up(ep, bowly, 0.4)                                              # sets it down on the snow...
+FAN_X = hand(bowly.st)[0]
+bowly.set(prop="")
+fan.at(bowly.t).set(visible=1, x=FAN_X, y=float(TOP), spin=0.0)
 ep.cue(bowly.t, "impact-soft-2.wav", 0.35)
-bowly.walk(300.0, speed=60).set(facing=1).pose(0.2, arms="reach").pose(0.2, arms="down")
+A.straighten(ep, bowly)
+bowly.pose(0.2, arms="reach").pose(0.2, arms="down")                   # ...and switches it on
 FAN = bowly.t
 ep.cue(FAN, "click-sharp.wav", 0.5)
 ep.cue(FAN + 0.1, C.motor(3.6, 92.0, rough=0.2), 0.3)                 # whirrrrr
@@ -715,6 +904,7 @@ marks["fan"] = (FAN, FAN + 3.6)
 for k in range(14):                                                    # the snow just blows away...
     spray(FAN + 0.25 * k, 1.4, 440.0 + 45 * k, TOP + 6, (380, 720), (-260, -60), n=6, size=10, seed=400 + k, grav=380)
 dig(FAN + 0.3, 362.0, 1040.0, 0.15, 3.0)
+fan.at(FAN + 0.3).pose(3.0, "inout", y=BASE - 20.0)                   # (settling as the snow under it blows away)
 bowly.face(**F(A.BLISS)).pose(0.3, arms="hips").wait(2.6)              # ...over the fence. Next door.
 NB = beats["the neighbour strikes back"] = FAN + 3.4
 ep.cue(NB, C.motor(3.0, 52.0), 0.45)                                   # ...VROOOM (next door)
@@ -722,7 +912,7 @@ for k in range(8):
     spray(NB + 0.3 + k * 0.25, 1.5, 1640.0, 400.0, (-760, -480), (-200, -40), n=13, size=13, seed=430 + k, grav=380)
 dig(NB + 0.8, 362.0, 1250.0, 1.0, 1.8)
 later(bowly, NB + 0.4).face(**F(A.ALARM, eye=1.3, lx=7)).pose(0.4, arms="up")
-fan.at(NB + 1.4).pose(0.3, "in", spin=-80.0, y=float(BASE - 30))       # the fan goes over
+fan.at(NB + 1.4).pose(0.3, "in", spin=80.0, y=float(BASE - 30))        # the fan goes over (into the snow)
 marks["floured"].append((NB + 1.6, NB + 6.0))
 silences.append((NB + 2.4, NB + 5.6))
 bowly.wait(1.6).pose(0.3, arms="down").face(**A.DEADPAN).wait(1.8)
@@ -731,9 +921,10 @@ bowly.wait(1.5)
 
 # ------------------------------------------------------------------ ATTEMPT 10: the vacuum cleaner (and the flock)
 A10 = beats["attempt 10: vacuum cleaner"] = bowly.t
-at_door(bowly, bowly.t, prop="hose", arms="dig")
-canister.at(bowly.t).set(visible=1, x=250.0, y=float(BASE), sz=1.0)
-marks["hose"] = (bowly.t, None)
+door_trip(bowly, bowly.t, prop="hose", arms="dig")                     # the vacuum cleaner...
+C0 = HOME_DOOR.inside[-1][0]
+canister.at(C0 + 0.55).set(visible=1, x=HOME_DOOR.cx, y=float(BASE), sz=0.82).pose(0.45, x=250.0, sz=1.0)   # ...rolls
+marks["hose"] = (C0 + 0.55, None)                                     # out of the door behind him on its hose
 VAC = bowly.t + 0.3
 ep.cue(VAC, C.vacuum(4.2), 0.4)
 follow(VAC, ease_s=0.5)
@@ -772,10 +963,10 @@ canister.at(SUCK).pose(2.4, "in", sz=2.4)
 BANG = beats["POOF"] = SUCK + 2.6
 ep.cue(BANG, C.poof(), 0.9)
 ep.shake(BANG, 12, 0.5)
-canister.at(BANG).set(visible=0)
+canister.at(BANG).set(sz=1.0, spin=-28.0)                              # (it bursts - and keels over. It stays.)
 spray(BANG, 1.6, 250.0, BASE - 90, (-520, 520), (-760, -160), n=40, size=13, seed=88, grav=700)
 dig(BANG + 0.3, 370.0, 700.0, 1.0, 0.6)
-marks["hose"] = (marks["hose"][0], BANG)
+marks["hose_drop"] = (BANG, hand(bowly.state_at(BANG))[0])            # (he drops the hose where he stands)
 marks["floured"].append((BANG + 0.1, BANG + 4.2))
 marks["white_pigeons"] = (BANG, BANG + 3.0)
 silences.append((BANG - 0.3, BANG + 3.4))
@@ -793,10 +984,15 @@ bowly.wait(1.7)
 # ------------------------------------------------------------------ ATTEMPT 11: a ladder bridge
 A11 = beats["attempt 11: ladder bridge"] = bowly.t
 idea(bowly, ("E6", "C7"))
-at_door(bowly, bowly.t + 0.3, sound="impact-wood-light.wav")
+door_trip(bowly, bowly.t + 0.3, sound="impact-wood-light.wav", prop="ladder_carried", arms="carry")   # a ladder
+bowly.pose(0.3, arms="pick", bend=15.0)                                # lays it on the snow...
 LAD = bowly.t
-ladder.at(LAD).set(visible=1, x=522.0, y=TOP - 2.0, spin=0.0)
+hx_ = hand(bowly.st)[0]
+bowly.set(prop="")
+ladder.at(LAD).set(visible=1, x=hx_, y=TOP - 2.0, spin=0.0).pose(0.5, "out", x=522.0)   # ...and slides it out
 ep.cue(LAD, "impact-wood-light.wav", 0.4)
+ep.cue(LAD + 0.05, C.scrape(0.45), 0.3)
+bowly.pose(0.3, bend=0.0, arms="down").wait(0.3)
 bowly.pose(0.3, "out", x=380.0, y=TOP - 14.0, legs="kneel", bend=40.0, arms="pick")   # up onto it, on all fours
 bowly.face(**A.SMUG)
 for k in range(7):                                                    # crawl, crawl...
@@ -818,11 +1014,29 @@ bowly.wait(2.0)
 A11B = beats["attempt 11b: umbrella off the roof"] = bowly.t
 bowly.face(**F(A.CONTENT, lx=-6, ly=-6)).wait(0.6)                     # looks up at his roof...
 idea(bowly, ("C6", "F6", "A6"))
-ROOF = bowly.t + 0.3                                                   # CUT: up his ladder, umbrella open
-ep.shot(ROOF, "hold", cut=True, cx=620, cy=400, zoom=1.2)
-ladder.at(ROOF).set(visible=1, x=372.0, y=BASE - 150.0, spin=-72.0)
-bowly.at(ROOF).set(visible=1, x=352.0, y=440.0, facing=1, legs="stand", arms="hold", prop="umbrella", rot=0.0,
-                   lift=0.0, bend=0.0, sx=1.0, sy=1.0).face(**F(A.BLISS))
+follow(bowly.t, ease_s=0.6)
+wade(bowly, 640.0, speed=90)                                           # back to his ladder...
+bowly.pose(0.3, arms="pick", bend=15.0)                                # ...pulls it out of the snow...
+ladder.at(bowly.t).set(visible=0)
+bowly.set(prop="ladder_carried").pose(0.3, arms="carry", bend=0.0)
+ep.cue(bowly.t, C.scrape(0.4), 0.3)
+wade(bowly, 470.0, speed=80, arms="carry")                             # ...carries it to the house...
+bowly.pose(0.35, arms="up")                                            # ...and stands it against the wall
+bowly.set(prop="")
+ladder.at(bowly.t).set(visible=1, x=372.0, y=BASE - 150.0, spin=72.0)  # (foot in the snow, top on the wall: it stays)
+ep.cue(bowly.t, "impact-wood-light.wav", 0.45)
+bowly.pose(0.3, arms="down")
+door_trip(bowly, bowly.t + 0.2, sound=C.boing(0.25, 500), prop="umbrella", arms="hold")   # (and an umbrella)
+wade(bowly, 420.0, speed=80, arms="hold")                              # to the foot of the ladder...
+bowly.set(facing=-1)
+CLIMB = bowly.t
+ep.shot(CLIMB, "hold", cx=620, cy=400, zoom=1.2, ease=0.8)
+for k in range(5):                                                     # ...and up it, rung by rung
+    ep.cue(CLIMB + 0.32 * k, "tap.wav", 0.25)
+bowly.pose(1.6, "linear", x=340.0, y=440.0, legs="walk", phase=bowly.st["phase"] + 18)
+bowly.set(legs="stand", facing=1)
+ROOF = bowly.t                                                         # at the top, umbrella open
+bowly.face(**F(A.BLISS))
 ep.cue(ROOF + 0.3, C.xylo_run(["C6", "E6", "G6", "C7", "E7"], step=0.08), 0.3)
 bowly.wait(1.2).face(**F(A.SMUG)).wait(0.6)                            # (practically perfect in every way)
 FLOAT = bowly.t
@@ -846,7 +1060,7 @@ bowly.wait(1.5)
 # ------------------------------------------------------------------ ATTEMPT 12: tennis-racket snowshoes
 A12 = beats["attempt 12: racket snowshoes"] = bowly.t
 idea(bowly, ("A5", "E6"))
-at_door(bowly, bowly.t + 0.3, sound=C.boing(0.25, 400), rackets=1)
+door_trip(bowly, bowly.t + 0.3, sound=C.boing(0.25, 400), rackets=1)   # (umbrella in; rackets on)
 bowly.pose(0.4, "out", x=410.0, y=TOP + 6.0)                          # steps UP, onto the snow...
 ep.cue(bowly.t, C.boop(600, 900, 0.08), 0.3)
 follow(bowly.t, ease_s=0.5)
@@ -872,7 +1086,7 @@ bowly.pose(0.25, "in", y=float(BASE), arms="up")                      # FLOOMP
 pidge.pose(0.25, "in", y=float(BASE) - 352.0).wait(0.3).set(fly=0)
 floomp(bowly)
 silences.append((PING, bowly.t + 2.2))
-bowly.set(rackets=0, arms="down").face(**A.DEADPAN).wait(0.8)
+bowly.set(arms="down").face(**A.DEADPAN).wait(0.8)                     # (rackets still on, under the snow)
 A.pidge_laugh(ep, pidge, 1.2)                                         # (laughing on his hat)
 A.pidge_fly(ep, pidge, float(LAMP_X), float(PERCH_Y), 1.4, -100)
 bowly.wait(1.2)
@@ -880,7 +1094,7 @@ bowly.wait(1.2)
 # ------------------------------------------------------------------ ATTEMPT 13: skis (the waltz is back)
 A13 = beats["attempt 13: skis"] = bowly.t
 idea(bowly, ("G5", "D6"))
-at_door(bowly, bowly.t + 0.3, sound="impact-wood-light.wav", skis=1)
+door_trip(bowly, bowly.t + 0.3, sound="impact-wood-light.wav", skis=1)   # (rackets off indoors; skis on)
 bowly.pose(0.4, "out", x=400.0, y=TOP + 6.0, legs="skate", arms="up").face(**A.BLISS)
 SKI0 = bowly.t
 ep.shot(SKI0, "hold", cx=780, cy=450, zoom=1.12, ease=0.8)
@@ -913,14 +1127,25 @@ check_watch(bowly, 58)                                                 # 7:58
 
 # ------------------------------------------------------------------ ATTEMPT 14: tunnelling
 A14 = beats["attempt 14: tunnel"] = bowly.t
-A.stand_up(ep, bowly.set(skis=0), 0.5)
+bowly.pose(0.3, arms="pick", bend=25.0)                                # (skis off...)
+SK0 = bowly.t
+fx_, fy_, _ = bowly_point(bowly.st, 70, -8)
+bowly.set(skis=0)
+ep.cue(SK0, "impact-wood-light.wav", 0.3)
+fly(SK0, 0.6, (fx_, fy_), (165.0, BASE - 104.0), "skis_pair", h=-90, spin=-80)   # ...propped against the house
+skis_g.at(SK0 + 0.6).set(visible=1, x=165.0, y=BASE - 104.0, spin=-80.0)
+ep.cue(SK0 + 0.6, "impact-wood-light.wav", 0.35)
+bowly.pose(0.3, bend=0.0, arms="down")
+A.stand_up(ep, bowly, 0.5)
 bowly.face(**F(A.DETERMINED, lx=7)).wait(0.6)
 bowly.walk(355.0, speed=80)
-bowly.pose(0.3, "out", bend=60.0, arms="dive")                        # dives in, head first
+bowly.pose(0.25, "out", bend=40.0, arms="dive")                        # head first...
+bowly.arc(0.45, 540.0, BASE + 105.0, -90, rot=90.0, bend=0.0)          # ...INTO the snow (it closes over him)
 TUN0 = bowly.t
-bowly.set(visible=0, bend=0.0, arms="down")
+spray(TUN0 - 0.15, 0.9, 520.0, TOP, (-180, 220), (-320, -100), n=16, size=11, seed=109)
+bowly.set(visible=0, rot=0.0, arms="down", y=float(BASE))
 ep.cue(TUN0, C.thwump(), 0.5)
-xs = [400.0, 980.0, 1120.0, 1040.0, 900.0, 760.0, 600.0, 460.0]
+xs = [540.0, 980.0, 1120.0, 1040.0, 900.0, 760.0, 600.0, 460.0]
 marks["tunnel"] = (TUN0, xs, 6.0)
 ep.cue(TUN0 + 0.2, C.scrape(1.6), 0.3)
 ep.cue(TUN0 + 2.0, C.scrape(1.6), 0.3)
@@ -929,7 +1154,8 @@ ep.cue(TUN0 + 2.6, C.clank(), 0.5)                                    # (CLANK -
 ep.cue(TUN0 + 2.7, C.boop(320, 220, 0.2), 0.4)                       # (ow)
 ep.shot(TUN0, "hold", cx=800, cy=470, zoom=1.15, ease=0.6)
 POPUP = TUN0 + 6.0
-bowly.at(POPUP).set(visible=1, x=460.0, y=float(BASE), facing=1).face(**F(A.SMUG, lx=7))
+bowly.at(POPUP).set(visible=1, x=460.0, y=BASE + 40.0, sy=0.55, facing=1).face(**F(A.SMUG, lx=7))
+bowly.pose(0.3, "out", y=float(BASE), sy=1.0)                          # up out of the snow (where the lump ended)
 ep.cue(POPUP, C.boop(400, 1000, 0.15), 0.4)
 spray(POPUP, 0.8, 460.0, TOP, (-200, 200), (-300, -100), n=12, size=10, seed=111)
 marks["caps"].append((POPUP, POPUP + 5.0))
@@ -944,9 +1170,11 @@ check_watch(bowly, 59)                                                 # 7:59!
 # ------------------------------------------------------------------ ATTEMPT 15: the briefcase
 A15 = beats["attempt 15: dig, Bowly, DIG"] = bowly.t
 bowly.face(**F(A.ALARM, eye=1.4)).wait(0.3)
-crunch_walk(bowly, 300.0, speed=180, arms="swing")
+crunch_walk(bowly, CASE_STAND, speed=180, arms="swing")              # back to the briefcase (where he left it)
+A.pick_up(ep, bowly, 0.3)
 case_g.at(bowly.t).set(visible=0)
-bowly.set(prop="briefcase", facing=1)
+bowly.set(prop="briefcase")
+bowly.pose(0.25, "back", bend=0.0, sy=1.0, arms="down").set(facing=1)
 DIG0 = bowly.t
 ep.cue(DIG0, C.drumroll(3.2), 0.35)
 ep.cue(DIG0, C.slide_whistle(400, 1400, 3.2), 0.25)
@@ -958,7 +1186,24 @@ for k in range(17):                                                   # a blur o
     dig(DIG0 + 0.188 * k, xk - 10, xk + 70, 0.0, 0.2)
     spray(DIG0 + 0.188 * k, 1.0, xk + 40, BASE - 110, (-420, 120), (-520, -220), n=9, size=11, seed=120 + k)
 GATE = beats["through the gate!"] = bowly.t
-marks["blade"] = (marks["blade"][0], marks["blade"][1], DIG0 + 0.188 * max(0.0, (marks["blade"][1] - 360) / 58))
+
+
+def dig_time(x):
+    return DIG0 + 0.188 * max(0.0, (x - 360) / 58)
+
+
+BLADE_T = dig_time(marks["blade"][1])                                  # ...and up with the snow come all the things
+marks["blade"] = (marks["blade"][0], marks["blade"][1], BLADE_T)       # he lost this morning - over the fence:
+fly(BLADE_T, 1.0, (marks["blade"][1] + 20, BASE - 60), (1760.0, 380.0), "blade", h=-260, spin=900)   # the blade,
+SH_T = dig_time(SH5 - 140.0)
+shovel_g.at(max(shovel_g.t, SH_T)).set(visible=0)
+fly(SH_T, 1.0, (SH5 - 140.0, TOP - 10), (1780.0, 360.0), "shovel", h=-240, spin=-720)              # the shovel,
+BLW_X = marks["blower_left"][1]
+BLW_T = dig_time(BLW_X - 40.0)
+marks["blower_left"] = (marks["blower_left"][0], BLW_X, BLW_T)
+fly(BLW_T, 1.1, (BLW_X, BASE - 8), (1800.0, 420.0), "blower", h=-280, spin=540)                     # the blower
+for tt in (BLADE_T, SH_T, BLW_T):
+    ep.cue(tt + 1.0, "impact-wood-light.wav", 0.25)                    # (clonk, next door)
 bowly.pose(0.3, legs="stand", arms="down").face(**F(A.BLISS)).wait(0.3)
 ep.cue(GATE, C.ta_da(), 0.45)
 bowly.walk(SNOWMAN_X, speed=90)                                        # through the gate, onto the pavement
@@ -1040,7 +1285,8 @@ class Scene:
     def __init__(self):
         self.far = S.paint_far()
         self.near_back = S.paint_road()
-        self.near_front = S.paint_home(ice=True, bus_stop=True)
+        self.near_front = S.paint_home(ice=True, bus_stop=True, tall_door=True)
+        HOME_DOOR.plate = self.near_front
         self.snow = S.Snowfall(160, seed=5)
         self.font_big = ImageFont.truetype(T.TITLE_FONT, 92)
         self.font_mid = ImageFont.truetype(T.TITLE_FONT, 40)
@@ -1098,16 +1344,12 @@ class Scene:
 
     def draw_dynamic(self, p, t):
         S.draw_smoke(p, t)
-        opened = False
-        for tt, op in marks["door"]:
-            if t >= tt:
-                opened = op
-        S.draw_door(p, opened)
+        HOME_DOOR.draw_back(p, t)                                                  # his front door (it really opens)
         w = marks["wall"]                                                          # the wall of snow in the door
         if w and w[0] <= t < w[5] + 0.45:
             OPEN_, POKE_, PK0, PK1, PUNCH_, SHOVE_ = w
             if t < SHOVE_:
-                p.rect((232, 470, 328, BASE - 4), (244, 248, 253), r=2, w=0)
+                p.rect((232, 390, 328, BASE - 4), (244, 248, 253), r=2, w=0)
                 if t >= POKE_:
                     p.ell((292, 572, 310, 590), (40, 34, 50), w=0)
                 if PK0 <= t < PK1:
@@ -1122,7 +1364,7 @@ class Scene:
             else:
                 k = smooth01((t - SHOVE_) / 0.45)
                 p.rotate(328, BASE - 4, 90 * k)
-                p.rect((232, 470, 328, BASE - 4), (244, 248, 253), r=2, w=0)
+                p.rect((232, 390, 328, BASE - 4), (244, 248, 253), r=2, w=0)
                 p.rotate(0, 0, 0)
         p.poly([(SNOW0, BASE + 2), (SNOW0, TOP + 8), (SNOW0 + 20, TOP), (SNOW1 - 10, TOP), (SNOW1, TOP + 10),
                 (SNOW1, BASE + 2)], (222, 232, 246), w=0)                          # the snow behind his path
@@ -1142,14 +1384,36 @@ class Scene:
         h0, h1 = marks["hose"]                                                     # the vacuum hose
         if h0 <= t < (h1 or 1e9):
             bs, cs = bowly.state_at(t), canister.state_at(t)
-            if bs["visible"] and cs["visible"]:
-                fc = 1 if bs["facing"] >= 0 else -1
-                hx, hy = bs["x"] + 70 * fc, BASE - 110
-                cx, cy = cs["x"] + 20, BASE - 40 * cs["sz"]
+            hd = marks["hose_drop"]
+            cx, cy = cs["x"] + 20, BASE - 40 * cs["sz"]
+            if hd and t >= hd[0] and cs["visible"]:                                # dropped where he stood
+                p.line([(cx, cy), ((cx + hd[1]) / 2, BASE - 6), (hd[1], BASE - 10)], w=8, fill=(110, 116, 130))
+            elif bs["visible"] and cs["visible"]:
+                hx, hy = hand(bs, t)
                 p.line([(cx, cy), ((cx + hx) / 2, BASE - 20), (hx, hy)], w=8, fill=(110, 116, 130))
 
     # ---- in front of the characters
+    def blower(self, p, t, bs):
+        bl = marks["blower"]                                                       # the snow-blower he pushes
+        if bl[0] <= t < (bl[1] or 1e9) and bs["visible"]:
+            fc = 1 if bs["facing"] >= 0 else -1
+            k = max(0.0, min(1.0, (bs["sx"] - 0.82) / 0.18))                       # (still in the doorway: k < 1)
+            draw_blower(p, bs["x"] + 96 * fc * k, float(BASE), fc, (bs["x"] + 24 * fc, BASE - 100))
+
+    def parked_blower(self, p, t, before_snow):
+        bw = marks["blower_left"]                                                  # ...stalled where it stopped
+        if bw and bw[0] <= t < (bw[2] if len(bw) > 2 else 1e9):
+            buried = t >= NB + 1.6                                                 # (the neighbour's snow buries it)
+            if buried == before_snow:
+                draw_blower(p, bw[1], float(BASE), 1)
+
     def draw_front(self, p, t):
+        bs = bowly.state_at(t)
+        occupied = HOME_DOOR.occupied(t)
+        if occupied:                                                               # in the doorway: the frame and
+            self.blower(p, t, bs)                                                  # the house hide all of him that's
+        HOME_DOOR.draw_front(p, t)                                                 # still inside
+        self.parked_blower(p, t, True)
         pts = self.surface(t)                                                      # waist-deep snow, his trench
         p.poly([(SNOW0, BASE + 40)] + pts + [(SNOW1, BASE + 40)], (244, 248, 253), w=0)
         low = [(x, max(y, BASE - 34.0)) for x, y in pts]                           # blue-grey shade at its foot
@@ -1166,18 +1430,9 @@ class Scene:
             i = min(int(k), len(xs) - 2)
             x = xs[i] + (xs[i + 1] - xs[i]) * smooth01(k - i)
             p.ell((x - 62, TOP - 38, x + 62, TOP + 22), (250, 252, 255), w=0)
-        bl = marks["blower"]                                                       # the snow-blower
-        if bl[0] <= t < (bl[1] or 1e9):
-            bs = bowly.state_at(t)
-            fc = 1 if bs["facing"] >= 0 else -1
-            x = bs["x"] + 96 * fc
-            p.line([(bs["x"] + 24 * fc, BASE - 100), (x - 10 * fc, BASE - 64)], w=6, fill=(60, 64, 74))
-            p.rect((x - 46, BASE - 74, x + 46, BASE - 8), (220, 58, 50), r=10, w=0)
-            p.ell((x + 30 * fc - 26, BASE - 66, x + 30 * fc + 26, BASE - 14), (40, 40, 48), w=0)
-            p.line([(x - 6 * fc, BASE - 72), (x - 26 * fc, BASE - 120), (x - 54 * fc, BASE - 130)], w=12,
-                   fill=(200, 50, 44))
-            p.ell((x - 32, BASE - 14, x - 12, BASE + 6), (30, 30, 36), w=0)
-            p.ell((x + 12, BASE - 14, x + 32, BASE + 6), (30, 30, 36), w=0)
+        if not occupied:
+            self.blower(p, t, bs)
+        self.parked_blower(p, t, False)
         sh0, sh1 = marks["snowhands"]                                              # snowball hands
         if sh0 <= t < sh1:
             bs = bowly.state_at(t)
@@ -1198,9 +1453,11 @@ class Scene:
         for t0, t1 in marks["caps"]:                                               # snow on his hat
             if t0 <= t < t1:
                 bs = bowly.state_at(t)
-                if bs["visible"]:
-                    hy = bs["y"] - bs["lift"] - 262 - 62 + 18 - 52 - bs["hat_lift"]
-                    p.ell((bs["x"] - 42, hy - 18, bs["x"] + 42, hy + 12), (251, 253, 255), w=0)
+                if bs["visible"] and bs["hat"] == "on":
+                    hx, hy, ang = hat_top(bs)
+                    p.rotate(hx, hy, ang)
+                    p.ell((hx - 42, hy - 18, hx + 42, hy + 12), (251, 253, 255), w=0)
+                    p.rotate(0, 0, 0)
         for t0, t1 in marks["floured"]:                                            # covered head to toe
             if t0 <= t < t1:
                 bs = bowly.state_at(t)
@@ -1258,6 +1515,14 @@ class Scene:
                 x = x0 + (x1 - x0) * k
                 y = y0 + (y1 - y0) * k + h * 4 * k * (1 - k)
                 p.ell((x - size, y - size * 0.8, x + size, y + size * 0.8), (250, 252, 255), w=0)
+        for t0, t1, x0, y0, x1, y1, hh, spin, prop in marks["flyers"]:            # things thrown / yanked / dropped
+            if t0 <= t < t1:
+                k = (t - t0) / (t1 - t0)
+                x = x0 + (x1 - x0) * k
+                y = y0 + (y1 - y0) * k + hh * 4 * k * (1 - k)
+                p.rotate(x, y, spin * k)
+                R.PROPS[prop](p, x, y, 1, t)
+                p.rotate(0, 0, 0)
         for t0, dur, x, y, vx, vy, n, size, seed, grav in marks["sprays"]:        # bursts of snow
             if t0 <= t < t0 + dur:
                 k = t - t0
