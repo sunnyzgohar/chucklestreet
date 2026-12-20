@@ -1,0 +1,80 @@
+name: AI style board
+
+# AI sample pictures on GitHub's servers (never on the owner's PC). An open image model (SDXL base 1.0 + the 4-step
+# SDXL-Lightning UNet, CreativeML Open RAIL++-M: commercial use allowed, no account needed) draws Mr. Bowly in each
+# 2D style listed in design/ai_styles.py. CPU only: a few minutes per picture, one parallel job per style.
+# Everything comes back in the artifact "ai-style-board" (full-size pictures + two labelled contact sheets).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # keep in step with STYLES in design/ai_styles.py
+        style: [classic, rubber_hose, mid_century, adult_sitcom, saturday_morning, modern_flat,
+                anime, chibi, comic_book, newspaper_strip, paper_cut, ink_illustration]
+    env:
+      HF_HOME: /mnt/hf
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Model cache on the big disk
+        run: sudo mkdir -p /mnt/hf && sudo chown "$USER" /mnt/hf
+
+      - name: Install the CPU image-model stack
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3"
+          pip install "diffusers>=0.30,<1" "transformers>=4.44,<5" "safetensors>=0.4" accelerate pillow numpy
+
+      - name: Draw
+        env:
+          STYLE: ${{ matrix.style }}
+        run: python design/ai_styles.py --style "$STYLE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: style-${{ matrix.style }}
+          path: out/ai_styles/*.png
+          retention-days: 3
+          if-no-files-found: error
+
+  board:
+    needs: draw
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: style-*
+          merge-multiple: true
+          path: out/ai_styles
+
+      - name: Contact sheets
+        run: python design/ai_styles.py --board out/ai_styles
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-style-board
+          path: out/ai_styles/*.png
+          retention-days: 7
