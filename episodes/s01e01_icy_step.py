@@ -24,16 +24,42 @@ from PIL import Image, ImageDraw, ImageFont   # noqa: E402
 import actions as A                            # noqa: E402
 import comedy_sfx as C                         # noqa: E402
 import rigs as R                               # noqa: E402
+import sets as S                               # noqa: E402
 import toon as T                               # noqa: E402
 from director import Episode, ease             # noqa: E402
 from toon import Pen                           # noqa: E402
 
 T.STYLE["mode"] = "flat"
-OUT = ROOT / "out"
+OUT = ROOT / "out" / "s01e01"
 NAME = "S01E01_The_Icy_Step"
 
 BASE = 700              # ground line
-DOOR_X = 282            # standing in the doorway
+
+
+class BigMaskDoor(S.Door):
+    """sets.Door, but the 'he is inside' mask reaches higher and wider (a fishing rod, a pogo stick or a tray held
+    up must not poke out above the house). Safe because the plate is the LIVE background of this frame."""
+
+    def draw_front(self, p, t):
+        if not self.occupied(t):
+            return
+        from PIL import Image as _I
+        x0, y0, x1, y1 = self.x0, self.y0, self.x1, self.y1
+        bx0, by0, bx1, by1 = [int(v) for v in p.P(x0 - 200, y0 - 300, x1 + 260, BASE + 24)]
+        ox0, oy0, ox1, oy1 = [int(v) for v in p.P(x0, y0, x1, y1 + 2)]
+        bx0, by0 = max(0, bx0), max(0, by0)
+        patch = self.plate.crop((bx0, by0, bx1, by1))
+        mask = _I.new("L", patch.size, 255)
+        _I.Image.paste(mask, 0, (ox0 - bx0, oy0 - by0, ox1 - bx0, oy1 - by0))
+        p.img.paste(patch, (bx0, by0), mask)
+        p.rect((x0 - 10, y0 - 8, x0, y1), self.frame, r=2, w=0)
+        p.rect((x1, y0 - 8, x1 + 10, y1), self.frame, r=2, w=0)
+        p.rect((x0 - 10, y0 - 8, x1 + 10, y0), self.frame, r=2, w=0)
+        self._panel(p, t, self.amount(t))
+
+
+HOME_DOOR = BigMaskDoor(*S.HOME_DOOR_TALL, label="1")   # the real front door: opens, shuts, he goes in BEHIND the frame
+DOOR_X = 324            # standing on the doorstep, just out of the door (where A.come_out leaves him)
 STEP_X = 400            # the top of the step, where the ice begins
 MUG_X = DOOR_X - 103    # coffee set down by the wall (where his hand lands when he bends, facing the house)
 MAT_X0, MAT_X1 = 236, 336
@@ -164,7 +190,7 @@ marks = {}              # times/places the scene needs (door, rope, gate, salt, 
 beats = {}              # beat sheet (printed with --beats)
 
 
-def follow(t, cut=False, ease_s=0.7, zoom=1.5, cy=470.0, dx=40.0):
+def follow(t, cut=False, ease_s=0.7, zoom=1.4, cy=470.0, dx=40.0):
     ep.shot(t, "follow", cut=cut, ease=ease_s, actor=bowly, zoom=zoom, cy=cy, dx=dx)
 
 
@@ -181,6 +207,31 @@ def pidge_laughs(t, dur=1.5, dy=-70.0, back=None):
     react(t, pidge, dur, dy=dy, back=back)
     later(pidge, t)
     A.pidge_laugh(ep, pidge, dur)
+
+
+def trip_in(speed=100.0):
+    """Into the house properly: walk to the door, hand to the handle, it opens, he steps in behind the frame,
+    it shuts. (Whatever he carries goes in with him.)"""
+    A.go_in(ep, bowly, HOME_DOOR, speed=speed)
+    return bowly.t
+
+
+def trip_out(wait, **state):
+    """...and out again `wait` s later (rummaging sounds meanwhile): the door opens, out he steps with whatever he
+    went in for, and it shuts behind him."""
+    st = dict(facing=1, arms="down", prop="", rot=0.0, lift=0.0, bend=0.0, legs="stand")
+    st.update(state)
+    A.come_out(ep, bowly, HOME_DOOR, t=bowly.t + wait, **st)
+    return bowly.t
+
+
+def burst_in(t):
+    """He arrives at the door far too fast: it bursts open, he's gone inside (behind the frame), it swings to."""
+    HOME_DOOR.set(t - 0.14, 1.0, 0.12)
+    HOME_DOOR.inside.append([t - 0.12, t])
+    HOME_DOOR.set(t + 1.1, 0.0, 0.5)
+    ep.cue(t + 1.1, C.creak(0.5), 0.3)
+    ep.cue(t + 1.6, "stamp-thud.wav", 0.35)
 
 
 def crash_inside(t, big=1.0):
@@ -205,10 +256,9 @@ ep.cue(DELIVER + 1.0, C.coo(2), 0.3)
 
 # ------------------------------------------------------------------ SETUP: a snowy morning... where's the paper?
 OPEN = 9.4
-marks["door"] = [(OPEN, True)]
 ep.shot(OPEN - 0.9, "hold", cx=560, cy=470, zoom=1.5, ease=1.0)   # in to the front door
-ep.cue(OPEN, C.creak(), 0.5)
-bowly.at(OPEN + 0.35).set(visible=1).face(**A.CONTENT)
+A.come_out(ep, bowly, HOME_DOOR, t=OPEN - 0.1, prop="mug", arms="down")   # the door opens; out he steps, coffee in hand
+bowly.face(**A.CONTENT)
 bowly.face(**F(A.BLISS, smile=0.6)).pose(0.7, "inout", sy=1.05)   # a deep breath of winter air...
 bowly.wait(0.3).pose(0.4, sy=1.0).face(**F(A.ALARM, eye=1.1, smile=-0.1))   # ...brrr
 ep.cue(bowly.t, C.drumroll(0.5), 0.12)
@@ -339,11 +389,12 @@ A.pidge_fly(ep, pidge, float(LAMP_X), float(PERCH_Y), 1.5, -120)     # back to t
 A3 = beats["attempt 3: safety rope"] = bowly.t
 A.stand_up(ep, bowly, 0.5)
 idea(bowly, ("D6", "A6"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
+trip_in()
 ep.cue(bowly.t + 0.4, "drop-item.wav", 0.35)
 ep.cue(bowly.t + 1.0, "paper-shuffle.wav", 0.3)
-bowly.wait(1.5).set(visible=1, facing=-1).face(**A.SMUG)            # a rope round his middle...
-marks["rope"] = [bowly.t, None]
+marks["rope"] = [bowly.t + 1.6, None]                              # (out he comes, a rope round his middle)
+trip_out(1.5)
+bowly.set(facing=-1).face(**A.SMUG)
 bowly.pose(0.3, arms="reach").wait(0.15)                            # ...the other end tied to the door frame
 ep.cue(bowly.t, C.squeak(), 0.3)
 bowly.pose(0.12, arms="hold").pose(0.12, arms="reach")
@@ -381,9 +432,10 @@ ep.shot(FLING, "hold", cx=800, cy=450, zoom=1.0, ease=0.25)          # wide: the
 bowly.set(legs="stand", arms="up", bend=0.0, prop="", sy=1.0).face(**A.ALARM)
 paper.at(FLING).set(visible=1, x=1385.0, y=655.0, spin=0.0)
 paper.path(0.5, [(1386.0, 492.0)], "out", spin=300.0)                # the paper flips out of his hand...
-bowly.arc(1.0, float(DOOR_X), 650.0, -260, ease_kind="linear", rot=-720.0)   # ...as he goes, head over heels
-IN3 = bowly.t
-bowly.set(visible=0, rot=0.0, y=float(BASE), x=float(DOOR_X), arms="down")
+bowly.arc(1.0, HOME_DOOR.cx, 650.0, -260, ease_kind="linear", rot=-720.0)   # ...head over heels, back to his
+IN3 = bowly.t                                                        # own front door - which bursts open
+bowly.set(visible=0, rot=0.0, y=float(BASE), x=HOME_DOOR.cx, arms="down")
+burst_in(IN3)
 crash_inside(IN3)
 later(pidge, STRAIN + 0.5)
 A.pidge_fly(ep, pidge, GPOST_X, GPOST_Y, 1.2, -60)                   # Pidge, front row on the gate post
@@ -407,7 +459,9 @@ A.pidge_coo(ep, pidge, 0.8)
 silences.append((TAUT, PUT))
 react(PUT - 0.5, pidge, 2.4, dy=-40, back=lambda tt: ep.shot(tt, "hold", cut=True, cx=560, cy=470, zoom=1.5))
 A.pidge_fly(ep, pidge, float(LAMP_X), float(PERCH_Y), 1.3, -110)
-later(bowly, PUT + 2.1).set(visible=1, facing=1).face(**A.DEADPAN)  # out he comes, rope still on
+later(bowly, PUT + 2.1)
+trip_out(0.0)                                                        # out he comes (by the door), rope still on
+bowly.face(**A.DEADPAN)
 bowly.wait(1.4)
 bowly.set(facing=-1).pose(0.3, arms="reach")                         # unties it
 ep.cue(bowly.t, C.squeak(), 0.3)
@@ -418,12 +472,12 @@ bowly.pose(0.25, arms="down").set(facing=1)
 A4 = beats["attempt 4: fishing rod"] = bowly.t
 follow(A4, ease_s=0.6)
 idea(bowly)
-bowly.walk(DOOR_X - 8.0, speed=60).set(visible=0)                    # in he goes...
-t = bowly.t
+t = trip_in(speed=80)                                                # in he goes...
 ep.cue(t + 0.3, "paper-shuffle.wav", 0.35)
 ep.cue(t + 0.9, "drop-item.wav", 0.35)
 ep.cue(t + 1.5, "impact-wood-light.wav", 0.35)
-bowly.wait(2.2).set(visible=1, prop="rod", arms="rod", facing=1, x=float(DOOR_X)).face(**A.SMUG)
+trip_out(2.2, prop="rod", arms="rod")                                 # ...and out with his fishing rod
+bowly.face(**A.SMUG)
 bowly.walk(float(ROD_X), speed=90, arms="rod").set(arms="rod")
 CAST = bowly.t
 ep.shot(CAST - 0.3, "hold", cx=900, cy=450, zoom=1.15, ease=0.8)    # wide: the cast
@@ -498,9 +552,10 @@ bowly.face(**A.ANNOYED).wait(0.6)
 A5B = beats["attempt 5: bribe the pigeon"] = bowly.t
 bowly.face(**F(A.CONTENT, lx=7, ly=-3)).wait(0.6)                    # hmm... that bird can CARRY things...
 idea(bowly, ("A5", "E6"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
+trip_in()
 ep.cue(bowly.t + 0.5, "paper-shuffle.wav", 0.3)
-bowly.wait(1.3).set(visible=1, prop="bread", facing=1).face(**A.SHEEPISH)
+trip_out(1.3, prop="bread")                                           # (a slice of bread from the kitchen)
+bowly.face(**A.SHEEPISH)
 bowly.walk(430.0, speed=100)
 ep.shot(bowly.t, "hold", cx=880, cy=450, zoom=1.15, ease=0.6)
 for k in range(2):                                                   # psst! psst!
@@ -562,9 +617,10 @@ bowly.face(**A.DEADPAN).wait(1.8)                                    # ...then u
 A5 = beats["attempt 6: tea-tray sledge"] = bowly.t
 follow(A5, ease_s=0.6)
 idea(bowly, ("E6", "C7"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
+trip_in()
 ep.cue(bowly.t + 0.5, "coins-clink-sequence.wav", 0.35)             # (the tea things, swept off the tray)
-bowly.wait(1.6).set(visible=1, prop="tray", facing=1).face(**A.SMUG)
+trip_out(1.6, prop="tray")
+bowly.face(**A.SMUG)
 bowly.walk(430.0, speed=100)
 bowly.set(prop="")
 tray.at(bowly.t).set(visible=1, x=430.0, y=BASE + 6.0, spin=0.0)
@@ -622,11 +678,12 @@ bowly.set(prop="tray").face(**A.DEADPAN).wait(0.9)                   # picks up 
 A7P = beats["attempt 7: pogo stick"] = bowly.t
 follow(A7P, ease_s=0.6)
 idea(bowly, ("C6", "C7"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
-ep.cue(bowly.t + 0.5, "drop-item.wav", 0.35)                         # (the tray goes back in)
+trip_in()                                                             # (the tray goes back in with him)
+ep.cue(bowly.t + 0.5, "drop-item.wav", 0.35)
 ep.cue(bowly.t + 1.1, C.boing(0.4, 300), 0.3)
-bowly.wait(1.6).set(visible=1, prop="", facing=1, arms="grip", x=float(DOOR_X), lift=34.0).face(**A.SMUG)
-marks["pogo"] = [bowly.t, None]
+marks["pogo"] = [bowly.t + 1.6, None]                               # out he BOUNCES, on a pogo stick
+trip_out(1.6, arms="grip", lift=34.0)
+bowly.face(**A.SMUG)
 hop_x = float(DOOR_X)
 for k in range(7):                                                   # boing... boing... it WORKS!
     ep.cue(bowly.t, C.boing(0.35, 150 + 25 * k), 0.4)
@@ -664,9 +721,10 @@ A.stand_up(ep, bowly, 0.5)
 # ------------------------------------------------------------------ ATTEMPT 8: cushions as stepping stones
 A6 = beats["attempt 8: cushion stepping stones"] = bowly.t
 idea(bowly, ("G6", "D7"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
+trip_in()
 ep.cue(bowly.t + 0.5, "drop-item.wav", 0.35)
-bowly.wait(1.5).set(visible=1, prop="cushions3", facing=1).face(**A.SMUG)
+trip_out(1.5, prop="cushions3")                                       # (the sofa cushions)
+bowly.face(**A.SMUG)
 bowly.walk(440.0, speed=100)
 for k, cx in enumerate((600.0, 780.0, 960.0)):                        # a neat row of stepping stones
     bowly.pose(0.18, arms="up").pose(0.15, arms="reach")
@@ -716,9 +774,10 @@ ep.cue(bowly.t, C.boop(), 0.5)
 A9K = beats["attempt 9: kettle of hot water"] = bowly.t
 A.stand_up(ep, bowly, 0.5)
 idea(bowly, ("F6", "C7"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
+trip_in()
 ep.cue(bowly.t + 0.4, C.hiss(0.9), 0.15)                             # (the kettle, boiling)
-bowly.wait(1.6).set(visible=1, prop="kettle", arms="hold", facing=1).face(**A.SMUG)
+trip_out(1.6, prop="kettle", arms="hold")
+bowly.face(**A.SMUG)
 bowly.walk(430.0, speed=90, arms="hold").set(arms="hold")
 ep.shot(bowly.t, "hold", cx=600, cy=470, zoom=1.6, ease=0.5)
 bowly.pose(0.35, arms="reach", bend=8.0)                             # pours it over the ice...
@@ -774,10 +833,11 @@ bowly.wait(1.5)
 A7 = beats["attempt 10: spiked boots"] = bowly.t
 A.stand_up(ep, bowly, 0.5)
 idea(bowly, ("E6", "B6"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
+trip_in()
 ep.cue(bowly.t + 0.5, "drop-item.wav", 0.4)
 ep.cue(bowly.t + 1.2, C.clank(), 0.4)
-bowly.wait(1.8).set(visible=1, boots=1, facing=1).face(**A.SMUG)
+trip_out(1.8, boots=1)                                                # (spiked ice boots on)
+bowly.face(**A.SMUG)
 follow(bowly.t, ease_s=0.5)
 n0 = len(bowly.steps)
 bowly.walk(700.0, speed=85, rate=9)                                  # CLANK. CLANK. CLANK.
@@ -867,9 +927,10 @@ A.pidge_fly(ep, pidge, float(LAMP_X), float(PERCH_Y), 1.6, -140)
 A8 = beats["attempt 11: giant magnet"] = bowly.t
 follow(A8, ease_s=0.6)
 idea(bowly, ("C6", "F6"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
+trip_in()
 ep.cue(bowly.t + 0.6, C.clank(), 0.4)
-bowly.wait(1.6).set(visible=1, socks=0, prop="magnet", arms="hold", facing=1).face(**A.SMUG)
+trip_out(1.6, socks=0, prop="magnet", arms="hold")                    # (shoes back on; a giant magnet)
+bowly.face(**A.SMUG)
 bowly.walk(430.0, speed=90, arms="hold").set(arms="hold")
 ON = bowly.t
 ep.shot(ON, "hold", cx=820, cy=450, zoom=1.15, ease=0.7)
@@ -940,9 +1001,10 @@ bowly.face(**A.SHEEPISH).wait(1.6)
 A9 = beats["attempt 12: salt"] = bowly.t
 follow(A9, ease_s=0.6)
 idea(bowly, ("C6", "E6", "G6"))
-bowly.walk(float(DOOR_X), speed=100).set(visible=0)
+trip_in()
 ep.cue(bowly.t + 0.6, "paper-handle-1.wav", 0.35)
-bowly.wait(1.6).set(visible=1, prop="saltbag", arms="shake", facing=1).face(**A.SMUG)
+trip_out(1.6, prop="saltbag", arms="shake")
+bowly.face(**A.SMUG)
 ep.cue(bowly.t, C.ta_da(), 0.35)
 S0 = bowly.t
 n0 = len(bowly.steps)
@@ -969,7 +1031,7 @@ later(pidge, GUST - 0.3).set(fly=1).wait(1.3).set(fly=0)            # Pidge flap
 ep.cue(GUST, "whoosh-long-2s.wav", 0.6)
 ep.cue(GUST + 0.2, "send-whoosh-up.wav", 0.4)
 marks["gust"] = GUST
-paper.at(GUST).path(2.6, [(1250.0, 420.0), (950.0, 560.0), (700.0, 430.0), (float(STEP_X), float(PAPER_Y))],
+paper.at(GUST).path(2.6, [(1250.0, 420.0), (950.0, 560.0), (700.0, 430.0), (DOOR_X + 103.0, float(PAPER_Y))],
                     "inout", spin=1080.0)                            # ...the paper flies all the way home
 ep.shot(GUST + 0.2, "hold", cx=800, cy=450, zoom=1.0, ease=0.6)
 bowly.face(**F(A.ALARM, lx=-7)).wait(2.6)                            # watches it go... all the way home
@@ -985,17 +1047,18 @@ bowly.face(**A.ALARM)                                                 # ...onto 
 ep.cue(bowly.t, C.zip_up(0.3), 0.4)
 ep.cue(bowly.t + 0.1, C.slide_whistle(1400, 500, 1.3), 0.3)
 bowly.set(facing=-1).pose(0.2, rot=-88.0, lift=-75.0, arms="dive", legs="stand")
-bowly.pose(1.3, "linear", x=392.0)                                   # ...and straight in through his own front door
+bowly.pose(1.3, "linear", x=HOME_DOOR.cx)                            # ...and straight in through his own front door
 CRASH = beats["crash indoors"] = bowly.t
 bowly.set(visible=0)
+burst_in(CRASH)                                                      # (it bursts open - and swings to behind him)
 crash_inside(CRASH)
 silences.append((CRASH, CRASH + 2.2))
 ep.shot(CRASH + 0.3, "hold", cx=560, cy=470, zoom=1.5, ease=0.6)
 
 # ------------------------------------------------------------------ TOPPER
 TOP = beats["topper"] = CRASH + 2.2
-bowly.at(TOP).set(x=float(DOOR_X), y=float(BASE), rot=0.0, lift=0.0, facing=1, legs="stand", arms="down",
-                  sx=1.0, sy=1.0, prop="", bend=0.0, visible=1)
+bowly.at(TOP).set(y=float(BASE), rot=0.0, lift=0.0, sx=1.0, sy=1.0, bend=0.0)
+A.come_out(ep, bowly, HOME_DOOR, t=TOP, facing=1, arms="down", prop="", legs="stand")   # out again, by the door
 bowly.face(**A.SHEEPISH)
 A.dizzy(ep, bowly, 1.8)
 bowly.face(**F(A.CONTENT, lx=4, ly=8)).wait(0.9)                     # looks down... there it is, at his feet
@@ -1020,11 +1083,9 @@ for k in range(2):
     bowly.pose(0.14, arms="sip").pose(0.14, arms="hold")
 A.deadpan(ep, bowly, 1.4)
 bowly.pose(0.4, arms="shrug").pose(0.3, arms="down")
-bowly.walk(DOOR_X - 8.0, speed=60).set(visible=0)                    # in he goes
+bowly.pose(0.3, arms="hold")                                         # (frozen mug in hand, paper under his arm)
+A.go_in(ep, bowly, HOME_DOOR, speed=60)                              # in he goes - door open, in, shut
 IN = bowly.t
-marks["door"].append((IN + 0.35, False))
-ep.cue(IN + 0.35, C.creak(0.4), 0.4)
-ep.cue(IN + 0.75, "stamp-thud.wav", 0.45)
 silences.append((IN, IN + 8.0))
 ep.cue(IN + 2.0, C.slide_whistle(1200, 300, 0.6), 0.4)              # ...one last slip, indoors
 ep.cue(IN + 2.6, C.bonk(), 0.8)
@@ -1109,7 +1170,7 @@ class Scene:
         p.rect((143, 404, 175, 520), (222, 96, 84), r=0, w=0)
         p.rect((30, 520, 185, 532), (150, 110, 80), r=2, w=0)
         p.rect((28, 512, 187, 522), (248, 251, 255), r=5, w=0)                    # snow on the sill
-        p.rect((222, 462, 338, BASE - 4), (110, 78, 58), r=4, w=0)                # door frame
+        p.rect((222, 380, 338, BASE - 4), (110, 78, 58), r=4, w=0)                # door frame (tall: he fits)
         p.rect((MAT_X0, BASE - 10, MAT_X1, BASE + 4), (150, 110, 80), r=3, w=0)   # doormat
         # garden lamp (Pidge's perch), then the picket fence + gate posts
         p.rect((LAMP_X - 12, PERCH_Y + 30, LAMP_X + 12, BASE), (58, 62, 92), r=6, w=0)
@@ -1127,13 +1188,6 @@ class Scene:
         return img
 
     # ---- helpers
-    def door_open(self, t):
-        state = False
-        for tt, op in marks["door"]:
-            if t >= tt:
-                state = op
-        return state
-
     @staticmethod
     def bowly_hand(bs):
         """Where Bowly holds the fishing line: the rod tip, or his fists in a dive."""
@@ -1193,13 +1247,8 @@ class Scene:
 
     # ---- every frame, behind the characters
     def draw_dynamic(self, p, t):
-        if self.door_open(t):                                                       # door
-            p.rect((232, 470, 328, BASE - 4), (52, 46, 62), r=2, w=0)
-            p.rect((232, 470, 250, BASE - 4), (52, 66, 110), r=2, w=0)
-        else:
-            p.rect((232, 470, 328, BASE - 4), (52, 66, 110), r=3, w=0)
-            p.ell((306, 586, 318, 598), (255, 200, 60), w=0)
-            p.text((280, 515), "1", 34, (255, 214, 92), stroke=0)
+        HOME_DOOR.plate = p.img                    # live plate: the doorway patch keeps the mug, junk etc. on show
+        HOME_DOOR.draw_back(p, t)                                                   # the front door
         for k in range(4):                                                          # chimney smoke
             u = (t * 0.35 + k * 0.25) % 1.0
             r = 14 + 26 * u
@@ -1384,6 +1433,7 @@ class Scene:
                 ang = t * 6 + k * 2 * math.pi / 3
                 T.star(p, hx + 34 * math.cos(ang), hy - 30 + 8 * math.sin(ang), 9)
         self.draw_front_extras(p, t)
+        HOME_DOOR.draw_front(p, t)                 # whoever is in the doorway is INSIDE: frame + door in front
 
     def overlay(self, out, t):
         d = ImageDraw.Draw(out)
