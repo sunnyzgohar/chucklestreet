@@ -163,6 +163,67 @@ EPISODES = {
                "ĐẠI HẠ GIÁ BÁNH KEM, CHỈ HÔM NAY. Mr. Bowly muốn chiếc bánh đó. Chú bồ câu Pidge có một vỏ chuối và "
                "một kế hoạch: mỗi lần Bowly vượt qua được, vỏ chuối lại chờ sẵn trên đường."),
     },
+    5: {
+        "es": ("Su propósito de Año Nuevo duró un día | Mr. Bowly Ep 5 | Caricatura divertida",
+               "Mañana de Año Nuevo. Mr. Bowly se estira en la puerta de su casa y un botón del abrigo sale disparado "
+               "de su barriga. Se acabó: ¡A PONERSE EN FORMA! Tocarse los pies, saltos de tijera, una carrera por la "
+               "calle principal (junto a bombones a mitad de precio y una panadería que huele demasiado bien), "
+               "dominadas y cuerda para saltar en el parque nevado, y una bicicleta estática nuevecita. Y una paloma "
+               "que no se pierde ni un segundo.\n\nAño nuevo. Nuevo Bowly. El Bowly de siempre."),
+        "pt": ("A promessa de Ano Novo dele durou um dia | Mr. Bowly Ep 5 | Desenho Engraçado",
+               "Manhã de Ano Novo. O Mr. Bowly se espreguiça na porta de casa e um botão do casaco voa da barriga "
+               "dele. Pronto: ENTRAR EM FORMA! Tocar os pés, polichinelos, uma corrida pela rua principal (passando "
+               "por chocolates pela metade do preço e uma padaria com um cheiro bom demais), barra fixa e pular corda "
+               "no parque nevado, e uma bicicleta ergométrica novinha. E um pombo assistindo a cada segundo.\n\n"
+               "Ano novo. Novo Bowly. O mesmo Bowly de sempre."),
+        "hi": ("नए साल का संकल्प बस एक दिन चला | Mr. Bowly Ep 5 | मज़ेदार कार्टून",
+               "नए साल की सुबह। मिस्टर बोली दरवाज़े पर अंगड़ाई लेते हैं, और पेट पर से कोट का एक बटन उछलकर निकल "
+               "जाता है। बस, तय हो गया: फ़िट होना है! पैर छूना, जंपिंग जैक, बाज़ार की सड़क पर जॉगिंग (आधे दाम की "
+               "चॉकलेट और ज़रूरत से ज़्यादा अच्छी ख़ुशबू वाली बेकरी के सामने से), बर्फ़ीले पार्क में पुल-अप और रस्सी "
+               "कूद, और एक बिल्कुल नई एक्सरसाइज़ बाइक। और एक कबूतर जो हर पल देख रहा है।\n\n"
+               "नया साल। नए बोली। वही पुराने बोली।"),
+        "id": ("Resolusi Tahun Barunya Cuma Bertahan Sehari | Mr. Bowly Ep 5 | Kartun Lucu",
+               "Pagi Tahun Baru. Mr. Bowly meregangkan badan di depan pintu, dan sebuah kancing mantelnya melesat "
+               "lepas dari perutnya. Sudah diputuskan: HARUS BUGAR! Menyentuh ujung kaki, jumping jack, jogging di "
+               "jalan utama (melewati cokelat setengah harga dan toko roti yang wanginya kelewat enak), pull-up dan "
+               "lompat tali di taman bersalju, lalu sepeda statis yang masih baru. Dan seekor merpati yang menonton "
+               "setiap detiknya.\n\nTahun baru. Bowly baru. Bowly yang itu-itu juga."),
+        "ar": ("قراره للعام الجديد صمد يومًا واحدًا | Mr. Bowly Ep 5 | كرتون مضحك",
+               "صباح رأس السنة. السيد بولي يتمطّى أمام باب بيته، فيطير زر من معطفه عن بطنه. انتهى الأمر: يجب أن "
+               "يصبح رشيقًا! لمس أصابع القدمين، قفز الجاك، ركض في الشارع الرئيسي (مرورًا بشوكولاتة بنصف السعر "
+               "ومخبز رائحته أطيب من اللازم)، العقلة ونط الحبل في الحديقة المكسوّة بالثلج، ودراجة تمارين جديدة "
+               "تمامًا. وحمامة تراقب كل ثانية.\n\nعام جديد. بولي جديد. بولي نفسه كالعادة."),
+        "fr": ("Sa bonne résolution du Nouvel An a duré un jour | Mr. Bowly Ep 5 | Dessin animé drôle",
+               "Matin du Nouvel An. Mr. Bowly s'étire sur le pas de sa porte, et un bouton de son manteau saute "
+               "au-dessus de son ventre. C'est décidé : SE REMETTRE EN FORME ! Toucher ses orteils, jumping jacks, un "
+               "jogging dans la grand-rue (devant des chocolats à moitié prix et une boulangerie qui sent bien trop "
+               "bon), tractions et corde à sauter dans le parc enneigé, et un vélo d'appartement tout neuf. Et un "
+               "pigeon qui ne rate pas une seconde.\n\nNouvelle année. Nouveau Bowly. Toujours le même Bowly."),
+        "de": ("Sein Neujahrsvorsatz hielt genau einen Tag | Mr. Bowly Ep 5 | Lustiger Cartoon",
+               "Neujahrsmorgen. Mr. Bowly streckt sich vor seiner Haustür, und über seinem Bauch springt ein "
+               "Mantelknopf ab. Jetzt reicht's: FIT WERDEN! Zehen berühren, Hampelmänner, Joggen durch die "
+               "Hauptstraße (vorbei an Pralinen zum halben Preis und einer Bäckerei, die viel zu gut duftet), "
+               "Klimmzüge und Seilspringen im verschneiten Park und ein nagelneuer Heimtrainer. Und eine Taube, die "
+               "keine Sekunde verpasst.\n\nNeues Jahr. Neuer Bowly. Derselbe alte Bowly."),
+        "ru": ("Его новогоднее обещание продержалось один день | Mr. Bowly Ep 5 | Смешной мультфильм",
+               "Новогоднее утро. Мистер Боули потягивается на крыльце, и с живота отлетает пуговица пальто. Всё, "
+               "решено: ПОРА В ФОРМУ! Наклоны к носкам, прыжки «звёздочкой», пробежка по главной улице (мимо конфет "
+               "за полцены и пекарни, которая пахнет слишком уж вкусно), подтягивания и скакалка в заснеженном парке "
+               "и новенький велотренажёр. И голубь, который не пропускает ни секунды.\n\n"
+               "Новый год. Новый Боули. Всё тот же Боули."),
+        "tr": ("Yeni Yıl Kararı Sadece Bir Gün Sürdü | Mr. Bowly Bölüm 5 | Komik Çizgi Film",
+               "Yılbaşı sabahı. Mr. Bowly kapısının önünde gerinirken paltosunun bir düğmesi göbeğinden fırlayıp "
+               "gidiyor. Karar verildi: FORMA GİRMEK! Ayak parmaklarına dokunma, zıplama hareketleri, ana caddede koşu "
+               "(yarı fiyatına çikolataların ve fazla güzel kokan bir fırının önünden), karlı parkta barfiks ve ip "
+               "atlama, bir de yepyeni bir kondisyon bisikleti. Ve her saniyeyi izleyen bir güvercin.\n\n"
+               "Yeni yıl. Yeni Bowly. Yine aynı Bowly."),
+        "vi": ("Quyết Tâm Năm Mới Chỉ Kéo Dài Một Ngày | Mr. Bowly Tập 5 | Hoạt Hình Hài Hước",
+               "Sáng đầu năm mới. Mr. Bowly vươn vai trước cửa nhà, và một chiếc cúc áo khoác bật tung khỏi bụng. "
+               "Quyết rồi: PHẢI KHỎE ĐẸP! Gập người chạm mũi chân, nhảy dang tay chân, chạy bộ trên phố chính (ngang "
+               "qua sô-cô-la giảm nửa giá và một tiệm bánh thơm quá mức), hít xà và nhảy dây trong công viên phủ "
+               "tuyết, cùng một chiếc xe đạp tập mới tinh. Và một chú bồ câu theo dõi từng giây.\n\n"
+               "Năm mới. Bowly mới. Vẫn là Bowly cũ."),
+    },
 }
 
 FOOTERS = {

@@ -40,6 +40,21 @@ def ease(k, kind="inout"):
     return k * k * (3 - 2 * k)
 
 
+def contact_sheets(frames, out_dir, cols=3, rows=3, w=640):
+    """[(t, image)] -> sheet_01.png, sheet_02.png ...: frames side by side, each with its time written above it."""
+    from PIL import Image, ImageDraw, ImageFont
+    h, per = w * 9 // 16, cols * rows
+    font = ImageFont.load_default(size=22)
+    for s in range(0, len(frames), per):
+        sheet = Image.new("RGB", (cols * w, rows * (h + 30)), (24, 24, 30))
+        d = ImageDraw.Draw(sheet)
+        for i, (t, img) in enumerate(frames[s:s + per]):
+            x, y = (i % cols) * w, (i // cols) * (h + 30)
+            sheet.paste(img.convert("RGB").resize((w, h), Image.LANCZOS), (x, y + 30))
+            d.text((x + 8, y + 3), f"{t:.2f} s", fill=(255, 255, 255), font=font)
+        sheet.save(Path(out_dir) / f"sheet_{s // per + 1:02d}.png")
+
+
 def _num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
@@ -334,9 +349,14 @@ class Episode:
             scene = make_scene()
             sd = out_dir / "stills"
             sd.mkdir(exist_ok=True)
+            frames = []
             for ts in args[1].split(","):
                 t = float(ts)
-                self.frame(scene, t).save(sd / f"still_{t:07.2f}.png")
+                img = self.frame(scene, t)
+                img.save(sd / f"still_{t:07.2f}.png")
+                frames.append((t, img))
+            if "--sheet" in args:                     # + contact sheets (3 x 3, time-labelled) for a quick overview
+                contact_sheets(frames, sd)
             print(f"stills written to {sd}", flush=True)
             return
         n = int(self.length * T.FPS)
