@@ -246,16 +246,23 @@ def localize(yt, ch, uploaded, dry):
                 call(yt.videos().update(part="snippet,localizations",
                                         body={"id": vid, "snippet": snippet, "localizations": merged}))
             print(f"  Ep {ep}: titles and descriptions added in {len(want)} languages")
+    # The channel's translations come back under region codes ("es" is stored as "es_ES", "pt" as "pt_BR"),
+    # so match on the language part and update the stored key, or each run would re-send them all.
     want = TR.channel_localizations(ch["snippet"]["title"])
-    current = ch.get("localizations", {})
-    if any(current.get(lang) != v for lang, v in want.items()):
+    current = dict(ch.get("localizations", {}))
+    stale = []
+    for lang, v in want.items():
+        key = next((k for k in current if k == lang or k.split("_")[0].split("-")[0] == lang), lang)
+        if current.get(key) != v:
+            current[key] = v
+            stale.append(lang)
+    if stale:
         if dry:
-            print(f"  would add the channel description in {len(want)} languages")
+            print(f"  would update the channel description in: {', '.join(stale)}")
         else:
             try:
-                call(yt.channels().update(part="localizations",
-                                          body={"id": ch["id"], "localizations": {**current, **want}}))
-                print(f"  channel description added in {len(want)} languages")
+                call(yt.channels().update(part="localizations", body={"id": ch["id"], "localizations": current}))
+                print(f"  channel description updated in: {', '.join(stale)}")
             except HttpError as e:
                 print(f"  channel translations not set ({e.resp.status}): {e}")
     return problems
