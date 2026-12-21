@@ -4,7 +4,8 @@ his resolution, pinned to the front door: GET FIT!
 Home: the warm-ups - a toe-touch that locks him bent double; jumping jacks that send his hat to Pidge.
 High street: the jog - Pidge hops past him; the bakery's smell takes him by the nose, all the way to its door.
 Park (new set): the pull-up bar (Pidge pecks his hand: down he goes, into a snow drift); the skipping rope (it tangles:
-a belly slide right across the frozen pond and head first into the snow bank).
+a belly slide right across the frozen pond and head first into the snow bank). Home again... on the bus (Pidge
+rides on the roof), on legs like jelly.
 Living room (new set): a TV workout show (touch your toes: CRACK, again), then the new exercise bike, a Christmas
 present with the bow still on - faster, FASTER - the pedals fly off, so does he, onto the sofa. Topper: the box of
 chocolates; the poster gets "...NEXT YEAR"; Pidge, at the window, gets a chocolate too - and the last coat button
@@ -260,6 +261,24 @@ def backpedal(a, to_x, speed=100.0, rate=12.0, **extra):
         k += 1
     a.pose(dur, "linear", x=to_x, legs="walk", phase=a.st["phase"] - rate * dur, **extra)
     return a.set(legs="stand", phase=0.0)
+
+
+def jelly_walk(a, to_x, speed=75.0, rate=7.0, wob=2.6, lean=7.0):
+    """Legs like jelly (after the workout): a slow walk with the whole body wobbling side to side."""
+    x0 = a.st["x"]
+    dur = max(0.3, abs(to_x - x0) / speed)
+    fc = 1 if to_x >= x0 else -1
+    k = 0
+    while k * STEP * 12 / rate < dur:
+        a.steps.append(a.t + k * STEP * 12 / rate)
+        k += 1
+
+    def fn(st0, u, t):
+        w_ = math.sin(2 * math.pi * wob * u * dur)
+        return dict(st0, x=x0 + (to_x - x0) * u, legs="walk", arms="down", facing=fc,
+                    phase=st0["phase"] + rate * u * dur, lean=lean * w_, sy=1.0 - 0.035 * abs(w_))
+    return a._add(dur, fn, lambda st0: dict(st0, x=to_x, legs="stand", arms="down", facing=fc, phase=0.0,
+                                             lean=0.0, sy=1.0))
 
 
 def pant(a, n=3):
@@ -521,6 +540,14 @@ for k in range(3):                                              # (shaking it of
 A.smug_to_camera(ep, bowly, 0.7)
 follow(bowly.t, cut=False, zoom=1.25)
 jog(bowly, 420.0, speed=140, rate=15)
+bowly.face(**F(A.CONTENT, lx=-8, ly=2)).wait(0.3)               # ...(one more look?)
+backpedal(bowly, 240.0, speed=150, rate=15, arms="jog")         # ...jogging BACKWARDS, back to the board
+bowly.set(arms="down").face(**F(A.BLISS, smile=0.9, lx=6, ly=2)).wait(0.8)    # ...ahh. Half price.
+ep.cue(bowly.t - 0.7, C.xylo_run(["E6", "G6", "C7"], step=0.1), 0.25)
+bowly.face(**A.DETERMINED)
+for k in range(2):                                              # NO. (a firm shake of the head)
+    bowly.pose(0.1, sx=0.93).pose(0.1, sx=1.0)
+jog(bowly, 420.0, speed=150, rate=16)
 s_ = bowly.state_at(bowly.t)
 sweat(bowly.t, s_, seed=4)
 jog(bowly, 760.0, speed=130, rate=15)
@@ -814,19 +841,44 @@ A.stand_up(ep, bowly)
 bowly.set(facing=-1).face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.6)
 ep.cue(bowly.t, C.sad_trombone(), 0.3)
 TRUDGE = bowly.t
-bowly.walk(-140.0, speed=110, arms="down", rate=9)               # ...and home, trudging, all the way
+bowly.walk(-140.0, speed=110, arms="down", rate=9)               # ...and off, trudging (home is a long way)
 later(pidge, TRUDGE + 1.0)
 A.pidge_fly(ep, pidge, -160.0, 160.0, 2.4, -60)
 pidge.set(visible=0)
 follow(TRUDGE, cut=False, zoom=1.15, ease_s=1.0)
 LEAVE_PARK = bowly.t
 
-# ================================================================== ACT 4 - HOME AGAIN: the poster comes in
-BACK = beats["home again"] = LEAVE_PARK + 0.2
+# ================================================================== ACT 4 - HOME AGAIN: by bus (!), the poster comes in
+BACK = beats["home again (on the bus!)"] = LEAVE_PARK + 0.2
 loc(BACK, "home")
-wide(BACK, cx=560.0, zoom=1.2)
-later(bowly, BACK).set(x=1700.0, facing=-1)
-bowly.walk(BUTTON_X + 100.0, speed=120, arms="down", rate=9)    # in at the gate, up his path...
+wide(BACK, cx=1100.0, zoom=1.15)
+BUS0 = BACK + 0.3                                                # the bus, along the road behind his fence...
+BUS_STOP, DOORS = BUS0 + 2.0, BUS0 + 2.6
+BUS_L0, BUS_L1 = 1700.0, GATE_X - 140.0                          # (the bus's front end: coming in -> at his gate)
+ep.cue(BUS0, C.diesel(3.0), 0.4)
+ep.cue(BUS_STOP, C.air_brake(), 0.5)
+ep.cue(DOORS, C.air_brake(), 0.35)
+later(pidge, BUS0).set(visible=1, fly=0, x=BUS_L0 + 300.0, y=float(BASE - 460), facing=-1)
+pidge.pose(BUS_STOP - BUS0, "out", x=BUS_L1 + 300.0)            # (Pidge, riding on the roof)
+pidge.wait(0.4)
+A.pidge_fly(ep, pidge, LAMP_X, PERCH_Y, 0.7, -40)                # ...hops off, onto the lamp
+pidge.set(facing=-1)
+later(bowly, DOORS + 0.3).set(visible=1, x=GATE_X, y=float(BASE - 48), sx=0.9, sy=0.9, facing=-1, legs="stand",
+                              arms="down")
+bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(0.4)       # ...and off steps Mr. Bowly. He took the BUS.
+bowly.pose(0.5, "inout", x=GATE_X - 50.0, y=float(BASE), sx=1.0, sy=1.0)
+ep.cue(bowly.t, "dry-thud.wav", 0.25)
+SHUT = bowly.t + 0.3
+ep.cue(SHUT, C.air_brake(), 0.45)                                # pssht
+GO = SHUT + 0.6
+ep.cue(GO, C.diesel(2.6, 42.0), 0.4)
+marks["bus"] = (BUS0, BUS_STOP, DOORS, SHUT, GO, BUS_L0, BUS_L1)
+later(bowly, GO + 0.2)
+ep.cue(bowly.t, C.boing(0.5, 140), 0.25)                          # ...on legs like jelly
+follow(bowly.t, cut=False, zoom=1.2, ease_s=0.8)
+JELLY = beats["jelly legs"] = bowly.t
+jelly_walk(bowly, BUTTON_X + 100.0)                              # up his path...
+pidge_laughs(JELLY + 2.6, 1.6, back=lambda tt: follow(tt, cut=True, zoom=1.2))
 bowly.face(**F(A.CONTENT, ly=8, lx=-4)).wait(0.5)               # ...his button! (from this morning)
 A.pick_up(ep, bowly)
 marks["button_picked"] = bowly.t
@@ -834,8 +886,11 @@ ep.cue(bowly.t, "coin-clink.wav", 0.35)
 bowly.set(prop="button")
 A.straighten(ep, bowly)
 A.into_pocket(ep, bowly)
-bowly.walk(HOME_DOOR.cx + 70.0, speed=110, arms="down", rate=9)
-bowly.face(**F(A.DEADPAN, ly=-4)).wait(0.4)
+jelly_walk(bowly, HOME_DOOR.cx + 70.0)
+bowly.face(**F(A.SHEEPISH, lx=-4, ly=-8)).wait(0.7)             # ...GET FIT! (and the little muscly Bowly on it)
+ep.cue(bowly.t, C.sad_trombone(), 0.2)
+bowly.pose(0.45, sy=0.95).pose(0.45, sy=1.0)                    # ...a long sigh
+bowly.face(**F(A.DEADPAN, ly=-4)).wait(0.3)
 bowly.pose(0.25, arms="reach")                                   # ...takes the poster off the door
 TAKE = bowly.t
 ep.cue(TAKE, "paper-rip.wav", 0.3)
@@ -1066,7 +1121,16 @@ bowly.face(**F(A.BLISS, smile=1.0)).pose(0.2, sy=1.04).pose(0.25, sy=1.0)
 pidge_laughs(bowly.t, 1.8, back=lambda tt: follow(tt, cut=True, zoom=1.4, cy=460.0, dx=200.0))
 bowly.wait(1.8)
 A.into_pocket(ep, bowly)
-bowly.wait(0.4)
+SHOW = beats["the workout show is back"] = bowly.t + 0.2         # ...the advert's over: FIT IN 2027!
+tv(SHOW, "workout")
+ep.cue(SHOW, C.xylo_run(["G4", "C5", "E5", "G5"], step=0.12), 0.3)
+wide(SHOW, cut=False, cx=900.0, zoom=1.1, ease_s=0.6)
+bowly.wait(0.4).face(**F(A.ALARM, lx=8, ly=-4)).wait(0.7)        # (a look at the TV...)
+A.from_pocket(ep, bowly, "remote", arms="reach")                 # ...the remote (his coat pocket)...
+ep.cue(bowly.t, "click-sharp.wav", 0.5)
+tv(bowly.t, "off")                                               # ...CLICK.
+A.into_pocket(ep, bowly)
+A.smug_to_camera(ep, bowly, 1.0)
 END = beats["end card"] = max(bowly.t, pidge.t) + 0.4
 TOTAL = END + 6.0
 ep.cue(END, C.xylo_run(["C5", "E5", "G5", "C6"], step=0.08), 0.45)
@@ -1097,6 +1161,7 @@ class Scene:
         self.street_far, self.street_near = S.paint_town_far(), S.paint_high_street()
         self.park_far, self.park_near = S.paint_park_far(), S.paint_park()
         self.living_far, self.living_near = S.paint_living_far(), S.paint_living_room()
+        self.home_road = S.paint_road()                  # his road, behind the fence (the bus home comes along it)
         HOME_DOOR.plate, LIVING_DOOR.plate = self.home_near, self.living_near
         self.snow = S.Snowfall(70, seed=11)
         self.font_big = ImageFont.truetype(T.TITLE_FONT, 92)
@@ -1111,6 +1176,44 @@ class Scene:
         self.far, self.near = {"home": (self.home_far, self.home_near), "street": (self.street_far, self.street_near),
                                "park": (self.park_far, self.park_near),
                                "living": (self.living_far, self.living_near)}[w]
+        if w == "home":                                  # home: road (+ the bus) behind, garden/house/fence in front
+            self.near_back, self.near_front = self.home_road, self.home_near
+        else:
+            self.__dict__.pop("near_back", None)
+
+    def draw_mid(self, p, t):
+        """The bus home, on the road just beyond his fence (between the two home plates)."""
+        bus = marks.get("bus")
+        if not bus or scene_loc[0] != "home":
+            return
+        b0, stop, doors, shut, go, l0, l1 = bus
+        if t < b0:
+            return
+        if t < stop:
+            L = l0 - (l0 - l1) * ease((t - b0) / (stop - b0), "out")
+        elif t < go:
+            L = l1
+        else:
+            L = l1 - 2100.0 * ((t - go) / 2.8) ** 2
+        if L < -800:
+            return
+        top, bot = BASE - 460, BASE - 40
+        glass = (170, 214, 236)
+        p.rect((L, top, L + 760, bot), (214, 58, 48), r=26, w=0)                       # a big red bus
+        p.rect((L, bot - 72, L + 760, bot - 54), (250, 250, 250), r=0, w=0)            # (white stripe)
+        p.rect((L + 8, top + 56, L + 88, bot - 150), glass, r=10, w=0)                 # windscreen (front = left)
+        for k in range(5):
+            p.rect((L + 210 + k * 104, top + 66, L + 296 + k * 104, top + 196), glass, r=8, w=0)
+        p.rect((L + 20, top + 10, L + 200, top + 44), (30, 30, 36), r=4, w=0)
+        p.text((L + 110, top + 27), "12 TOWN", 18, (255, 170, 40), stroke=0)
+        if doors <= t < shut:
+            p.rect((L + 100, top + 50, L + 180, bot - 8), (40, 40, 52), r=4, w=0)      # doors open
+        else:
+            p.rect((L + 100, top + 50, L + 138, bot - 8), (150, 196, 220), r=4, w=0)
+            p.rect((L + 142, top + 50, L + 180, bot - 8), (150, 196, 220), r=4, w=0)
+        for wx in (L + 250, L + 640):
+            p.ell((wx - 44, bot - 44, wx + 44, bot + 44), (38, 38, 44), w=0)
+            p.ell((wx - 17, bot - 17, wx + 17, bot + 17), (150, 150, 160), w=0)
 
     # ---- behind the characters
     def draw_dynamic(self, p, t):
