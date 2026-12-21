@@ -1,12 +1,22 @@
 """Cut vertical Shorts (1080x1920) from the finished episode videos - GitHub only (workflow "Make Shorts").
 
-Layout: the gag as a sharp square (the middle of the aired 16:9 frame, moved with cx) in the centre, the same shot
-blurred and darkened behind it, a short hook line in big letters at the top (above the square, clear of YouTube's
-buttons), the episode's own sound (already -14 LUFS) with a soft fade at both ends.
+Layout: the gag as a sharp square in the centre, the same shot blurred and darkened behind it, a short hook line in
+big letters at the top (above the square, clear of YouTube's buttons), the episode's own sound (already -14 LUFS) with
+a soft fade at both ends.
 
-  python shorts.py --videos DIR [--only ID,ID]     -> out/shorts/<id>.mp4 + out/shorts/00_SHORTS_SHEET.png
+The square FOLLOWS the action like a camera operator would (2026-12-22). The episode script is imported (its render
+only runs under __main__), so for every frame of the Short we know where the aired camera was and where Bowly - or
+whoever the Short follows - stood. The square pans to keep him in it, holds still while he stays near its middle (a
+dead zone), jumps only where the episode itself cuts, sits in the middle for full-frame close-ups (a wristwatch, a
+poster), and is smoothed both ways, so a pan starts before he reaches the edge. A Short with "cx" in its plan keeps a
+fixed square instead (0 = left edge of the 16:9 frame .. 1 = right edge).
+
+  python shorts.py --videos DIR [--only ID,ID]   -> out/shorts/<id>.mp4, <id>_strip.png (8 frames of the finished
+                                                    Short, to check the framing) and 00_SHORTS_SHEET.png
 """
 import argparse
+import importlib.util
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +32,12 @@ FONT = str(ROOT / "assets" / "fonts" / "Anton-Regular.ttf")
 W, H, SQ = 1080, 1920, 1080          # canvas and the square's side
 SQ_Y = (H - SQ) // 2                 # 420: the square sits in the middle
 YELLOW, INK = (255, 214, 64), (30, 24, 32)
+
+FPS = 24                             # the episodes' frame rate
+HALF = 9 / 16 / 2                    # half the square's width, as a share of the aired 16:9 frame's width
+DEAD = 0.08                          # the subject may stray this far (frame widths) from the square's centre unpanned
+EASE = 0.3                           # seconds: two-way smoothing of every pan
+_MODS = {}
 
 
 def overlay(short, path):
@@ -52,35 +68,179 @@ def overlay(short, path):
 def episode_file(videos, ep):
     name = next(e["file"] for e in season1.EPISODES if e["ep"] == ep)
     found = sorted(Path(videos).rglob(name))
-    if not found:
-        raise SystemExit(f"{name} not found under {videos}")
-    return found[0]
+    return found[0] if found else None
 
 
-def cut(short, videos):
+# ------------------------------------------------------------------ following the action
+def episode_module(ep):
+    """The episode's script, imported: its timeline (actors, camera shots, marks) without rendering anything."""
+    if ep not in _MODS:
+        e = next(e for e in season1.EPISODES if e["ep"] == ep)
+        script = ROOT / "episodes" / e["artifact"][1].removesuffix("-video")
+        spec = importlib.util.spec_from_file_location(f"episode{ep}", script)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.ep.prepare(mod.TOTAL)
+        _MODS[ep] = mod
+    return _MODS[ep]
+
+
+def inserts(mod):
+    """Full-frame close-ups drawn over the picture (E2's wristwatch, E4/E5's poster): (t0, t1) each."""
+    m = getattr(mod, "marks", {})
+    spans = [(v[0], v[1]) for key in ("watch", "inserts") for v in m.get(key) or []]
+    if m.get("insert"):
+        spans.append((m["insert"][0], m["insert"][1]))
+    return spans
+
+
+def aired_view(ep, t):
+    """Left edge and width (logical 1600-wide units) of what the episode's camera showed at time t."""
+    cx, _cy, z = ep.shot_at(t) if ep.shots else ep.cam_at(t)
+    cw = 1600.0 / max(z, 1.0)
+    return min(max(cx - cw / 2, 0.0), 1600.0 - cw), cw
+
+
+def cuts(ep, t0, t1):
+    if ep.shots:
+        return [s[0] for s in ep.shots if t0 < s[0] < t1 and s[2] == 0.0]
+    keys = sorted(ep.cam, key=lambda k: k[0])
+    return [b[0] for a, b in zip(keys, keys[1:]) if t0 < b[0] < t1 and b[0] - a[0] < 0.05]
+
+
+def smooth2(v, tau):
+    """Exponential smoothing run forwards and then backwards: no lag, gentle starts and stops."""
+    if len(v) < 3:
+        return v
+    a = 1 - math.exp(-1 / max(tau * FPS, 1e-6))
+    f = [v[0]]
+    for x in v[1:]:
+        f.append(f[-1] + a * (x - f[-1]))
+    b = [f[-1]]
+    for x in reversed(f[:-1]):
+        b.append(b[-1] + a * (x - b[-1]))
+    return b[::-1]
+
+
+def follow_track(short):
+    """Where the square sits (0 = left edge .. 1 = right edge of the aired frame) on every frame of the Short."""
+    mod = episode_module(short["ep"])
+    ep = mod.ep
+    names = short.get("follow", "bowly")
+    names = [names] if isinstance(names, (str, int, float)) else list(names)
+    who = {a.name: a for a in ep.actors + ep.props}
+    spans = inserts(mod)
+    i0 = math.ceil(short["start"] * FPS - 1e-6)           # the first episode frame the trim keeps
+    n = int(round((short["end"] - short["start"]) * FPS))
+    times = [(i0 + j) / FPS for j in range(n)]
+
+    raw = []                                               # the subject's place across the aired frame, per frame
+    for t in times:
+        if any(a <= t < b for a, b in spans):
+            raw.append("insert")
+            continue
+        x0, cw = aired_view(ep, t)
+        pts = []
+        for f in names:
+            if isinstance(f, (int, float)):                # a fixed spot in the set (the neighbour's snowman)
+                pts.append((f - x0) / cw)
+                continue
+            s = who[f].state_at(t)
+            pts.append((s["x"] - x0) / cw if s.get("visible", 1) else None)
+        seen = [p for p in pts if p is not None and -0.1 <= p <= 1.1]
+        if not seen:
+            raw.append(None)                               # nobody in view (indoors, off screen): hold
+        elif max(seen) - min(seen) <= 2 * HALF * 0.8:
+            raw.append((max(seen) + min(seen)) / 2)        # everyone fits: frame them together
+        else:
+            raw.append(pts[0] if pts[0] is not None and -0.1 <= pts[0] <= 1.1 else seen[0])
+
+    bounds = {0, n}
+    for tc in cuts(ep, times[0], times[-1] + 1 / FPS) + [x for a, b in spans for x in (a, b)]:
+        j = math.ceil((tc - times[0]) * FPS - 1e-6)
+        if 0 < j < n:
+            bounds.add(j)
+    k = [0.5] * n
+    bounds = sorted(bounds)
+    for a, b in zip(bounds, bounds[1:]):
+        seg = [v if isinstance(v, float) else None for v in raw[a:b]]
+        known = [v for v in seg if v is not None]
+        last, fill = (known[0] if known else 0.5), []
+        for v in seg:
+            last = v if v is not None else last
+            fill.append(min(max(last, HALF), 1 - HALF))
+        c, cs = fill[0], []
+        for v in fill:                                     # the dead zone: pan only when he nears the edge
+            c = v - DEAD if v > c + DEAD else v + DEAD if v < c - DEAD else c
+            cs.append(min(max(c, HALF), 1 - HALF))
+        for j, c in enumerate(smooth2(cs, EASE)):
+            k[a + j] = 0.5 if raw[a + j] == "insert" else (c - HALF) / (1 - 2 * HALF)
+    return k
+
+
+# ------------------------------------------------------------------ cutting
+def cut(short, video):
     OUT.mkdir(parents=True, exist_ok=True)
-    png = OUT / f"{short['id']}_overlay.png"
+    png = OUT / f"_{short['id']}_overlay.png"
+    cmds = OUT / f"_{short['id']}_cmds.txt"
     overlay(short, png)
-    s, e, cx = short["start"], short["end"], short["cx"]
+    s, e = short["start"], short["end"]
     dur = e - s
+    k = [float(short["cx"])] if "cx" in short else follow_track(short)
+    lines, last = [], None
+    for j, v in enumerate(k):
+        if last is None or abs(v - last) > 0.0004:
+            lines.append(f"{j / FPS:.4f} crop@bg x (iw-ow)*{v:.4f}, crop@sq x (iw-ow)*{v:.4f};")
+            last = v
+    cmds.write_text("\n".join(lines) + "\n", encoding="utf-8")
     graph = (
-        f"[0:v]trim=start={s}:end={e},setpts=PTS-STARTPTS,split=2[a][b];"
-        f"[a]scale=-2:{H},crop={W}:{H}:(iw-{W})*{cx}:0,boxblur=30:2,eq=brightness=-0.12:saturation=0.85[bg];"
-        f"[b]crop=ih:ih:(iw-ih)*{cx}:0,scale={SQ}:{SQ}:flags=lanczos[fg];"
+        f"[0:v]trim=start={s}:end={e},setpts=PTS-STARTPTS,sendcmd=f={cmds.as_posix()},split=2[a][b];"
+        f"[a]scale=-2:{H},crop@bg=w={W}:h={H}:x=(iw-ow)*{k[0]:.4f}:y=0,boxblur=30:2,"
+        f"eq=brightness=-0.12:saturation=0.85[bg];"
+        f"[b]crop@sq=w=ih:h=ih:x=(iw-ow)*{k[0]:.4f}:y=0,scale={SQ}:{SQ}:flags=lanczos[fg];"
         f"[bg][fg]overlay=0:{SQ_Y}[v1];"
         f"[v1][1:v]overlay=0:0:shortest=1,format=yuv420p[v];"
         f"[0:a]atrim=start={s}:end={e},asetpts=PTS-STARTPTS,"
         f"afade=t=in:st=0:d=0.15,afade=t=out:st={max(0.0, dur - 0.5):.2f}:d=0.5[aout]"
     )
     out = OUT / f"{short['id']}.mp4"
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(episode_file(videos, short["ep"])),
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video),
            "-loop", "1", "-i", str(png), "-filter_complex", graph, "-map", "[v]", "-map", "[aout]",
            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-r", "24", "-c:a", "aac", "-b:a", "160k",
            "-movflags", "+faststart", "-t", f"{dur:.2f}", str(out)]
     subprocess.run(cmd, check=True)
     png.unlink()
-    print(f"{out.name}: {dur:.1f} s", flush=True)
+    cmds.unlink()
+    travel = sum(abs(b - a) for a, b in zip(k, k[1:]))
+    print(f"{out.name}: {dur:.1f} s, square {min(k):.2f}..{max(k):.2f} (travel {travel:.2f})", flush=True)
     return out
+
+
+# ------------------------------------------------------------------ review images
+def grab(path, t, size):
+    from PIL import Image
+    png = OUT / f"_grab_{path.stem}.png"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(path), "-frames:v", "1",
+                    str(png)], check=True)
+    img = Image.open(png).convert("RGB").resize(size, Image.LANCZOS)
+    png.unlink()
+    return img
+
+
+def strip(short, path, n=8):
+    """8 frames of the finished Short side by side, each labelled with its time in the episode."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    tw, th = 270, 480
+    dur = short["end"] - short["start"]
+    img = Image.new("RGB", (tw * n, th + 44), (22, 24, 34))
+    d = ImageDraw.Draw(img)
+    font = ImageFont.truetype(FONT, 26)
+    for i in range(n):
+        t = (i + 0.5) * dur / n
+        img.paste(grab(path, t, (tw, th)), (i * tw, 0))
+        d.text((i * tw + 8, th + 6), f"{short['start'] + t:.1f} s", font=font, fill=(240, 240, 240))
+    img.save(OUT / f"{short['id']}_strip.png")
 
 
 def sheet(made):
@@ -92,13 +252,8 @@ def sheet(made):
     d = ImageDraw.Draw(img)
     font = ImageFont.truetype(FONT, 24)
     for i, (short, path) in enumerate(made):
-        mid = (short["end"] - short["start"]) / 2
-        png = OUT / f"_{short['id']}_mid.png"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{mid:.2f}", "-i", str(path),
-                        "-frames:v", "1", str(png)], check=True)
-        img.paste(Image.open(png).convert("RGB").resize((tw, th), Image.LANCZOS), (i * tw, 0))
+        img.paste(grab(path, (short["end"] - short["start"]) / 2, (tw, th)), (i * tw, 0))
         d.text((i * tw + 6, th + 8), short["id"], font=font, fill=(240, 240, 240))
-        png.unlink()
     img.save(OUT / "00_SHORTS_SHEET.png")
 
 
@@ -108,7 +263,24 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated Short ids (default: all)")
     a = ap.parse_args()
     want = {x for x in a.only.split(",") if x}
-    made = [(s, cut(s, a.videos)) for s in PLAN.SHORTS if not want or s["id"] in want]
+    unknown = want - {s["id"] for s in PLAN.SHORTS}
+    if unknown:
+        raise SystemExit(f"unknown Short ids: {', '.join(sorted(unknown))}")
+    made, missing = [], []
+    for s in PLAN.SHORTS:
+        if want and s["id"] not in want:
+            continue
+        video = episode_file(a.videos, s["ep"])
+        if video is None:                    # (its render artifact has expired: an earlier batch still has it)
+            missing.append(s["id"])
+            continue
+        path = cut(s, video)
+        strip(s, path)
+        made.append((s, path))
+    if missing:
+        print(f"skipped (episode video not downloaded): {', '.join(missing)}", flush=True)
+    if not made:
+        raise SystemExit("no Shorts made")
     sheet(made)
 
 

@@ -53,4 +53,4 @@ jobs:
         with:
           name: ${{ inputs.episode }}-video
           path: out/**/*.mp4
-          retention-days: 14
+          retention-days: 90                # Shorts, re-cuts and the season compilation need it for weeks

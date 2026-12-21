@@ -1,39 +1,124 @@
-"""Shorts cut from the Mr. Bowly episodes - one gag each, 12-35 s, picked from the beat lists and contact sheets
-(2026-12-21, owner: "make sure that it reaches to people" -> daily Shorts). A Short only goes public after its
-episode is public, so the first batch comes from Episode 1.
+"""Shorts cut from the Mr. Bowly episodes - one gag each, 11-31 s, picked from the beat lists and contact sheets
+(2026-12-21, owner: "make sure that it reaches to people" -> daily Shorts; E2-E5 batch added 2026-12-22).
 
-start/end = seconds in the episode; cx = where the square crop sits across the 16:9 frame (0 left .. 1 right,
-0.5 = the aired camera's centre); hook = the line on screen; title = the YouTube title (with #shorts).
+The publisher uploads one Short a day, the FIRST one in this list that isn't on the channel yet and whose episode is
+already public - so the order below is the posting order. Episode 5's New Year Shorts sit near the top: they wait
+until Ep 5 is public (Sat 26 Dec, 9 pm PKT) and then go out daily 27 Dec - 1 Jan, while people are searching for New
+Year's resolutions; until then, and after them, the other episodes take turns.
+
+start/end = seconds in the episode; the square follows Bowly by itself (shorts.py) - "follow" names someone else to
+keep in the square too (an actor's name or a fixed x in the set, 0-1600), "cx" pins a fixed square instead (0 left ..
+1 right of the 16:9 frame); hook = the line on screen; title = the YouTube title (with #shorts) - titles must stay
+unique: the publisher recognises a Short on the channel by its title.
 """
 
 SHORTS = [
-    dict(id="e1_kettle", ep=1, start=199.5, end=221.5, cx=0.5,
+    dict(id="e1_kettle", ep=1, start=199.5, end=221.5,               # public since 21 Dec
          hook="HOT WATER ON AN ICY PATH...\nWHAT COULD GO WRONG?",
          title="Hot water on an icy path... what could go wrong? #shorts #cartoon"),
-    dict(id="e1_magnet", ep=1, start=259.0, end=277.5, cx=0.3,   # 0.5 cut Bowly off at the left edge
+
+    # ---- Episode 5 (public from Sat 26 Dec): one a day, 27 Dec - 1 Jan
+    dict(id="e5_crack", ep=5, start=21.0, end=46.7,
+         hook="NEW YEAR'S RESOLUTION:\nGET FIT!",
+         title="New Year's resolution: GET FIT. Day 1, minute 1... #shorts #cartoon"),
+    dict(id="e5_bike", ep=5, start=244.1, end=266.6,
+         hook="DAY 1 ON THE NEW\nEXERCISE BIKE",
+         title="Day 1 on the new exercise bike #shorts #cartoon"),
+    dict(id="e5_temptation", ep=5, start=75.1, end=105.7,
+         hook="DAY 1 OF THE DIET:\nJOGGING DOWN THE HIGH STREET",
+         title="Day 1 of the diet: jogging past the chocolate shop... and the bakery #shorts #cartoon"),
+    dict(id="e5_tv_crack", ep=5, start=226.3, end=244.1,
+         hook="FOLLOWING THE\nTV WORKOUT",
+         title="Following the TV workout... #shorts #cartoon"),
+    dict(id="e5_rope", ep=5, start=146.2, end=171.4, follow=["bowly", "biscuit"],
+         hook="SKIPPING ROPE...\nFASTER... FASTER...",
+         title="Skipping rope in the snow: faster... FASTER... #shorts #cartoon"),
+    dict(id="e5_pullup", ep=5, start=131.3, end=146.2,
+         hook="ONE PULL-UP.\nJUST ONE.",
+         title="Just one pull-up... #shorts #cartoon"),
+
+    # ---- Episodes 1-4 (public), taking turns
+    dict(id="e2_vacuum", ep=2, start=202.1, end=228.2,
+         hook="HE TRIED TO VACUUM\nTHE SNOW AWAY",
+         title="He tried to vacuum the snow away... then the pigeons came #shorts #cartoon"),
+    dict(id="e4_lamppost", ep=4, start=31.0, end=49.1,
+         hook="HE SAW THE\nBANANA PEEL...",
+         title="He saw the banana peel... #shorts #cartoon"),
+    dict(id="e3_rollover", ep=3, start=19.8, end=41.7,
+         hook="BUILDING A SNOWMAN:\nHOW HARD CAN IT BE?",
+         title="Building a snowman: how hard can it be? #shorts #cartoon"),
+    dict(id="e1_magnet", ep=1, start=259.0, end=277.5,
          hook="HE BROUGHT A\nGIANT MAGNET",
          title="He brought a GIANT magnet to get his newspaper #shorts #cartoon"),
-    dict(id="e1_sledge", ep=1, start=143.0, end=163.0, cx=0.5,
+    dict(id="e2_umbrella", ep=2, start=246.8, end=270.5,
+         hook="FLOATING DOWN\nWITH AN UMBRELLA",
+         title="Floating down from the roof with an umbrella... #shorts #cartoon"),
+    dict(id="e4_minefield", ep=4, start=173.5, end=195.2,
+         hook="THE PIGEON'S REVENGE:\nA CRATE OF BANANAS",
+         title="The pigeon's revenge: a whole crate of bananas #shorts #cartoon"),
+    dict(id="e3_basketball", ep=3, start=124.8, end=147.6,
+         hook="THE SNOWMAN'S HEAD:\n3 SHOTS",
+         title="Shooting the snowman's head like a basketball #shorts #cartoon"),
+    dict(id="e1_sledge", ep=1, start=143.0, end=163.0,
          hook="TEA TRAY SLEDGE\nTO THE NEWSPAPER",
          title="Tea tray sledge to the newspaper #shorts #cartoon"),
-    dict(id="e1_pogo", ep=1, start=163.3, end=180.3, cx=0.5,
+    dict(id="e2_snowblower", ep=2, start=157.4, end=177.5,
+         hook="THE RUNAWAY\nSNOW-BLOWER",
+         title="His snow-blower had other plans #shorts #cartoon"),
+    dict(id="e4_kick", ep=4, start=68.6, end=88.1,
+         hook="NEVER KICK A\nBANANA PEEL",
+         title="Never kick a banana peel #shorts #cartoon"),
+    dict(id="e3_chase", ep=3, start=185.3, end=214.0, follow=["bowly", "biscuit"],
+         hook="THE SAUSAGE DOG WANTS\nTHE CARROT NOSE",
+         title="The sausage dog wants the snowman's carrot nose #shorts #cartoon"),
+    dict(id="e1_pogo", ep=1, start=163.3, end=180.3,
          hook="POGO STICK\nVS. ICE",
          title="Pogo stick vs. ice #shorts #cartoon"),
-    dict(id="e1_avalanche", ep=1, start=246.5, end=258.7, cx=0.5,
+    dict(id="e2_rackets", ep=2, start=270.5, end=290.4,
+         hook="TENNIS RACKETS\nAS SNOWSHOES?",
+         title="Tennis rackets as snowshoes? #shorts #cartoon"),
+    dict(id="e4_magnifier", ep=4, start=105.3, end=123.6,
+         hook="CHECKING EVERY STEP\nFOR BANANA PEELS",
+         title="Checking every single step for banana peels #shorts #cartoon"),
+    dict(id="e3_chilli", ep=3, start=236.9, end=251.5, follow=["bowly", "biscuit"],
+         hook="THE DOG KEEPS STEALING\nTHE CARROT NOSE...",
+         title="The dog kept stealing the snowman's carrot nose... so he used a chilli #shorts #cartoon"),
+    dict(id="e1_avalanche", ep=1, start=246.5, end=258.7,
          hook="NEVER THROW A SNOWBALL\nAT YOUR OWN ROOF",
          title="Never throw a snowball at your own roof #shorts #cartoon"),
-    dict(id="e1_cushions", ep=1, start=180.5, end=199.2, cx=0.5,
+    dict(id="e2_shovel", ep=2, start=26.8, end=56.3,
+         hook="EVERY SHOVELFUL\nCOMES BACK...",
+         title="Every shovelful of snow comes right back... #shorts #cartoon"),
+    dict(id="e4_trolley", ep=4, start=88.1, end=105.3,
+         hook="THE STANDING\nLONG JUMP",
+         title="The standing long jump over a banana peel #shorts #cartoon"),
+    dict(id="e3_topple", ep=3, start=281.0, end=294.2,
+         hook="ONE MORE BALL\nON TOP...",
+         title="Just one more ball on top... #shorts #cartoon"),
+    dict(id="e1_cushions", ep=1, start=180.5, end=199.2,
          hook="CUSHIONS ON ICE?!",
          title="Cushions on ice?! #shorts #cartoon"),
-    dict(id="e1_waltz", ep=1, start=38.3, end=66.0, cx=0.5,
+    dict(id="e4_cherry", ep=4, start=154.3, end=173.5, follow=["bowly", "pidge"],
+         hook="THE PIGEON WANTS\nTHE CHERRY",
+         title="The pigeon wants the cherry on his cake #shorts #cartoon"),
+    dict(id="e2_bus", ep=2, start=340.6, end=365.1,
+         hook="HE DUG ALL THE WAY\nTO THE 8:00 BUS...",
+         title="He dug all the way to the 8:00 bus... then he checked his watch #shorts #cartoon"),
+    dict(id="e3_giant", ep=3, start=316.0, end=336.6, follow=["bowly", 1384.0],
+         hook="HIS SNOWMAN vs.\nTHE NEIGHBOUR'S",
+         title="He built a GIANT snowman to beat the neighbour's... #shorts #cartoon"),
+    dict(id="e1_waltz", ep=1, start=38.3, end=66.0,
          hook="HOW NOT TO WALK\nON ICE",
          title="How NOT to walk on ice #shorts #cartoon"),
-    dict(id="e1_gust", ep=1, start=298.0, end=326.0, cx=0.5,
+    dict(id="e4_doormat", ep=4, start=268.0, end=296.7,
+         hook="HE GOT THE CAKE\nALL THE WAY HOME...",
+         title="He got the cake all the way home... #shorts #cartoon"),
+    dict(id="e1_gust", ep=1, start=298.0, end=326.0,
          hook="HE FINALLY GOT\nTHE PAPER... ALMOST",
          title="He finally got the newspaper... almost #shorts #cartoon"),
 ]
 
-EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel"}
+EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel", 5: "New Year, New Bowly"}
 
 # Uploading Shorts needs Chuckle Street's own Google Cloud project (its own daily upload allowance): on the shared
 # "grandma-pipeline" project, daily Shorts would starve the Grandma and Kakarotz uploads. Own project since 21 Dec.

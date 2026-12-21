@@ -1,8 +1,9 @@
 name: Make Shorts
 
 # Cuts the vertical Shorts in publish/shorts_plan.py from the finished episode videos (the "Render episode"
-# artifacts), on GitHub's servers - never the owner's PC. The Shorts come back as the artifact "shorts" with a
-# review sheet; uploading them is the publish workflow's job.
+# artifacts), on GitHub's servers - never the owner's PC. The square follows Bowly using the episode code (hence the
+# engine's packages). The Shorts come back as the artifact "shorts" (kept 90 days) with a review sheet and a strip
+# of 8 frames per Short; uploading them is the publish workflow's job (it reads every recent batch, newest first).
 on:
   workflow_dispatch:
     inputs:
@@ -24,12 +25,12 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
-      - name: Install ffmpeg and Pillow
+      - name: Install ffmpeg, libsndfile and the engine's packages
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install pillow
+          sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+          pip install -r requirements.txt
 
       - name: Fetch the episode videos
         env:
@@ -52,4 +53,4 @@ jobs:
           path: |
             out/shorts/*.mp4
             out/shorts/*.png
-          retention-days: 14
+          retention-days: 90                # the daily uploads draw on a batch for weeks

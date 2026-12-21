@@ -393,8 +393,9 @@ def shorts_stage(yt, on_channel, shorts_dir, max_shorts, dry):
         waiting = [s for s in SP.SHORTS if s["id"] not in done and s["id"] not in SP.HOLD and s["ep"] in public_eps]
         for s in waiting[:max_shorts]:
             path = Path(shorts_dir or "shorts") / f"{s['id']}.mp4"
-            found = sorted(Path(shorts_dir or "shorts").rglob(f"{s['id']}.mp4")) if shorts_dir else []
-            if not found:
+            found = sorted(Path(shorts_dir or "shorts").rglob(f"{s['id']}.mp4"),          # (one folder per batch:
+                           key=lambda p: [int(x) if x.isdigit() else 0 for x in p.parts]) if shorts_dir else []
+            if not found:                                                                  # the newest is last)
                 problems.append(f"Short {s['id']}: {path.name} not downloaded (run the 'Make Shorts' workflow)")
                 continue
             today = now.replace(hour=SP.SLOT_HOUR_UTC, minute=0, second=0, microsecond=0)
@@ -404,7 +405,7 @@ def shorts_stage(yt, on_channel, shorts_dir, max_shorts, dry):
                 print(f"  Short {s['id']}: would upload - {when_txt}")
                 continue
             url = f"https://youtu.be/{ep_vid[s['ep']]}"
-            vid = upload_video(yt, found[0], s["title"], SP.description(s, url), SP.TAGS, at)
+            vid = upload_video(yt, found[-1], s["title"], SP.description(s, url), SP.TAGS, at)
             done[s["id"]] = vid
             print(f"  Short {s['id']}: uploaded https://youtu.be/{vid} - {when_txt}")
     elif not SP.SHORTS_ENABLED:

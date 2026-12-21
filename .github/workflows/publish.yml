@@ -71,13 +71,16 @@ jobs:
           done
           find videos -name '*.mp4' -printf '%P  %s bytes\n' 2>/dev/null || true
 
-      - name: Fetch the latest Shorts
+      - name: Fetch the Shorts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow shorts.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -n "$run" ]; then gh run download "$run" -R "$GITHUB_REPOSITORY" -n shorts -D shorts || echo "could not fetch the Shorts"; fi
-          ls shorts 2>/dev/null | head -50 || true
+          # every recent "Make Shorts" batch, each in its own folder (the publisher takes the newest copy of a Short),
+          # so a batch for new episodes never hides older Shorts that are still waiting their turn
+          for run in $(gh run list -R "$GITHUB_REPOSITORY" --workflow shorts.yml --status success --limit 8 --json databaseId --jq '.[].databaseId'); do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n shorts -D "shorts/$run" || echo "could not fetch the Shorts of run $run"
+          done
+          find shorts -name '*.mp4' 2>/dev/null | wc -l | xargs echo "Shorts downloaded:"
 
       - name: Publish and check
         env:
