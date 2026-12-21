@@ -62,6 +62,16 @@ EPISODES = [
                 "plan: every time Bowly gets past it, the peel is waiting for him again. Down the high street, into "
                 "the bakery, and all the way home with a towering cream cake... what could go wrong?"),
          tags=["banana peel", "slipping on a banana", "cake", "bakery", "pigeon"]),
+    dict(ep=5, file="S01E05_New_Year_New_Bowly.mp4", artifact=(50872653780, "s01e05_new_year.py-video"),
+         thumbnail="thumbnails/S01E05.jpg", publish_at="2026-12-26T16:00:00Z",   # Sat 26 Dec 9:00 pm PKT
+         title="His New Year's Resolution Lasted One Day | Mr. Bowly Ep 5 | Funny Cartoon",
+         story=("New Year's morning. Mr. Bowly stretches on his doorstep, and a coat button pings off his belly. "
+                "Right. That's it: GET FIT! Toe touches, jumping jacks, a jog down the high street (past half-price "
+                "chocolates and a bakery that smells far too good), pull-ups and a skipping rope in the snowy park, "
+                "and a brand-new exercise bike. And one pigeon watching every second of it.\n\n"
+                "New year. New Bowly. Same old Bowly."),
+         tags=["new year", "new year's resolution", "new years resolution", "resolution fail", "get fit",
+               "workout", "exercise bike", "jogging", "chocolate", "new year cartoon"]),
 ]
 NAMES = {e["ep"]: e["file"].split("_", 1)[1].rsplit(".", 1)[0].replace("_", " ") for e in EPISODES}
 
@@ -73,7 +83,7 @@ def description(e, urls=None, playlist_url=None):
     links = []
     for label, k in (("Previous", n - 1), ("Next", n + 1)):
         if k in NAMES:
-            links.append(f"{label}: Episode {k} - {NAMES[k]}" + (f" {urls[k]}" if urls.get(k) else ""))
+            links.append(f"{label}: Episode {k} - {NAMES[k]}" + (f" {urls[k]}" if urls.get(k) else " (coming soon)"))
     if playlist_url:
         links.append(f"Watch the whole season: {playlist_url}")
     return f"{e['story']}\n\n{FOOTER}{e.get('extra_text', '')}\n\n" + "\n".join(links) + f"\n\n{HASHTAGS}"

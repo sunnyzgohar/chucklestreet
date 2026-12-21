@@ -186,8 +186,10 @@ def upload(yt, e, video, publish_at, urls=None, playlist_url=None):
 def sync_descriptions(yt, uploaded, playlist_url, dry):
     """Keep every episode's description up to date with working links to the previous/next episode and the
     season playlist (links appear as the other episodes get uploaded)."""
-    urls = {ep: f"https://youtu.be/{vid}" for ep, vid in uploaded.items()}
     info = statuses(yt, list(uploaded.values()))
+    # link only episodes viewers can open: a scheduled (still private) one shows as "coming soon" instead
+    urls = {ep: f"https://youtu.be/{vid}" for ep, vid in uploaded.items()
+            if info.get(vid, {}).get("status", {}).get("privacyStatus") == "public"}
     for e in PLAN.EPISODES:
         vid = uploaded.get(e["ep"])
         sn = info.get(vid, {}).get("snippet")
