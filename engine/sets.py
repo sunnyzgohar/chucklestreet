@@ -340,3 +340,140 @@ def paint_high_street():
                     cy = BASE - 120 - 13 * i
                     p.ell((cx - 9, cy - 9, cx + 9, cy + 9), col, w=0)
     return img
+
+
+# ------------------------------------------------------------------ CHUCKLE PARK (E5 "New Year, New Bowly", E6...)
+#   sign x 70 | bench 160-330 | pull-up bar posts 400 + 640, bar at BASE-330 | trees | frozen pond 1030-1560 |
+#   a snow bank at the far end of the pond (x 1560+). The bar is set so that hanging from it (arms "up": hands 285 px
+#   above his feet) leaves his feet 45 px off the ground.
+PARK = dict(sign=70, bench=(160, 330), bar=(400, 640), bar_y=BASE - 330, pond=(1030, 1560), bank=1560)
+
+
+def bare_tree(p, x, base, s=1.0, col=(120, 92, 70), snow=True):
+    """A winter tree: trunk, two levels of branches, a little snow on top of each."""
+    top = base - 300 * s
+    p.line([(x, base), (x, top)], w=int(22 * s), fill=col)
+    for k, (dy, ln, ang) in enumerate(((0.35, 110, -40), (0.45, 100, 35), (0.6, 90, -55), (0.7, 80, 50),
+                                       (0.85, 60, -30), (0.9, 55, 30))):
+        y0 = base - 300 * s * dy
+        a = math.radians(ang - 90)
+        x1, y1 = x + ln * s * math.cos(a), y0 + ln * s * math.sin(a)
+        p.line([(x, y0), (x1, y1)], w=int(10 * s), fill=col)
+        a2 = math.radians(ang - 90 + (25 if k % 2 else -25))
+        p.line([(x1, y1), (x1 + 40 * s * math.cos(a2), y1 + 40 * s * math.sin(a2))], w=int(6 * s), fill=col)
+        if snow:
+            p.ell((x1 - 14 * s, y1 - 8 * s, x1 + 14 * s, y1 + 4 * s), (248, 251, 255), w=0)
+    if snow:
+        p.ell((x - 18 * s, top - 10 * s, x + 18 * s, top + 6 * s), (248, 251, 255), w=0)
+
+
+def paint_park_far():
+    """Sky, pale sun, soft snowy hills and far trees behind the park (painted once)."""
+    img = Image.new("RGBA", (T.RW, T.RH), (206, 226, 242, 255))
+    p = Pen(img)
+    p.ell((1180, 80, 1290, 190), (255, 240, 200), w=0)
+    for cx, w, h, c in ((150, 760, 250, (214, 226, 242)), (860, 980, 300, (202, 216, 236)),
+                        (1560, 760, 230, (216, 228, 244))):
+        p.ell((cx - w / 2, BASE - h, cx + w / 2, BASE + h), c, w=0)
+    for x, s in ((90, 0.55), (330, 0.45), (1010, 0.5), (1290, 0.6), (1530, 0.45)):
+        bare_tree(p, x, BASE - 40, s, (176, 186, 206), snow=False)
+    return T.paint_background(img)
+
+
+def paint_park():
+    """The park plate: snow, the path, bench, pull-up bar, near trees, the frozen pond and the park sign."""
+    img = Image.new("RGBA", (T.RW, T.RH), (0, 0, 0, 0))
+    p = Pen(img)
+    p.rect((-10, BASE - 8, 1610, 910), (236, 242, 250), r=0, w=0)                  # snow
+    p.rect((-10, BASE - 2, 1040, BASE + 22), (226, 222, 214), r=8, w=0)            # the trodden path
+    x0, x1 = PARK["pond"]                                                          # the frozen pond, flush with
+    p.ell((x0, BASE - 16, x1, BASE + 60), (178, 214, 240), w=0)                    # the ground: things slide on it
+    p.ell((x0 + 20, BASE - 10, x1 - 20, BASE + 50), (196, 226, 246), w=0)
+    for x in range(x0 + 80, x1 - 80, 110):
+        p.line([(x, BASE + 30), (x + 40, BASE - 2)], w=4, fill=(236, 248, 255))
+    p.ell((PARK["bank"] - 20, BASE - 70, PARK["bank"] + 140, BASE + 40), (246, 249, 253), w=0)   # snow bank
+    bare_tree(p, 760, BASE - 4, 1.0)                                               # near trees
+    bare_tree(p, 1700, BASE - 4, 1.15)
+    b0, b1 = PARK["bench"]                                                         # a park bench (side-on)
+    p.rect((b0, BASE - 92, b1, BASE - 78), (140, 98, 62), r=4, w=0)
+    p.rect((b0, BASE - 150, b1, BASE - 138), (140, 98, 62), r=4, w=0)
+    for lx in (b0 + 14, b1 - 22):
+        p.rect((lx, BASE - 140, lx + 8, BASE), (70, 74, 90), r=2, w=0)
+    p.rect((b0 - 4, BASE - 98, b1 + 4, BASE - 90), (248, 251, 255), r=4, w=0)       # snow on the seat
+    q0, q1 = PARK["bar"]                                                           # the pull-up bar
+    by = PARK["bar_y"]
+    for px in (q0, q1):
+        p.rect((px - 9, by - 10, px + 9, BASE), (70, 74, 90), r=4, w=0)
+    p.rect((q0 - 4, by - 7, q1 + 4, by + 7), (160, 166, 180), r=7, w=0)
+    p.rect((q0 - 12, by - 22, q1 + 12, by - 12), (248, 251, 255), r=5, w=0)         # snow along the top
+    sx = PARK["sign"]                                                              # CHUCKLE PARK sign
+    p.rect((sx - 5, BASE - 200, sx + 5, BASE), (110, 78, 58), r=2, w=0)
+    p.rect((sx - 62, BASE - 236, sx + 62, BASE - 180), (46, 130, 92), r=8, w=0)
+    p.text((sx, BASE - 216), "CHUCKLE", 18, (255, 255, 255), stroke=0)
+    p.text((sx, BASE - 196), "PARK", 18, (255, 255, 255), stroke=0)
+    return img
+
+
+# ------------------------------------------------------------------ BOWLY'S LIVING ROOM (E5, E7 "The Lightbulb"...)
+#   the inside of his front door x 60-160 | poster spot 230-360 (wall) | sofa 400-800 | side table 830-910 |
+#   window (back wall) 880-1140 | exercise bike ~1000-1200 (an episode prop) | TV on a stand 1300-1530
+LIVING = dict(door=(60, 390, 156, BASE - 4), poster=(232, 300, 352, 400), sofa=(400, 800), seat_y=BASE - 110,
+              table=(830, 910), window=(880, 220, 1140, 430), tv=(1300, 1530), screen=(1318, 392, 1512, 532))
+WALL = (238, 226, 206)
+
+
+def paint_living_far():
+    """The back wall (wallpaper, the window onto the snowy street, a picture) - moves a little behind the furniture."""
+    img = Image.new("RGBA", (T.RW, T.RH), WALL + (255,))
+    p = Pen(img)
+    for x in range(-20, 1620, 64):                                                # wallpaper stripes
+        p.rect((x, 0, x + 26, BASE), (232, 218, 196), r=0, w=0)
+    x0, y0, x1, y1 = LIVING["window"]
+    p.rect((x0 - 14, y0 - 14, x1 + 14, y1 + 22), (150, 110, 80), r=4, w=0)
+    p.rect((x0, y0, x1, y1), (206, 226, 242), r=2, w=0)                            # outside: sky...
+    p.rect((x0, y1 - 70, x1, y1), (236, 242, 250), r=0, w=0)                       # ...snow...
+    p.rect((x0 + 140, y1 - 190, x0 + 230, y1 - 70), (196, 206, 226), r=3, w=0)      # ...a house over the road
+    p.rect((x0 + 130, y1 - 204, x0 + 240, y1 - 186), (246, 249, 253), r=6, w=0)
+    p.rect(((x0 + x1) / 2 - 5, y0, (x0 + x1) / 2 + 5, y1), (150, 110, 80), r=0, w=0)
+    p.rect((x0, (y0 + y1) / 2 - 5, x1, (y0 + y1) / 2 + 5), (150, 110, 80), r=0, w=0)
+    p.rect((x0 - 30, y0 - 26, x0 + 8, y1 + 30), (222, 96, 84), r=0, w=0)            # curtains
+    p.rect((x1 - 8, y0 - 26, x1 + 30, y1 + 30), (222, 96, 84), r=0, w=0)
+    p.rect((560, 250, 700, 350), (150, 110, 80), r=4, w=0)                          # a picture: the sea
+    p.rect((570, 260, 690, 340), (150, 196, 230), r=2, w=0)
+    p.rect((570, 312, 690, 340), (90, 150, 200), r=0, w=0)
+    p.rect((-10, BASE - 30, 1610, BASE), (200, 170, 130), r=0, w=0)                  # skirting board
+    return T.paint_background(img)
+
+
+def paint_living_room():
+    """The furniture plate: floor, rug, the door frame, sofa, side table, lamp, TV on its stand (screen dynamic)."""
+    img = Image.new("RGBA", (T.RW, T.RH), (0, 0, 0, 0))
+    p = Pen(img)
+    p.rect((-10, BASE - 8, 1610, 910), (186, 140, 100), r=0, w=0)                  # wooden floor
+    for y in range(BASE + 20, 910, 44):
+        p.line([(-10, y), (1610, y)], w=3, fill=(170, 124, 88))
+    p.ell((420, BASE + 30, 1260, BASE + 130), (150, 70, 70), w=0)                   # rug
+    p.ell((460, BASE + 44, 1220, BASE + 116), (176, 92, 84), w=0)
+    d0, dy0, d1, _ = LIVING["door"]
+    p.rect((d0 - 10, dy0 - 10, d1 + 10, BASE - 4), (110, 78, 58), r=4, w=0)         # door frame
+    s0, s1 = LIVING["sofa"]                                                         # the sofa (facing us)
+    sy = LIVING["seat_y"]
+    p.rect((s0, sy - 150, s1, sy), (80, 120, 170), r=30, w=0)                       # back
+    p.rect((s0 - 10, sy - 10, s1 + 10, sy + 50), (70, 108, 156), r=18, w=0)         # seat
+    for ax in (s0 - 30, s1 - 10):
+        p.rect((ax, sy - 70, ax + 40, sy + 60), (64, 98, 146), r=16, w=0)          # arms
+    for lx in (s0 + 10, s1 - 26):
+        p.rect((lx, sy + 50, lx + 16, BASE), (90, 64, 46), r=3, w=0)
+    for cx in (s0 + 110, s1 - 110):                                                  # cushions
+        p.rect((cx - 60, sy - 120, cx + 60, sy - 40), (238, 198, 90), r=20, w=0)
+    t0, t1 = LIVING["table"]                                                        # side table
+    p.rect((t0, BASE - 120, t1, BASE - 106), (140, 98, 62), r=4, w=0)
+    p.rect(((t0 + t1) / 2 - 6, BASE - 106, (t0 + t1) / 2 + 6, BASE), (120, 84, 54), r=2, w=0)
+    p.rect((960, BASE - 260, 972, BASE), (70, 74, 90), r=3, w=0)                     # standard lamp
+    p.poly([(920, BASE - 260), (1012, BASE - 260), (990, BASE - 320), (942, BASE - 320)], (250, 226, 150), w=0)
+    v0, v1 = LIVING["tv"]                                                            # the TV on its stand
+    x0, y0, x1, y1 = LIVING["screen"]
+    p.rect((v0 + 20, BASE - 150, v1 - 20, BASE), (110, 78, 58), r=6, w=0)
+    p.rect((x0 - 16, y0 - 16, x1 + 16, y1 + 16), (40, 40, 48), r=12, w=0)
+    p.rect(((v0 + v1) / 2 - 10, y1 + 16, (v0 + v1) / 2 + 10, BASE - 150), (40, 40, 48), r=2, w=0)
+    return img

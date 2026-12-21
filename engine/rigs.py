@@ -30,7 +30,10 @@ BOWLY_DEFAULT = dict(
     skis=0,                                       # a pair of skis
     soot=0.0,                                     # coal dust on his face and coat (0..1)
     kick=0.0,                                     # legs="kick": front leg swung from the hip, radians (+ forward)
-)
+    headband=0,                                   # red sweatband round his forehead, under the bowler (E5)
+    rope=0,                                       # skipping rope between his hands; its loop angle = arm_phase (E5)
+    buttons=3,                                    # coat buttons; 2 = the middle one has popped off (E5)
+)                                                 # (legs="pedal": seated, feet round a crank at local (52, -22))
 
 
 def _bowly_arm(arms, side, facing, sw, t, arm_phase):
@@ -79,6 +82,12 @@ def _bowly_arm(arms, side, facing, sw, t, arm_phase):
         return 120 * side, -175 + 10 * math.sin(t * 7 + side)
     if arms == "tip":
         return (72, -275) if side > 0 else (70 * side, -100)
+    if arms == "jog":                          # elbows bent, fists pumping with his steps
+        return 46 * side + (-sw * 1.4 if side > 0 else sw * 1.4), -150 - 0.5 * sw * side
+    if arms == "skip":                         # hands low at his sides, turning a skipping rope
+        return 80 * side + 10 * math.cos(arm_phase), -122 + 10 * math.sin(arm_phase)
+    if arms == "bars":                         # both hands on an exercise bike's handlebars, out in front
+        return (62, -112) if fs > 0 else (54, -106)
     if arms == "swing":
         return 70 * side + (-sw * 0.8 if side > 0 else sw * 0.8), -95
     return 70 * side, -98                      # down
@@ -139,6 +148,10 @@ def draw_bowly(p, s, face, t, blink=0.0):
             back = side * math.sin(ph) > 0
             top = Q(20 * side, -60)
             foot = Q(-70 + 10 * side, -40) if back else Q(18 * side, -4)
+        elif legs == "pedal":                  # sitting on a saddle: feet go round a crank in front of his hips
+            top = Q(20 * side, -60)
+            a_ = ph + (0.0 if side > 0 else math.pi)
+            foot = Q(52 + 30 * math.cos(a_), -22 + 30 * math.sin(a_))
         elif legs == "kick":                   # standing on the back leg; the front one swings from the hip
             top = Q(20 * side, -60)            # (kick < 0 wound back, ~0.6 a raised foot mid-step, 1.3 a big kick)
             a = s.get("kick", 0.0)
@@ -178,12 +191,26 @@ def draw_bowly(p, s, face, t, blink=0.0):
     for side in (-fc, fc):
         hx, hy = _bowly_arm(arms, side * fc, fc, sw, t, s["arm_phase"])
         hands[side] = (Q(62 * side * fc, -150), Q(hx, hy))
+    rope_front = None
+    if s.get("rope"):                          # skipping rope: a loop from hand to hand, over his head (phase 0)
+        th = s["arm_phase"]                    # or under his feet (phase pi); behind him on the way down
+        hb, hf = hands[-fc][1], hands[fc][1]
+        apex = Q(8, -150 - 185 * math.cos(th))
+        mid = ((hb[0] + hf[0]) / 2, (hb[1] + hf[1]) / 2)
+        ctrl = (2 * apex[0] - mid[0], 2 * apex[1] - mid[1])
+        rope_pts = [((1 - u) ** 2 * hb[0] + 2 * (1 - u) * u * ctrl[0] + u * u * hf[0],
+                     (1 - u) ** 2 * hb[1] + 2 * (1 - u) * u * ctrl[1] + u * u * hf[1])
+                    for u in [i / 16 for i in range(17)]]
+        if math.sin(th) < 0:
+            p.line(rope_pts, w=5, fill=(196, 60, 60))
+        else:
+            rope_front = rope_pts
     sh, hd = hands[-fc]
     p.line([sh, hd], w=20, fill=c["legs"])
     _hand(p, hd, s, c)
     a, b = Q(-72, -205), Q(72, -45)
     p.ell((min(a[0], b[0]), a[1], max(a[0], b[0]), b[1]), c["coat"])
-    for by in (-160, -120, -85):
+    for by in ((-160, -120, -85) if s.get("buttons", 3) >= 3 else (-160, -85)):
         bx, byy = Q(6, by)
         p.ell((bx - 5, byy - 5, bx + 5, byy + 5), c["button"], w=2)
     # ---- head
@@ -204,6 +231,9 @@ def draw_bowly(p, s, face, t, blink=0.0):
         for dx, dy, rr in ((-30, -150, 20), (26, -100, 16), (-10, -70, 14)):
             cx_, cy_ = Q(dx, dy)
             p.ell((cx_ - rr * k, cy_ - rr * k * 0.8, cx_ + rr * k, cy_ + rr * k * 0.8), (96, 60, 52), w=0)
+    if s.get("headband"):                      # red sweatband (wraps round: its ends just past the head's edge)
+        p.line([(hx - r * 0.96, hy - 30), (hx + r * 0.96, hy - 30)], w=16, fill=(222, 58, 58))
+        p.line([(hx - r * 0.92, hy - 30), (hx + r * 0.92, hy - 30)], w=3, fill=(250, 236, 236))
     if s["hat"] == "on":
         hb = hy - r + 18 - s["hat_lift"]
         _hat(p, hx, hb, c)
@@ -229,6 +259,8 @@ def draw_bowly(p, s, face, t, blink=0.0):
     elif s["prop"]:
         PROPS[s["prop"]](p, hd[0], hd[1], fc, t)
     _hand(p, hd, s, c)
+    if rope_front:
+        p.line(rope_front, w=5, fill=(196, 60, 60))
     if s["arms"] == "watch":                   # the wristwatch he keeps checking
         wx, wy = hd[0] - 12 * fc, hd[1] + 14
         p.ell((wx - 12, wy - 12, wx + 12, wy + 12), (60, 50, 40), w=0)
