@@ -5,9 +5,10 @@ Home: the warm-ups - a toe-touch that locks him bent double; jumping jacks that 
 High street: the jog - Pidge hops past him; the bakery's smell takes him by the nose, all the way to its door.
 Park (new set): the pull-up bar (Pidge pecks his hand: down he goes, into a snow drift); the skipping rope (it tangles:
 a belly slide right across the frozen pond and head first into the snow bank).
-Living room (new set): the new exercise bike, a Christmas present with the bow still on, against a TV workout show -
-faster, FASTER - the pedals fly off, so does he, onto the sofa. Topper: the box of chocolates; the poster gets
-"...NEXT YEAR", and Pidge, at the window, gets a chocolate too.
+Living room (new set): a TV workout show (touch your toes: CRACK, again), then the new exercise bike, a Christmas
+present with the bow still on - faster, FASTER - the pedals fly off, so does he, onto the sofa. Topper: the box of
+chocolates; the poster gets "...NEXT YEAR"; Pidge, at the window, gets a chocolate too - and the last coat button
+pings off at the glass. Oh well: TOOT. Happy New Year.
 Attention to detail (owner's rule): doors really open and shut, every prop comes from somewhere we saw, nobody
 teleports, and what is left somewhere (the popped button, the poster, the bow) stays there.
     python s01e05_new_year.py              full render -> out/s01e05/S01E05_New_Year_New_Bowly.mp4
@@ -340,7 +341,7 @@ A.come_out(ep, bowly, HOME_DOOR, t=OPEN)                       # New Year's morn
 bowly.face(**A.CONTENT).wait(0.3)
 hold_walk(bowly, STAND_X, speed=80)
 A.from_pocket(ep, bowly, "blower", arms="sip")                 # a party blower, left over from last night...
-for k in range(2):                                             # TOOT-TOOT
+for k in range(1):                                             # TOOT!
     marks["blow"].append((bowly.t + 0.05, bowly.t + 0.45))
     ep.cue(bowly.t + 0.05, C.honk(), 0.45)
     bowly.pose(0.2, sy=1.04).pose(0.25, sy=1.0)
@@ -375,12 +376,12 @@ wide(INSIDE + 0.1, cx=520.0, zoom=1.3)
 for k, snd in enumerate(("paper-rip.wav", "pencil-write.wav", "pencil-write.wav")):
     ep.cue(INSIDE + 0.3 + 0.7 * k, snd, 0.35)                  # (paper... scribble, scribble)
 later(pidge, INSIDE + 0.4)
-A.pidge_fly(ep, pidge, BUTTON_X + 60.0, float(BASE), 1.1, -70)    # (Pidge hops down to look at the button)
+A.pidge_fly(ep, pidge, BUTTON_X + 60.0, float(BASE), 0.9, -70)    # (Pidge hops down to look at the button)
 pidge.set(facing=-1)
-A.pidge_peck(ep, pidge, 2)
-A.pidge_fly(ep, pidge, LAMP_X, PERCH_Y, 1.0, -60)
+A.pidge_peck(ep, pidge, 1)
+A.pidge_fly(ep, pidge, LAMP_X, PERCH_Y, 0.9, -60)
 pidge.set(facing=-1)
-A.come_out(ep, bowly, HOME_DOOR, t=max(INSIDE + 2.6, pidge.t - 1.0), prop="poster", arms="hold")
+A.come_out(ep, bowly, HOME_DOOR, t=max(INSIDE + 1.9, pidge.t - 1.2), prop="poster", arms="hold")
 bowly.set(facing=-1).pose(0.25, arms="reach")                  # he pins it to his front door: one, two
 for k in range(2):
     ep.cue(bowly.t + 0.08, "stamp-thud.wav", 0.4)
@@ -470,6 +471,23 @@ later(bowly, FLICK + 1.0).set(hat="on")                         # ...plop. Back 
 ep.cue(FLICK + 1.0, C.boop(400, 600, 0.08), 0.4)
 bowly.face(**F(A.SMUG)).wait(0.6)
 A.tip_hat(ep, bowly)
+
+# ---- warm-up 3: running on the spot (Pidge copies him, up on the lamp)
+SPOT = beats["running on the spot"] = bowly.t
+bowly.face(**A.DETERMINED)
+bowly.set(legs="walk", arms="jog")
+for k in range(9):
+    ep.cue(bowly.t + 0.13, "tap.wav", 0.25)
+    bowly.pose(0.26, "linear", phase=bowly.st["phase"] + math.pi)
+bowly.set(legs="stand", arms="down", phase=0.0)
+later(pidge, SPOT + 0.5)
+for k in range(5):                                             # (Pidge, on the lamp: hop, hop, hop...)
+    hop(pidge, -0.01, 0.3, -16)                                # (on the spot, still facing him)
+    ep.cue(pidge.t, C.boop(800, 1000, 0.04), 0.15)
+pidge.set(facing=-1)
+react(bowly.t, pidge, 1.2, zoom=1.8)
+A.pidge_coo(ep, pidge, 0.6)
+bowly.wait(1.2).face(**F(A.ANNOYED, ly=-8, lx=4)).wait(0.5)
 
 # ---- off for a run
 RUN = beats["off for a run"] = bowly.t
@@ -577,6 +595,22 @@ BENCH_BACK = ((S.PARK["bench"][0] + S.PARK["bench"][1]) / 2.0 + 40.0, float(BASE
 later(pidge, PARK_T + 2.0).set(visible=1, x=1700.0, y=120.0)
 A.pidge_fly(ep, pidge, BENCH_BACK[0], BENCH_BACK[1], 2.4, -40)  # (Pidge drops in, on the back of the bench)
 pidge.set(facing=1)
+
+# ---- the bench (frozen to the ground)
+LIFT = beats["lifting the bench"] = bowly.t
+bowly.face(**A.SMUG).set(facing=-1)
+backpedal(bowly, 360.0, speed=80)                               # (a step back, to the end of the bench)
+A.pick_up(ep, bowly)                                            # he grips the bench...
+bowly.face(**F(A.DETERMINED, eye=1.3, smile=-0.5))
+for k in range(3):                                              # ...and HEAVES. Nothing. (frozen solid)
+    ep.cue(bowly.t, C.creak(0.4), 0.35)
+    bowly.pose(0.35, "inout", bend=40.0, sy=0.97).pose(0.3, "inout", bend=50.0, sy=1.0)
+later(pidge, bowly.t - 0.4)
+A.pidge_peck(ep, pidge, 2)                                      # (Pidge, sitting on it, has a little snack)
+bowly.face(**F(A.ANNOYED, ly=-6, lx=-4)).wait(0.6)
+A.straighten(ep, bowly)
+bowly.set(facing=1)
+A.deadpan(ep, bowly, 0.9)
 
 # ---- sit-ups
 SITUPS = beats["sit-ups"] = bowly.t
@@ -835,8 +869,34 @@ AERO = beats["TV aerobics"] = bowly.t                            # he copies the
 waltzes.append((AERO, AERO + 5.0))
 bowly.face(**F(A.BLISS, smile=0.6))
 bowly.pose(2.0, "linear", arms="windmill", arm_phase=bowly.st["arm_phase"] + 1.6)
+TOES2 = beats["TV: touch your toes (again)"] = bowly.t          # ...and now: TOUCH YOUR TOES! (uh-oh. This morning...)
+tv(TOES2, "toes")
+ep.cue(TOES2, "bell-ding.wav", 0.3)
+bowly.set(arms="down").face(**F(A.ALARM, lx=8, ly=-4)).wait(0.3)
+react(bowly.t, bowly, 1.4, zoom=1.8, dy=-150.0, back=lambda tt: wide(tt, cx=760.0, zoom=1.05))
+bowly.wait(0.8)
+A.deadpan(ep, bowly, 1.0)                                       # (to us: ...here we go)
+bowly.face(**F(A.DETERMINED, eye=1.1))
+bowly.pose(0.9, "inout", bend=55.0, arms="pick")                # ...carefully... carefully...
+bowly.pose(0.7, "inout", bend=72.0)
+CRACK2 = beats["CRACK (again)"] = bowly.t
+ep.cue(CRACK2, C.clank(), 0.6)
+ep.cue(CRACK2, C.record_scratch(), 0.35)
+silences.append((CRACK2, CRACK2 + 3.2))
+bowly.face(**F(A.ALARM, eye=1.3)).wait(0.7)                     # ...stuck. AGAIN.
+for k in range(2):
+    ep.cue(bowly.t, C.creak(0.3), 0.3)
+    bowly.pose(0.18, bend=66.0).pose(0.18, bend=72.0)
+bowly.face(**F(A.ANNOYED, ly=6)).wait(0.5)
+for k in range(3):                                              # ...a wiggle of the bottom...
+    bowly.pose(0.12, sx=0.95).pose(0.12, sx=1.0)
+ep.cue(bowly.t, C.clank(), 0.5)                                 # ...CRACK! - and up he springs
+ep.cue(bowly.t, C.boing(0.4, 340), 0.45)
+bowly.pose(0.25, "back", bend=-8.0, arms="up", sy=1.08).pose(0.2, bend=0.0, arms="down", sy=1.0)
+bowly.face(**F(A.BLISS, smile=0.8)).wait(0.7)                   # oh. That's better.
 tv(bowly.t, "faster")                                            # (the instructor speeds up... so does he)
 ep.cue(bowly.t, C.slide_whistle(500, 1300, 1.2), 0.3)
+bowly.set(arms="windmill")
 bowly.face(**F(A.DETERMINED)).pose(1.4, "linear", arm_phase=bowly.st["arm_phase"] + 3.2)
 for k in range(5):                                               # ...and spins himself round and round
     bowly.set(facing=-bowly.st["facing"]).wait(0.14)
@@ -969,7 +1029,44 @@ bowly.face(**F(A.BLISS, smile=1.0)).wait(0.8)
 pidge.set(laugh=1).wait(0.6).set(laugh=0)
 bowly.pose(0.3, arms="sip")
 ep.cue(bowly.t, C.crunch(1), 0.4)
-bowly.wait(0.8)
+bowly.wait(0.5).set(prop="")
+
+# ---- the last button
+bowly.face(**F(A.BLISS, smile=1.0)).pose(0.4, "out", arms="hips", sy=1.06)    # a big, happy, full sigh...
+POP2 = beats["PING: the last button"] = bowly.t
+bowly.set(buttons=1)                                             # ...PING: the lower button goes too
+ep.cue(POP2, "pop-2.wav", 0.6)
+ep.cue(POP2, C.boing(0.35, 560), 0.35)
+b2x, b2y, _ = bowly_point(bowly.state_at(POP2), 6, -85)
+GLASS = (wx0 + 52.0, wy1 - 70.0)                                 # ...across the room, at the window (by Pidge)
+fly(POP2, 0.55, (b2x, b2y), GLASS, "button", h=-90, spin=540)
+ep.cue(POP2 + 0.55, "tap.wav", 0.6)                              # TINK, on the glass
+ep.cue(POP2 + 0.55, C.xylo(C.hz("C7"), 0.25), 0.3)
+spray(POP2 + 0.55, 0.35, GLASS[0], GLASS[1], (-140, 140), (-140, 40), n=6, size=4, seed=21, col=(255, 255, 255))
+B2_X = GLASS[0] - 26.0
+fly(POP2 + 0.55, 0.5, GLASS, (B2_X, BASE - 6), "button", h=-20, spin=-300)
+marks["button2"] = (POP2 + 1.05, B2_X)                           # (and there it stays, on the floor under the window)
+ep.cue(POP2 + 1.05, "coin-drop.wav", 0.35)
+later(pidge, POP2 + 0.55)
+ep.cue(pidge.t, C.squeak(), 0.35)
+pidge.arc(0.45, pidge.st["x"], pidge.st["y"], -50).set(facing=-1)   # (Pidge, outside, jumps out of its feathers)
+bowly.pose(0.25, arms="down", sy=1.0).face(**F(A.ALARM, ly=8, lx=2)).wait(0.9)   # ...he looks down. At his belly.
+ep.cue(bowly.t - 0.5, C.sad_trombone(), 0.3)
+react(bowly.t - 0.9, bowly, 1.6, zoom=1.9, dy=-150.0,
+      back=lambda tt: follow(tt, cut=True, zoom=1.4, cy=460.0, dx=200.0))
+bowly.pose(0.3, sy=0.96).face(**F(A.SHEEPISH, ly=6)).wait(0.6)
+bowly.face(**F(A.SHEEPISH, lx=-8, ly=-4)).wait(1.0)             # ...the poster: GET FIT! ...NEXT YEAR.
+A.deadpan(ep, bowly, 1.2)                                       # (to us)
+bowly.pose(0.25, arms="shrug").wait(0.5).pose(0.25, arms="down")    # ...oh well.
+A.from_pocket(ep, bowly, "blower", arms="sip")                  # the party blower (from this morning)...
+TOOT2 = beats["TOOT: Happy New Year!"] = bowly.t
+marks["blow"].append((TOOT2 + 0.05, TOOT2 + 0.45))
+ep.cue(TOOT2 + 0.05, C.honk(), 0.45)
+bowly.face(**F(A.BLISS, smile=1.0)).pose(0.2, sy=1.04).pose(0.25, sy=1.0)
+pidge_laughs(bowly.t, 1.8, back=lambda tt: follow(tt, cut=True, zoom=1.4, cy=460.0, dx=200.0))
+bowly.wait(1.8)
+A.into_pocket(ep, bowly)
+bowly.wait(0.4)
 END = beats["end card"] = max(bowly.t, pidge.t) + 0.4
 TOTAL = END + 6.0
 ep.cue(END, C.xylo_run(["C5", "E5", "G5", "C6"], step=0.08), 0.45)
@@ -1063,6 +1160,9 @@ class Scene:
             bf = marks.get("bow_floor")
             if bf and t >= bf[0]:
                 _bow(p, bf[1], BASE - 14, 1, t)
+            b2 = marks.get("button2")
+            if b2 and t >= b2[0]:                                            # the last button, under the window
+                _button(p, b2[1], BASE - 6, 1, t)
             self.bike(p, t)
 
     def bunting(self, p):
@@ -1106,6 +1206,17 @@ class Scene:
             return
         p.rect((x0, y0, x1, y1), (120, 200, 230), r=4, w=0)                   # the workout show
         p.rect((x0, y1 - 30, x1, y1), (230, 120, 160), r=0, w=0)
+        if m == "toes":                                                      # ...touch your toes! (bobbing)
+            cx, base, col = (x0 + x1) / 2, y1 - 30, (60, 50, 70)
+            k = abs(math.sin(t * 4.0))
+            hip, sh = (cx - 12, base - 50), (cx + 16, base - 30 + 4 * k)
+            for sd in (-1, 1):
+                p.line([hip, (cx - 12 + sd * 8, base)], w=6, fill=col)               # straight legs
+            p.line([hip, sh], w=8, fill=col)                                     # folded over
+            p.ell((sh[0] - 2, sh[1] - 2, sh[0] + 20, sh[1] + 20), col, w=0)       # head, down by the knees
+            p.line([sh, (cx - 2, base - 2)], w=6, fill=col)                      # hands on the toes
+            p.text((cx, y0 + 18), "TOUCH YOUR TOES!", 15, (255, 255, 255), stroke=0)
+            return
         k = 0.0
         speed = 6.0 if m == "workout" else 10.0 if m == "stand" else 14.0
         k = abs(math.sin(t * speed))                                          # the instructor's jumping jacks
@@ -1185,17 +1296,17 @@ class Scene:
     def draw_front(self, p, t):
         bs = bowly.state_at(t)
         w = scene_loc[0]
+        for b0, b1 in marks["blow"]:                                         # the blower's paper tongue: TOOT
+            if b0 <= t < b1:
+                fc = 1 if bs["facing"] >= 0 else -1
+                e = math.sin(math.pi * (t - b0) / (b1 - b0))
+                mx, my = mouth(bs)
+                ln = 30 + 70 * e
+                p.line([(mx + 16 * fc, my), (mx + (16 + ln) * fc, my - 6 * e)], w=12, fill=(66, 130, 200))
+                p.ell((mx + (16 + ln) * fc - 10, my - 6 * e - 10, mx + (16 + ln) * fc + 10, my - 6 * e + 10),
+                      (66, 130, 200), w=0)
         if w == "home":
             HOME_DOOR.draw_front(p, t)
-            for b0, b1 in marks["blow"]:                                     # the blower's paper tongue: TOOT
-                if b0 <= t < b1:
-                    fc = 1 if bs["facing"] >= 0 else -1
-                    e = math.sin(math.pi * (t - b0) / (b1 - b0))
-                    mx, my = mouth(bs)
-                    ln = 30 + 70 * e
-                    p.line([(mx + 16 * fc, my), (mx + (16 + ln) * fc, my - 6 * e)], w=12, fill=(66, 130, 200))
-                    p.ell((mx + (16 + ln) * fc - 10, my - 6 * e - 10, mx + (16 + ln) * fc + 10, my - 6 * e + 10),
-                          (66, 130, 200), w=0)
             ph = marks["pidge_hat"]
             if ph and ph[0] <= t < (ph[1] if ph[1] is not None else 1e9):    # Pidge, in a bowler hat
                 hx, hy = pidge_head(pidge.state_at(t))

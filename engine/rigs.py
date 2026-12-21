@@ -32,7 +32,7 @@ BOWLY_DEFAULT = dict(
     kick=0.0,                                     # legs="kick": front leg swung from the hip, radians (+ forward)
     headband=0,                                   # red sweatband round his forehead, under the bowler (E5)
     rope=0,                                       # skipping rope between his hands; its loop angle = arm_phase (E5)
-    buttons=3,                                    # coat buttons; 2 = the middle one has popped off (E5)
+    buttons=3,                                    # coat buttons; 2 = the middle one has popped off, 1 = the lower too (E5)
 )                                                 # (legs="pedal": seated, feet round a crank at local (52, -22))
 
 
@@ -210,7 +210,8 @@ def draw_bowly(p, s, face, t, blink=0.0):
     _hand(p, hd, s, c)
     a, b = Q(-72, -205), Q(72, -45)
     p.ell((min(a[0], b[0]), a[1], max(a[0], b[0]), b[1]), c["coat"])
-    for by in ((-160, -120, -85) if s.get("buttons", 3) >= 3 else (-160, -85)):
+    nb = s.get("buttons", 3)                      # 3 = all on; 2 = the middle one gone; 1 = only the top one left
+    for by in ((-160, -120, -85) if nb >= 3 else (-160, -85) if nb == 2 else (-160,) if nb == 1 else ()):
         bx, byy = Q(6, by)
         p.ell((bx - 5, byy - 5, bx + 5, byy + 5), c["button"], w=2)
     # ---- head
