@@ -5,8 +5,9 @@ just bowly we should change banner, profile and desc"). Runs on GitHub (workflow
   logo_B_monogram.png  "CS" monogram on tomato red with a smile
   logo_C_house.png     the street plate under a little roof, on mustard
   00_LOGOS_AS_YOUTUBE_SHOWS_THEM.png   each logo cut to a circle, big and small (how viewers will see it)
-  banner_N1_navy_sign.png / banner_N2_red_pop.png / banner_N3_yellow_minimal.png   brand-only banners: no scene
-  art from any series (each series will have its own animation style) - colours, sign, lettering, comic marks
+  banner_N3A_doodles / N3B_cast_silhouettes / N3C_doodles_and_cast .png   the owner's pick N3 (yellow, badge +
+  wordmark), filled: cartoon-icon wallpaper and/or a silhouette cast (no art style - fits every future series)
+  (N1 navy sign / N2 red pop / N3 minimal: earlier brand-only options, functions kept)
   (+ *_GUIDE.png: the parts computers and phones actually show)
 
 The logos are drawn shapes + type (a logo should be clean and flat); the banner is a real frame of the street from
@@ -246,10 +247,141 @@ def neutral_minimal():
     return img
 
 
+# Owner, 21 Dec (3rd note): "liked the N3 but it's too simple with emptiness, bring me more options like this with
+# more fill up characters may be or something" -> N3 + a doodle wallpaper of cartoon icons, and/or a cast lineup of
+# SILHOUETTES (no art style, so they fit every future series): the current show's round man in a bowler hat with
+# his pigeon, and the coming series as mystery silhouettes with "?" - a detective, a flatmate, a little ghost.
+DOODLE = (236, 176, 38)
+
+
+def doodle_icon(d, kind, x, y, s=1.0):
+    c, w = DOODLE, max(4, int(7 * s))
+    if kind == 0:
+        star(d, x, y, 34 * s, fill=c)
+    elif kind == 1:  # speech bubble
+        d.ellipse((x - 46 * s, y - 30 * s, x + 46 * s, y + 30 * s), outline=c, width=w)
+        d.polygon([(x - 14 * s, y + 24 * s), (x + 4 * s, y + 26 * s), (x - 24 * s, y + 52 * s)], fill=c)
+    elif kind == 2:  # magnifying glass
+        d.ellipse((x - 28 * s, y - 28 * s, x + 18 * s, y + 18 * s), outline=c, width=w)
+        d.line([(x + 14 * s, y + 14 * s), (x + 44 * s, y + 44 * s)], fill=c, width=w + 4)
+    elif kind == 3:  # little ghost
+        d.chord((x - 30 * s, y - 40 * s, x + 30 * s, y + 20 * s), 180, 360, fill=c)
+        d.rectangle((x - 30 * s, y - 10 * s, x + 30 * s, y + 30 * s), fill=c)
+        for k in (-20, 0, 20):
+            d.ellipse((x + (k - 10) * s, y + 22 * s, x + (k + 10) * s, y + 42 * s), fill=c)
+        for k in (-12, 12):
+            d.ellipse((x + (k - 6) * s, y - 14 * s, x + (k + 6) * s, y), fill=MUSTARD)
+    elif kind == 4:  # film frame
+        d.rounded_rectangle((x - 44 * s, y - 30 * s, x + 44 * s, y + 30 * s), radius=8, outline=c, width=w)
+        for k in range(-3, 4):
+            d.rectangle((x + (k * 12 - 4) * s, y - 26 * s, x + (k * 12 + 4) * s, y - 18 * s), fill=c)
+            d.rectangle((x + (k * 12 - 4) * s, y + 18 * s, x + (k * 12 + 4) * s, y + 26 * s), fill=c)
+    elif kind == 5:  # old TV
+        d.rounded_rectangle((x - 44 * s, y - 30 * s, x + 44 * s, y + 34 * s), radius=10, outline=c, width=w)
+        d.line([(x - 16 * s, y - 52 * s), (x, y - 32 * s), (x + 18 * s, y - 54 * s)], fill=c, width=w)
+    else:  # music note
+        d.ellipse((x - 26 * s, y + 10 * s, x - 2 * s, y + 30 * s), fill=c)
+        d.line([(x - 4 * s, y + 20 * s), (x - 4 * s, y - 34 * s), (x + 22 * s, y - 24 * s)], fill=c, width=w)
+
+
+def doodle_wallpaper(img):
+    d = ImageDraw.Draw(img)
+    gap = 175
+    for j, y in enumerate(range(40, H_B, gap)):
+        for i, x in enumerate(range(40 + (j % 2) * gap // 2, W_B, gap)):
+            doodle_icon(d, (i * 3 + j * 5) % 7, x + ((i * 37 + j * 11) % 30) - 15, y + ((i * 13 + j * 29) % 30) - 15,
+                        0.9 + ((i + j) % 3) * 0.12)
+
+
+def sil_bowler(d, cx, base, s=1.0, c=NAVY):
+    d.rectangle((cx - 34 * s, base - 44 * s, cx - 12 * s, base), fill=c)                 # legs
+    d.rectangle((cx + 12 * s, base - 44 * s, cx + 34 * s, base), fill=c)
+    d.ellipse((cx - 88 * s, base - 230 * s, cx + 88 * s, base - 34 * s), fill=c)         # round body
+    d.ellipse((cx - 108 * s, base - 170 * s, cx - 72 * s, base - 110 * s), fill=c)       # arms
+    d.ellipse((cx + 72 * s, base - 170 * s, cx + 108 * s, base - 110 * s), fill=c)
+    d.ellipse((cx - 52 * s, base - 318 * s, cx + 52 * s, base - 214 * s), fill=c)        # head
+    d.ellipse((cx - 70 * s, base - 316 * s, cx + 70 * s, base - 290 * s), fill=c)        # hat brim
+    d.chord((cx - 46 * s, base - 372 * s, cx + 46 * s, base - 270 * s), 180, 360, fill=c)  # crown
+
+
+def sil_pigeon(d, cx, base, s=1.0, c=NAVY):
+    d.ellipse((cx - 50 * s, base - 70 * s, cx + 36 * s, base - 14 * s), fill=c)
+    d.ellipse((cx + 14 * s, base - 98 * s, cx + 52 * s, base - 60 * s), fill=c)
+    d.polygon([(cx + 50 * s, base - 84 * s), (cx + 70 * s, base - 78 * s), (cx + 50 * s, base - 72 * s)], fill=c)
+    d.polygon([(cx - 44 * s, base - 50 * s), (cx - 92 * s, base - 64 * s), (cx - 86 * s, base - 36 * s)], fill=c)
+    d.line([(cx - 6 * s, base - 16 * s), (cx - 10 * s, base)], fill=c, width=int(6 * s))
+    d.line([(cx + 8 * s, base - 16 * s), (cx + 10 * s, base)], fill=c, width=int(6 * s))
+
+
+def sil_detective(d, cx, base, s=1.0, c=NAVY):
+    d.rectangle((cx - 30 * s, base - 50 * s, cx - 10 * s, base), fill=c)
+    d.rectangle((cx + 10 * s, base - 50 * s, cx + 30 * s, base), fill=c)
+    d.polygon([(cx - 78 * s, base - 46 * s), (cx + 78 * s, base - 46 * s), (cx + 48 * s, base - 250 * s),
+               (cx - 48 * s, base - 250 * s)], fill=c)                                    # trench coat
+    d.line([(cx + 40 * s, base - 200 * s), (cx + 118 * s, base - 232 * s)], fill=c, width=int(20 * s))  # arm
+    d.ellipse((cx + 112 * s, base - 286 * s, cx + 172 * s, base - 226 * s), outline=c, width=int(11 * s))  # lens
+    d.ellipse((cx - 40 * s, base - 326 * s, cx + 40 * s, base - 246 * s), fill=c)        # head
+    d.ellipse((cx - 72 * s, base - 330 * s, cx + 72 * s, base - 306 * s), fill=c)        # fedora brim
+    d.polygon([(cx - 42 * s, base - 320 * s), (cx + 42 * s, base - 320 * s), (cx + 34 * s, base - 372 * s),
+               (cx, base - 360 * s), (cx - 34 * s, base - 372 * s)], fill=c)              # dented crown
+
+
+def sil_flatmate(d, cx, base, s=1.0, c=NAVY):
+    d.rectangle((cx - 28 * s, base - 120 * s, cx - 8 * s, base), fill=c)
+    d.rectangle((cx + 8 * s, base - 120 * s, cx + 28 * s, base), fill=c)
+    d.rounded_rectangle((cx - 60 * s, base - 270 * s, cx + 60 * s, base - 110 * s), radius=int(34 * s), fill=c)
+    d.ellipse((cx - 40 * s, base - 336 * s, cx + 40 * s, base - 256 * s), fill=c)       # head
+    d.polygon([(cx - 44 * s, base - 306 * s), (cx - 30 * s, base - 356 * s), (cx - 8 * s, base - 330 * s),
+               (cx + 10 * s, base - 362 * s), (cx + 28 * s, base - 330 * s), (cx + 46 * s, base - 352 * s),
+               (cx + 44 * s, base - 300 * s)], fill=c)                                    # messy hair
+    d.arc((cx - 50 * s, base - 340 * s, cx + 50 * s, base - 250 * s), 180, 360, fill=c, width=int(10 * s))
+
+
+def sil_ghost(d, cx, base, s=1.0, c=NAVY, bg=MUSTARD):
+    d.chord((cx - 62 * s, base - 300 * s, cx + 62 * s, base - 176 * s), 180, 360, fill=c)
+    d.rectangle((cx - 62 * s, base - 240 * s, cx + 62 * s, base - 50 * s), fill=c)
+    for k in (-42, 0, 42):
+        d.ellipse((cx + (k - 21) * s, base - 72 * s, cx + (k + 21) * s, base - 30 * s), fill=c)
+    for k in (-22, 22):
+        d.ellipse((cx + (k - 12) * s, base - 236 * s, cx + (k + 12) * s, base - 200 * s), fill=bg)
+
+
+def cast_lineup(img):
+    d = ImageDraw.Draw(img)
+    base = 928
+    sil_bowler(d, 260, base, 1.0)                     # the show that is on now
+    sil_pigeon(d, 420, base, 0.9)
+    # the coming series: mystery silhouettes, each with a "?" on its chest, under a "MOVING IN SOON" label
+    for draw, cx, chest in ((sil_detective, 2110, 150), (sil_flatmate, 2340, 190), (sil_ghost, 2480, 130)):
+        draw(d, cx, base, 0.92)
+        d.text((cx, base - chest * 0.92), "?", font=font(64), fill=MUSTARD, anchor="mm")
+    d.text((2300, 548), "MOVING IN SOON", font=font(44), fill=TOMATO, anchor="mm", stroke_width=4,
+           stroke_fill=CREAM)
+
+
+def n3_variant(doodles, cast):
+    img = Image.new("RGB", (W_B, H_B), MUSTARD)
+    if doodles:
+        doodle_wallpaper(img)
+        ImageDraw.Draw(img).rounded_rectangle((500, 535, 2000, 905), radius=60, fill=MUSTARD)  # calm card
+    if cast:
+        cast_lineup(img)
+    d = ImageDraw.Draw(img)
+    badge = logo_a().resize((330, 330), Image.LANCZOS)
+    mask = Image.new("L", (330, 330), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, 329, 329), fill=255)
+    img.paste(badge, (530, 555), mask)
+    d.text((890, 665), "CHUCKLE STREET", font=font(170), fill=NAVY, anchor="lm")
+    d.text((896, 795), "A STREET FULL OF CARTOON STORIES", font=font(54), fill=TOMATO, anchor="lm")
+    d.text((896, 862), "NEW EPISODES EVERY WEEK", font=font(40), fill=NAVY, anchor="lm")
+    return img
+
+
 def banner():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, make in (("banner_N1_navy_sign.png", neutral_sign), ("banner_N2_red_pop.png", neutral_pop),
-                       ("banner_N3_yellow_minimal.png", neutral_minimal)):
+    for name, make in (("banner_N3A_doodles.png", lambda: n3_variant(True, False)),
+                       ("banner_N3B_cast_silhouettes.png", lambda: n3_variant(False, True)),
+                       ("banner_N3C_doodles_and_cast.png", lambda: n3_variant(True, True))):
         img = make()
         img.save(OUT / name)  # PNG: the "Render stills" workflow returns *.png
         guide = img.copy()
