@@ -5,7 +5,8 @@ just bowly we should change banner, profile and desc"). Runs on GitHub (workflow
   logo_B_monogram.png  "CS" monogram on tomato red with a smile
   logo_C_house.png     the street plate under a little roof, on mustard
   00_LOGOS_AS_YOUTUBE_SHOWS_THEM.png   each logo cut to a circle, big and small (how viewers will see it)
-  banner_umbrella_2560x1440.png        the street, "CHUCKLE STREET - a street full of cartoon stories"
+  banner_1_high_street.png / banner_2_home_street.png / banner_3_houses.png   general banners, no characters
+  (+ *_GUIDE.png: the parts computers and phones actually show)
 
 The logos are drawn shapes + type (a logo should be clean and flat); the banner is a real frame of the street from
 Episode 1, drawn by the episode engine at 2560x1440.
@@ -96,18 +97,78 @@ def logos():
     print("logos done", flush=True)
 
 
-def banner():
+# Owner, 21 Dec: "banner should not be Bowly only, it should be general as we'll be having more series".
+# YouTube shows the whole 2560x1440 banner only on TVs; computers show the middle 2560x423 band and phones the
+# middle 1546x423 (y 508-931), so the words and the best part of each picture sit in that band.
+BAND = (508, 931)
+
+
+def banner_words(img):
     import thumbnails as TH
 
-    mod, scene = TH.load(1)
-    img = TH.frame(mod, scene, 14.0, ("abs", 800, 450, 1.0))  # the whole street, Episode 1, 2560x1440
-    TH.words(img, "CHUCKLE STREET", "center", scale=0.62, dy=-95)
-    TH.words(img, "A STREET FULL OF CARTOON STORIES", "center", scale=0.24, dy=60, colour=(255, 255, 255))
-    TH.words(img, "NOW SHOWING: MR. BOWLY   |   NEW SERIES MOVING IN SOON", "center", scale=0.17, dy=140,
-             colour=MUSTARD)
+    TH.words(img, "CHUCKLE STREET", "center", scale=0.60, dy=-80)
+    TH.words(img, "A STREET FULL OF CARTOON STORIES", "center", scale=0.22, dy=72, colour=(255, 255, 255))
+    TH.words(img, "NEW EPISODES EVERY WEEK", "center", scale=0.15, dy=146, colour=MUSTARD)
+
+
+def empty_street(n, t):
+    """A real frame of an episode's set with every character and prop left out: just the street."""
+    import thumbnails as TH
+
+    mod, scene = TH.load(n)
+    ep = mod.ep
+    actors, props = ep.actors, ep.props
+    ep.actors, ep.props = [], []
+    try:
+        return TH.frame(mod, scene, t, ("abs", 800, 450, 1.0))  # 2560x1440
+    finally:
+        ep.actors, ep.props = actors, props
+
+
+def houses_graphic():
+    """A row of little houses at dusk, each a different colour with a numbered door - each house is a show."""
+    w, h = 2560, 1440
+    img = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(img)
+    for y in range(h):  # dusk sky: navy at the top to a warm violet at the horizon
+        k = y / h
+        d.line([(0, y), (w, y)], fill=(int(40 + 70 * k), int(42 + 30 * k), int(62 + 50 * k)))
+    d.ellipse((2150, 120, 2330, 300), fill=(255, 236, 170))                       # moon
+    d.rectangle((0, 1000, w, h), fill=(236, 240, 248))                             # snowy ground
+    colours = [TOMATO, MUSTARD, (90, 170, 160), (235, 150, 170), (120, 140, 210), (250, 244, 230), TOMATO,
+               (150, 200, 110), MUSTARD]
+    x, i = -40, 0
+    while x < w:
+        hw = 240 + (i * 37) % 90                     # house width
+        top = 600 + (i * 53) % 120                   # wall top (inside the band so phones see roofs and doors)
+        c = colours[i % len(colours)]
+        d.rectangle((x, top, x + hw, 1000), fill=c, outline=INK, width=6)
+        d.polygon([(x - 18, top), (x + hw / 2, top - 120), (x + hw + 18, top)], fill=(70, 60, 80), outline=INK)
+        dx = x + hw / 2 - 40
+        d.rectangle((dx, 860, dx + 80, 1000), fill=NAVY, outline=INK, width=5)        # door
+        d.text((dx + 40, 900), str(i + 1), font=font(44), fill=MUSTARD, anchor="mm")
+        for wx in (x + 30, x + hw - 90):                                                 # lit windows
+            d.rectangle((wx, top + 50, wx + 60, top + 120), fill=(255, 226, 130), outline=INK, width=4)
+        x += hw + 26
+        i += 1
+    return img
+
+
+def banner():
     OUT.mkdir(parents=True, exist_ok=True)
-    img.save(OUT / "banner_umbrella_2560x1440.png")  # PNG: the "Render stills" workflow returns *.png
-    print("banner done", flush=True)
+    for name, make in (("banner_1_high_street.png", lambda: empty_street(4, 150.0)),
+                       ("banner_2_home_street.png", lambda: empty_street(1, 14.0)),
+                       ("banner_3_houses.png", houses_graphic)):
+        img = make()
+        banner_words(img)
+        img.save(OUT / name)  # PNG: the "Render stills" workflow returns *.png
+        guide = img.copy()
+        g = ImageDraw.Draw(guide)
+        for x0, x1, label in ((0, 2560, "computers see this band"), (507, 2053, "phones see this")):
+            g.rectangle((x0 + 4, BAND[0], x1 - 4, BAND[1]), outline=(255, 0, 0), width=6)
+            g.text((x0 + 20, BAND[0] + 10), label, font=font(40), fill=(255, 0, 0))
+        guide.resize((1280, 720), Image.LANCZOS).save(OUT / name.replace(".png", "_GUIDE.png"))
+        print(name, "done", flush=True)
 
 
 if __name__ == "__main__":

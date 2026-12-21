@@ -343,7 +343,9 @@ def safety_net(yt, uploaded, dry):
             print(f"  Ep {e['ep']}: {privacy}, due {when_txt}; {how}")
         elif not processed:
             msg = f"Ep {e['ep']}: due {when_txt} but YouTube is still processing it"
-            if now - slot(e) > GRACE:
+            # measure from the later of its slot and its upload ("soon" episodes have a slot in the year 2000)
+            uploaded_at = datetime.fromisoformat(item["snippet"]["publishedAt"].replace("Z", "+00:00"))
+            if now - max(slot(e), uploaded_at) > GRACE:
                 problems.append(msg + f" ({GRACE} after its slot)")
             else:
                 print(f"  {msg} - the next run tries again")
