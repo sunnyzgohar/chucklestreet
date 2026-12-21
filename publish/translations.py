@@ -188,7 +188,7 @@ FOOTERS = {
           "xem được. Tập mới mỗi thứ Bảy.",
 }
 
-CHANNEL = {
+CHANNEL_LAUNCH_DAY = {  # the Bowly-only channel text of 21 Dec morning, replaced by CHANNEL (umbrella) below
     "es": "Bienvenido a Chuckle Street, una calle llena de historias y algunos desastres. Aquí vive Mr. Bowly, el "
           "hombre que nunca mira hacia arriba: caricaturas de comedia muda, sin diálogos, para reír en cualquier "
           "idioma. Un episodio nuevo cada sábado.",
@@ -218,6 +218,48 @@ CHANNEL = {
     "vi": "Chào mừng đến với Chuckle Street, con phố đầy những câu chuyện và vài thảm họa nho nhỏ. Đây là nơi Mr. Bowly "
           "sống, người đàn ông không bao giờ nhìn lên: phim hoạt hình hài câm không thoại, xem là cười, dù bạn nói "
           "ngôn ngữ nào. Tập mới mỗi thứ Bảy.",
+}
+
+
+# Umbrella channel text (owner, 21 Dec evening: the channel will carry several series in different styles).
+CHANNEL = {
+    "es": "Bienvenido a Chuckle Street: una calle llena de historias animadas y algunos desastres. Cada casa de la "
+          "calle tiene su propia serie. En el número 1 vive Mr. Bowly, el hombre que nunca mira hacia arriba, en una "
+          "comedia muda sin diálogos, para que cualquiera, en cualquier lugar, pueda reírse. Pronto llegarán nuevos "
+          "vecinos con sus propias series. Episodios nuevos cada semana.",
+    "pt": "Bem-vindo à Chuckle Street: uma rua cheia de histórias animadas e alguns desastres. Cada casa da rua tem "
+          "seu próprio programa. No número 1 mora o Mr. Bowly, o homem que nunca olha para cima, em uma comédia sem "
+          "falas, para qualquer pessoa, em qualquer lugar, dar risada. Novos vizinhos com suas próprias séries chegam "
+          "em breve. Episódios novos toda semana.",
+    "hi": "चकल स्ट्रीट में आपका स्वागत है: कार्टून कहानियों और थोड़ी-बहुत गड़बड़ियों से भरी एक गली। इस गली के हर घर का "
+          "अपना शो है। मकान नंबर 1 में रहते हैं मिस्टर बोली, वह आदमी जो कभी ऊपर नहीं देखता, बिना डायलॉग वाली कॉमेडी "
+          "में, ताकि कोई भी, कहीं भी हँस सके। जल्द ही नए पड़ोसी अपनी-अपनी सीरीज़ के साथ आ रहे हैं। हर हफ़्ते नए एपिसोड।",
+    "id": "Selamat datang di Chuckle Street: jalan penuh cerita kartun dan sedikit bencana. Setiap rumah di jalan ini "
+          "punya acaranya sendiri. Di rumah nomor 1 tinggal Mr. Bowly, pria yang tak pernah melihat ke atas, dalam "
+          "komedi slapstick tanpa dialog, jadi siapa pun di mana pun bisa tertawa. Tetangga baru dengan serial mereka "
+          "sendiri segera datang. Episode baru setiap minggu.",
+    "ar": "أهلًا بك في شارع تشاكل: شارع مليء بالحكايات الكرتونية وببعض الكوارث. لكل بيت في الشارع عرضه الخاص. في "
+          "البيت رقم 1 يعيش السيد بولي، الرجل الذي لا ينظر إلى الأعلى أبدًا، في كوميديا صامتة بلا حوار، ليضحك أي شخص "
+          "في أي مكان. جيران جدد سينتقلون قريبًا ومعهم مسلسلاتهم. حلقات جديدة كل أسبوع.",
+    "fr": "Bienvenue à Chuckle Street : une rue pleine d'histoires animées et de quelques catastrophes. Chaque maison "
+          "de la rue a sa propre série. Au numéro 1 vit Mr. Bowly, l'homme qui ne lève jamais les yeux, dans un "
+          "burlesque muet sans dialogue, pour que tout le monde, partout, puisse rire. De nouveaux voisins arrivent "
+          "bientôt avec leurs propres séries. De nouveaux épisodes chaque semaine.",
+    "de": "Willkommen in der Chuckle Street: eine Straße voller Cartoon-Geschichten und kleiner Katastrophen. Jedes "
+          "Haus in der Straße hat seine eigene Serie. In Nummer 1 wohnt Mr. Bowly, der Mann, der nie nach oben schaut, "
+          "in stummem Slapstick ohne Dialog, damit jeder überall mitlachen kann. Bald ziehen neue Nachbarn mit eigenen "
+          "Serien ein. Jede Woche neue Folgen.",
+    "ru": "Добро пожаловать на Чакл-стрит — улицу, полную мультяшных историй и мелких катастроф. У каждого дома на "
+          "этой улице своё шоу. В доме номер 1 живёт мистер Боули, человек, который никогда не смотрит вверх, — в "
+          "немой комедии без диалогов, чтобы смеяться мог кто угодно и где угодно. Скоро сюда въедут новые соседи со "
+          "своими сериалами. Новые серии каждую неделю.",
+    "tr": "Chuckle Street'e hoş geldiniz: çizgi film hikâyeleriyle ve birkaç felaketle dolu bir sokak. Sokaktaki her "
+          "evin kendi dizisi var. 1 numarada hiç yukarı bakmayan adam Mr. Bowly yaşıyor; diyalogsuz sessiz komedisiyle "
+          "herkes her yerde gülebilir. Yakında kendi dizileriyle yeni komşular taşınıyor. Her hafta yeni bölümler.",
+    "vi": "Chào mừng đến với Chuckle Street: con phố đầy những câu chuyện hoạt hình và vài thảm họa nho nhỏ. Mỗi ngôi "
+          "nhà trên phố có một chương trình riêng. Ở nhà số 1 là Mr. Bowly, người đàn ông không bao giờ nhìn lên, "
+          "trong những màn hài câm không thoại để ai ở đâu cũng có thể cười. Những người hàng xóm mới với loạt phim "
+          "riêng sắp dọn đến. Tập mới mỗi tuần.",
 }
 
 

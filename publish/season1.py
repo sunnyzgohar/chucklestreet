@@ -9,12 +9,14 @@ scheduled for Saturdays at 9:00 pm PKT (16:00 UTC = 11:00 am New York, 4:00 pm L
 """
 import sys
 
+# Umbrella channel (owner, 21 Dec): several series in different styles, Mr. Bowly is the first.
 CHANNEL_DESCRIPTION = (
-    "Welcome to Chuckle Street, a street full of stories and a few disasters. It's home to Mr. Bowly, the man who "
-    "never looks up: silent slapstick cartoons with no dialogue, so anyone, anywhere can laugh along. "
-    "A new episode every Saturday.")
-CHANNEL_KEYWORDS = ('"Mr. Bowly" "Chuckle Street" cartoon "funny cartoon" slapstick "silent comedy" animation '
-                    'comedy "cartoon comedy"')
+    "Welcome to Chuckle Street: a street full of cartoon stories, and a few disasters. Every house on the street has "
+    "its own show. At Number 1 lives Mr. Bowly, the man who never looks up, in silent slapstick with no dialogue, so "
+    "anyone, anywhere can laugh along. New neighbours are moving in soon with series of their own. "
+    "New episodes every week.")
+CHANNEL_KEYWORDS = ('"Chuckle Street" cartoon "cartoon series" "animated series" "funny cartoon" animation comedy '
+                    '"Mr. Bowly" slapstick "silent comedy"')
 
 TRAILER_EP = 1  # plays for people who visit the channel page and haven't subscribed yet
 PLAYLIST_TITLE = "Mr. Bowly - Season 1"

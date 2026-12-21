@@ -100,7 +100,7 @@ def pkt(t):
     return t.astimezone(PKT).strftime("%a %d %b %Y, %I:%M %p PKT")
 
 
-def setup_channel(yt, ch, dry, trailer=None):
+def setup_channel(yt, ch, dry, trailer=None, replace_banner=False):
     """Channel page: description, keywords, language, trailer for new visitors (Ep 1), banner, audience."""
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -117,14 +117,16 @@ def setup_channel(yt, ch, dry, trailer=None):
         if c.get(key) != value:
             c[key] = value
             changed.append(key)
-    banner = HERE / "channel_banner.jpg"
-    if banner.exists() and not image.get("bannerExternalUrl") and not dry:
+    # The banner goes up when the channel has none, or on request (--apply-banner) after publish/channel_banner.png
+    # was replaced - 21 Dec: the brand-only N3-C banner replaced the launch-day Bowly street banner.
+    banner = HERE / "channel_banner.png"
+    if banner.exists() and (replace_banner or not image.get("bannerExternalUrl")) and not dry:
         try:
             image["bannerExternalUrl"] = call(yt.channelBanners().insert(
-                media_body=MediaFileUpload(str(banner), mimetype="image/jpeg")))["url"]
+                media_body=MediaFileUpload(str(banner), mimetype="image/png")))["url"]
             changed.append("banner")
         except HttpError as e:
-            print(f"  banner not set ({e.resp.status}) - upload publish/channel_banner.jpg in YouTube Studio")
+            print(f"  banner not set ({e.resp.status}) - upload publish/channel_banner.png in YouTube Studio")
     if changed and not dry:
         body = {"id": ch["id"], "brandingSettings": {"channel": c, **({"image": image} if image else {})}}
         try:
@@ -459,6 +461,7 @@ def main():
     ap.add_argument("--self-test", action="store_true", help="also prove the safety net's update call works")
     ap.add_argument("--shorts", default="", help="folder with the 'Make Shorts' artifact")
     ap.add_argument("--max-shorts", type=int, default=0, help="Shorts to upload in this run (daily run: 1)")
+    ap.add_argument("--apply-banner", action="store_true", help="put publish/channel_banner.png on the channel now")
     a = ap.parse_args()
     from googleapiclient.http import MediaFileUpload
 
@@ -474,7 +477,7 @@ def main():
     try:
         on_channel = listing(yt, ch["contentDetails"]["relatedPlaylists"]["uploads"])
         trailer_ep = next(e for e in PLAN.EPISODES if e["ep"] == PLAN.TRAILER_EP)
-        setup_channel(yt, ch, a.dry_run, trailer=on_channel.get(trailer_ep["title"]))
+        setup_channel(yt, ch, a.dry_run, trailer=on_channel.get(trailer_ep["title"]), replace_banner=a.apply_banner)
         pid = playlist(yt, a.dry_run)
         in_playlist = set(listing(yt, pid).values()) if pid else set()
         uploaded, uploads = {}, 0

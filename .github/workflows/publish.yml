@@ -30,6 +30,10 @@ on:
         description: "Also prove the public check can change a video (re-sends a public episode's own status)"
         type: boolean
         default: false
+      apply_banner:
+        description: "Put publish/channel_banner.png on the channel now (after replacing it)"
+        type: boolean
+        default: false
   schedule:
     - cron: "30 8 * * *"    # daily 1:30 pm PKT (uploads + check)
     - cron: "40 14 * * *"   # daily 7:40 pm PKT (uploads + check)
@@ -84,6 +88,7 @@ jobs:
           MAX_SHORTS_IN: ${{ inputs.max_shorts }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           SELF_TEST: ${{ inputs.self_test && '--self-test' || '' }}
+          APPLY_BANNER: ${{ inputs.apply_banner && '--apply-banner' || '' }}
         run: |
           MAX_SHORTS="${MAX_SHORTS_IN:-0}"
           if [ "$EVENT" = "schedule" ]; then
@@ -94,4 +99,4 @@ jobs:
           fi
           case "$MAX_UPLOADS$MAX_SHORTS" in ''|*[!0-9]*) echo "max_uploads / max_shorts must be numbers"; exit 1;; esac
           python publish/youtube_publish.py --videos videos --max-uploads "$MAX_UPLOADS" \
-            --shorts shorts --max-shorts "$MAX_SHORTS" $DRY_RUN $SELF_TEST
+            --shorts shorts --max-shorts "$MAX_SHORTS" $DRY_RUN $SELF_TEST $APPLY_BANNER
