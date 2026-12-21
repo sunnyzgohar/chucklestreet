@@ -1,22 +1,33 @@
 name: Publish to YouTube
 
 # Uploads Mr. Bowly Season 1 (publish/season1.py) to the Chuckle Street channel - titles, descriptions, tags,
-# thumbnails, playlist, publish times - on GitHub's servers, never the owner's PC. A run uploads at most
-# max_uploads episodes (the daily YouTube API allowance is shared with the owner's other two channels); the daily
-# run picks up whatever is still missing and does nothing once everything is up.
+# thumbnails, playlist, publish times - on GitHub's servers, never the owner's PC - and then CHECKS that every
+# episode whose time has come is really public, making it public itself if YouTube's own schedule didn't
+# (Ep 1, scheduled only 20 min after upload, stayed private on 2026-12-21). A run that can't fix something is
+# marked failed, so GitHub emails the owner.
+#   daily 1:30 pm PKT   : upload at most one missing episode (the API allowance is shared with 2 other channels)
+#                         + the public check
+#   Saturday 9:10 pm and 9:40 pm PKT : public check only, right after the 9:00 pm slot (twice, in case GitHub's
+#                         timer runs late)
 on:
   workflow_dispatch:
     inputs:
       max_uploads:
-        description: "Most episodes to upload in this run"
+        description: "Most episodes to upload in this run (0 = only check)"
         required: true
         default: "1"
       dry_run:
         description: "Only show what would happen"
         type: boolean
         default: false
+      self_test:
+        description: "Also prove the public check can change a video (re-sends a public episode's own status)"
+        type: boolean
+        default: false
   schedule:
-    - cron: "30 8 * * *"   # 1:30 pm PKT, just after the daily API allowance resets
+    - cron: "30 8 * * *"    # daily 1:30 pm PKT, just after the daily API allowance resets
+    - cron: "10 16 * * 6"   # Saturday 9:10 pm PKT
+    - cron: "40 16 * * 6"   # Saturday 9:40 pm PKT
 
 permissions:
   contents: read
@@ -46,13 +57,19 @@ jobs:
           python publish/season1.py --artifacts | while read -r run name; do
             gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$name" -D videos || echo "could not fetch $name (run $run)"
           done
-          find videos -name '*.mp4' -printf '%P  %s bytes\n' || true
+          find videos -name '*.mp4' -printf '%P  %s bytes\n' 2>/dev/null || true
 
-      - name: Publish
+      - name: Publish and check
         env:
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
-          MAX_UPLOADS: ${{ inputs.max_uploads || '1' }}
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+          MAX_UPLOADS: ${{ inputs.max_uploads }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          SELF_TEST: ${{ inputs.self_test && '--self-test' || '' }}
         run: |
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$CRON" = "30 8 * * *" ]; then MAX_UPLOADS=1; else MAX_UPLOADS=0; fi
+          fi
           case "$MAX_UPLOADS" in ''|*[!0-9]*) echo "max_uploads must be a number"; exit 1;; esac
-          python publish/youtube_publish.py --videos videos --max-uploads "$MAX_UPLOADS" $DRY_RUN
+          python publish/youtube_publish.py --videos videos --max-uploads "$MAX_UPLOADS" $DRY_RUN $SELF_TEST

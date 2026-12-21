@@ -6,12 +6,14 @@ What a run does, safely repeatable:
   - channel: description, keywords, language, banner (publish/channel_banner.jpg), audience "not made for kids"
   - playlist "Mr. Bowly - Season 1" (made once, public)
   - uploads at most --max-uploads episodes that are not on the channel yet (matched by title), in order:
-    private + publishAt (YouTube flips them public by itself), not made for kids, Film & Animation, English,
+    private (+ publishAt when the slot is 2+ hours away), not made for kids, Film & Animation, English,
     thumbnail, added to the playlist
+  - SAFETY NET: every uploaded episode whose slot has passed must be public; if YouTube's schedule didn't do it,
+    this run does (and re-checks). Anything it can't fix makes the run fail, so GitHub emails the owner.
 The daily API allowance is shared with the owner's other two channels, so a run uploads few videos and stops
 politely when the allowance is used up; the next run carries on.
 
-  python youtube_publish.py --videos DIR [--max-uploads 1] [--dry-run]
+  python youtube_publish.py --videos DIR [--max-uploads 1] [--dry-run] [--self-test]
 """
 import argparse
 import json
@@ -65,14 +67,28 @@ def quota_error(e):
     return bool(reasons & {"quotaExceeded", "uploadLimitExceeded", "dailyLimitExceeded", "rateLimitExceeded"})
 
 
-def when(e):
-    """publishAt for an episode: its Saturday slot, or ~20 minutes from now ("soon", or a slot already too close)."""
-    soon = datetime.now(timezone.utc) + timedelta(minutes=20)
-    if e["publish_at"] != "soon":
-        slot = datetime.fromisoformat(e["publish_at"].replace("Z", "+00:00"))
-        if slot > soon:
-            return slot
-    return soon
+# YouTube's own publishAt is only trusted with a long lead: Ep 1 was scheduled 20 minutes after its upload
+# (2026-12-21) and silently stayed private (processing/checks still running), while the owner's other channels,
+# scheduled 2+ hours ahead, publish fine. Closer than LEAD = no publishAt; the safety net below publishes instead.
+LEAD = timedelta(hours=2)
+# How long after its slot a video may still be "processing" before that counts as a failure.
+GRACE = timedelta(hours=2)
+# status fields a videos.update may send back (the rest are read-only) - same list as the Grandma pipeline
+WRITABLE_STATUS = ("privacyStatus", "embeddable", "license", "publicStatsViewable",
+                   "selfDeclaredMadeForKids", "containsSyntheticMedia")
+
+
+def slot(e):
+    """When an episode should be public. "soon" = as soon as YouTube has processed it."""
+    if e["publish_at"] == "soon":
+        return datetime(2000, 1, 1, tzinfo=timezone.utc)
+    return datetime.fromisoformat(e["publish_at"].replace("Z", "+00:00"))
+
+
+def youtube_schedule(e):
+    """The publishAt to hand YouTube at upload, or None when the slot is too close to trust YouTube with it."""
+    t = slot(e)
+    return t if t - datetime.now(timezone.utc) >= LEAD else None
 
 
 def iso(t):
@@ -160,12 +176,14 @@ def upload(yt, e, video, publish_at):
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
 
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False,
+              "license": "youtube", "embeddable": True, "publicStatsViewable": True}
+    if publish_at is not None:
+        status["publishAt"] = iso(publish_at)
     body = {
         "snippet": {"title": e["title"], "description": PLAN.description(e), "tags": PLAN.tags(e),
                     "categoryId": FILM_AND_ANIMATION, "defaultLanguage": "en"},
-        "status": {"privacyStatus": "private", "publishAt": iso(publish_at), "selfDeclaredMadeForKids": False,
-                   "containsSyntheticMedia": False, "license": "youtube", "embeddable": True,
-                   "publicStatsViewable": True},
+        "status": status,
     }
     request = yt.videos().insert(part="snippet,status", body=body,
                                  media_body=MediaFileUpload(str(video), mimetype="video/mp4", resumable=True,
@@ -185,11 +203,84 @@ def upload(yt, e, video, publish_at):
     return response["id"]
 
 
+def statuses(yt, ids):
+    """{videoId: item with status + processingDetails} - one request for up to 50 videos (1 quota unit)."""
+    if not ids:
+        return {}
+    r = call(yt.videos().list(part="status,processingDetails", id=",".join(ids)))
+    return {it["id"]: it for it in r.get("items", [])}
+
+
+def make_public(yt, vid, item):
+    """The safety net: flip a due episode to public ourselves, keeping its other status settings, then re-check."""
+    st = {k: item["status"][k] for k in WRITABLE_STATUS if k in item["status"]}
+    st.setdefault("selfDeclaredMadeForKids", False)
+    st["privacyStatus"] = "public"  # (publishAt is left out: it only applies to private videos)
+    call(yt.videos().update(part="status", body={"id": vid, "status": st}))
+    return statuses(yt, [vid])[vid]["status"]["privacyStatus"] == "public"
+
+
+def safety_net(yt, uploaded, dry):
+    """Every uploaded episode whose slot has passed must be public. Returns the list of problems (empty = all good)."""
+    now = datetime.now(timezone.utc)
+    info = statuses(yt, list(uploaded.values()))
+    problems = []
+    print("status:")
+    for e in PLAN.EPISODES:
+        vid = uploaded.get(e["ep"])
+        if vid is None:
+            print(f"  Ep {e['ep']}: not uploaded yet")
+            continue
+        item = info.get(vid)
+        if item is None:
+            problems.append(f"Ep {e['ep']}: video {vid} not found on the channel")
+            continue
+        privacy = item["status"]["privacyStatus"]
+        processed = item.get("processingDetails", {}).get("processingStatus", "succeeded") == "succeeded"
+        due = now >= slot(e)
+        when_txt = "as soon as processed" if e["publish_at"] == "soon" else pkt(slot(e))
+        if privacy == "public":
+            print(f"  Ep {e['ep']}: PUBLIC  https://youtu.be/{vid}")
+        elif not due:
+            yt_at = item["status"].get("publishAt")
+            how = (f"YouTube has it scheduled ({pkt(datetime.fromisoformat(yt_at.replace('Z', '+00:00')))})"
+                   if yt_at else "no YouTube schedule - this safety net publishes it")
+            print(f"  Ep {e['ep']}: {privacy}, due {when_txt}; {how}")
+        elif not processed:
+            msg = f"Ep {e['ep']}: due {when_txt} but YouTube is still processing it"
+            if now - slot(e) > GRACE:
+                problems.append(msg + f" ({GRACE} after its slot)")
+            else:
+                print(f"  {msg} - the next run tries again")
+        elif dry:
+            print(f"  Ep {e['ep']}: {privacy} but due {when_txt} - would make it PUBLIC now")
+        elif make_public(yt, vid, item):
+            print(f"  Ep {e['ep']}: was {privacy} although due {when_txt} -> made PUBLIC by the safety net "
+                  f"https://youtu.be/{vid}")
+        else:
+            problems.append(f"Ep {e['ep']}: due {when_txt}, still {privacy} after trying to make it public")
+    return problems
+
+
+def self_test(yt, uploaded):
+    """Prove the safety net's update call works: re-send a public episode's own status unchanged."""
+    info = statuses(yt, list(uploaded.values()))
+    for ep, vid in uploaded.items():
+        item = info.get(vid)
+        if item and item["status"]["privacyStatus"] == "public":
+            ok = make_public(yt, vid, item)
+            print(f"self-test on Ep {ep}: status update {'works' if ok else 'FAILED'}")
+            return ok
+    print("self-test: no public episode to test on")
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description="Publish Mr. Bowly Season 1 (GitHub only)")
     ap.add_argument("--videos", required=True, help="folder with the downloaded render artifacts")
-    ap.add_argument("--max-uploads", type=int, default=1)
+    ap.add_argument("--max-uploads", type=int, default=1, help="0 = only check that due episodes are public")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--self-test", action="store_true", help="also prove the safety net's update call works")
     a = ap.parse_args()
     from googleapiclient.http import MediaFileUpload
 
@@ -200,42 +291,50 @@ def main():
     if "chuckle" not in name.lower():
         sys.exit("This sign-in key belongs to another channel - nothing was changed. Run auth_youtube.py again.")
 
+    problems = []
     try:
         setup_channel(yt, ch, a.dry_run)
         pid = playlist(yt, a.dry_run)
         on_channel = listing(yt, ch["contentDetails"]["relatedPlaylists"]["uploads"])
         in_playlist = set(listing(yt, pid).values()) if pid else set()
-        uploads = 0
+        uploaded, uploads = {}, 0
         for e in PLAN.EPISODES:
             vid = on_channel.get(e["title"])
             if vid is None:
                 if uploads >= a.max_uploads:
-                    print(f"  Ep {e['ep']}: waiting for a later run")
                     continue
                 found = sorted(Path(a.videos).rglob(e["file"]))
                 if not found:
-                    print(f"  Ep {e['ep']}: {e['file']} not downloaded - skipped")
+                    problems.append(f"Ep {e['ep']}: {e['file']} could not be downloaded (render artifact expired?)")
                     continue
-                t = when(e)
+                at = youtube_schedule(e)
+                plan_txt = (f"YouTube publishes it {pkt(at)}" if at else
+                            f"due {'as soon as processed' if e['publish_at'] == 'soon' else pkt(slot(e))}, "
+                            "published by this safety net")
                 if a.dry_run:
-                    print(f"  Ep {e['ep']}: would upload {found[0].name} -> public {pkt(t)}")
+                    print(f"  Ep {e['ep']}: would upload {found[0].name} - {plan_txt}")
                     continue
-                vid = upload(yt, e, found[0], t)
+                vid = upload(yt, e, found[0], at)
                 uploads += 1
-                print(f"  Ep {e['ep']}: uploaded https://youtu.be/{vid} -> goes public {pkt(t)}")
+                print(f"  Ep {e['ep']}: uploaded https://youtu.be/{vid} - {plan_txt}")
                 call(yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(HERE / e["thumbnail"]),
                                                                                  mimetype="image/jpeg")))
                 print(f"  Ep {e['ep']}: thumbnail set")
-            else:
-                print(f"  Ep {e['ep']}: already on the channel (https://youtu.be/{vid})")
+            uploaded[e["ep"]] = vid
             if pid and vid not in in_playlist and not a.dry_run:
                 call(yt.playlistItems().insert(part="snippet", body={"snippet": {
                     "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}))
                 in_playlist.add(vid)
                 print(f"  Ep {e['ep']}: added to the playlist")
+        problems += safety_net(yt, uploaded, a.dry_run)
+        if a.self_test and not a.dry_run and not self_test(yt, uploaded):
+            problems.append("self-test: the status update did not work")
     except QuotaUsedUp as q:
         print("Today's YouTube API allowance is used up (it is shared with the other two channels). "
               "The next run carries on from here.", q)
+    if problems:
+        print("PROBLEMS (this run is marked failed so GitHub emails the owner):\n  " + "\n  ".join(problems))
+        sys.exit(1)
 
 
 if __name__ == "__main__":
