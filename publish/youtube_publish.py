@@ -177,8 +177,30 @@ def listing(yt, playlist_id):
             return out
 
 
-def upload(yt, e, video, publish_at):
-    return upload_video(yt, video, e["title"], PLAN.description(e), PLAN.tags(e), publish_at)
+def upload(yt, e, video, publish_at, urls=None, playlist_url=None):
+    return upload_video(yt, video, e["title"], PLAN.description(e, urls, playlist_url), PLAN.tags(e), publish_at)
+
+
+def sync_descriptions(yt, uploaded, playlist_url, dry):
+    """Keep every episode's description up to date with working links to the previous/next episode and the
+    season playlist (links appear as the other episodes get uploaded)."""
+    urls = {ep: f"https://youtu.be/{vid}" for ep, vid in uploaded.items()}
+    info = statuses(yt, list(uploaded.values()))
+    for e in PLAN.EPISODES:
+        vid = uploaded.get(e["ep"])
+        sn = info.get(vid, {}).get("snippet")
+        if not sn:
+            continue
+        want = PLAN.description(e, urls, playlist_url)
+        if sn.get("description") == want:
+            continue
+        if dry:
+            print(f"  Ep {e['ep']}: would update the description links")
+            continue
+        snippet = {"title": sn["title"], "description": want, "tags": PLAN.tags(e),
+                   "categoryId": sn.get("categoryId", FILM_AND_ANIMATION), "defaultLanguage": sn.get("defaultLanguage", "en")}
+        call(yt.videos().update(part="snippet", body={"id": vid, "snippet": snippet}))
+        print(f"  Ep {e['ep']}: description links updated")
 
 
 def upload_video(yt, video, title, description, tags, publish_at):
@@ -281,8 +303,16 @@ def make_public(yt, vid, item):
     st = {k: item["status"][k] for k in WRITABLE_STATUS if k in item["status"]}
     st.setdefault("selfDeclaredMadeForKids", False)
     st["privacyStatus"] = "public"  # (publishAt is left out: it only applies to private videos)
-    call(yt.videos().update(part="status", body={"id": vid, "status": st}))
-    return statuses(yt, [vid])[vid]["status"]["privacyStatus"] == "public"
+    resp = call(yt.videos().update(part="status", body={"id": vid, "status": st}))
+    if resp.get("status", {}).get("privacyStatus") == "public":
+        return True
+    # A read straight after the update can still return the old state (seen 21 Dec on Short 1, which WAS public):
+    # look again a few times over about a minute before calling it a failure.
+    for wait in (5, 10, 20, 30):
+        time.sleep(wait)
+        if statuses(yt, [vid])[vid]["status"]["privacyStatus"] == "public":
+            return True
+    return False
 
 
 def safety_net(yt, uploaded, dry):
@@ -462,7 +492,9 @@ def main():
                 if a.dry_run:
                     print(f"  Ep {e['ep']}: would upload {found[0].name} - {plan_txt}")
                     continue
-                vid = upload(yt, e, found[0], at)
+                known = {k: f"https://youtu.be/{v}" for k, v in uploaded.items()}
+                vid = upload(yt, e, found[0], at, known,
+                             f"https://www.youtube.com/playlist?list={pid}" if pid else None)
                 uploads += 1
                 print(f"  Ep {e['ep']}: uploaded https://youtu.be/{vid} - {plan_txt}")
                 call(yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(HERE / e["thumbnail"]),
@@ -475,6 +507,7 @@ def main():
                 in_playlist.add(vid)
                 print(f"  Ep {e['ep']}: added to the playlist")
         problems += localize(yt, ch, uploaded, a.dry_run)
+        sync_descriptions(yt, uploaded, f"https://www.youtube.com/playlist?list={pid}" if pid else None, a.dry_run)
         problems += safety_net(yt, uploaded, a.dry_run)
         problems += shorts_stage(yt, on_channel, a.shorts, a.max_shorts, a.dry_run)
         if a.self_test and not a.dry_run and not self_test(yt, uploaded):

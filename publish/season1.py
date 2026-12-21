@@ -36,39 +36,45 @@ EPISODES = [
          story=("Mr. Bowly only wants his morning newspaper. It's lying right there by the gate. Between him and "
                 "the gate: one perfectly frozen garden path, and a pigeon who thinks this is the best show in "
                 "town.\n\n12 attempts. 1 newspaper. Zero dignity."),
-         links="Next: Episode 2 - Snow Shovel",
          extra_text=" Subscribe so you don't miss the next disaster.",
          tags=["icy path", "ice", "newspaper", "slipping on ice"]),
     dict(ep=2, file="S01E02_Snow_Shovel.mp4", artifact=(50669473545, "s01e02_snow_shovel.py-video"),
-         thumbnail="thumbnails/S01E02.jpg", publish_at="2026-12-26T16:00:00Z",
+         thumbnail="thumbnails/S01E02.jpg", publish_at="soon",   # owner 21 Dec: all episodes out now (was 26 Dec)
          title="7:59 and the Bus Won't Wait | Mr. Bowly Ep 2 | Funny Cartoon",
          story=("The 8:00 bus stops just past his gate. But overnight a blizzard buried everything, and his front "
                 "door now opens onto a wall of snow. Eight minutes on the clock. Fifteen ways to shovel, sweep, "
                 "blow, ski and tunnel his way out, and one pigeon who keeps kicking the snow back in."),
-         links="Previous: Episode 1 - The Icy Step\nNext: Episode 3 - The Snowman",
          tags=["snow shovel", "blizzard", "snow day", "missing the bus"]),
     dict(ep=3, file="S01E03_The_Snowman.mp4", artifact=(50669213548, "s01e03_the_snowman.py-video"),
-         thumbnail="thumbnails/S01E03.jpg", publish_at="2027-01-02T16:00:00Z",
+         thumbnail="thumbnails/S01E03.jpg", publish_at="soon",   # was 2 Jan
          title="Bigger Snowman, Bigger Problems | Mr. Bowly Ep 3 | Funny Cartoon",
          story=('The snowman next door has a "1st" rosette. Mr. Bowly wants a BIGGER one. Runaway snowballs, a '
                 "plank ramp, a basketball shot for the head, and Biscuit, the neighbour's very long sausage dog, "
                 "who would really like that carrot nose. Every time Bowly upgrades, next door's snowman gets "
                 "better..."),
-         links="Previous: Episode 2 - Snow Shovel\nNext: Episode 4 - The Peel",
          tags=["snowman", "building a snowman", "sausage dog", "dachshund", "neighbours"]),
     dict(ep=4, file="S01E04_The_Peel.mp4", artifact=(50667537885, "s01e04_the_peel.py-video"),
-         thumbnail="thumbnails/S01E04.jpg", publish_at="2027-01-09T16:00:00Z",
+         thumbnail="thumbnails/S01E04.jpg", publish_at="soon",   # was 9 Jan
          title="Never Trust a Pigeon With a Banana | Mr. Bowly Ep 4 | Funny Cartoon",
          story=("GRAND CAKE SALE, TODAY ONLY. Mr. Bowly wants that cake. Pidge the pigeon has a banana peel and a "
                 "plan: every time Bowly gets past it, the peel is waiting for him again. Down the high street, into "
                 "the bakery, and all the way home with a towering cream cake... what could go wrong?"),
-         links="Previous: Episode 3 - The Snowman",
          tags=["banana peel", "slipping on a banana", "cake", "bakery", "pigeon"]),
 ]
+NAMES = {e["ep"]: e["file"].split("_", 1)[1].rsplit(".", 1)[0].replace("_", " ") for e in EPISODES}
 
 
-def description(e):
-    return f"{e['story']}\n\n{FOOTER}{e.get('extra_text', '')}\n\n{e['links']}\n\n{HASHTAGS}"
+def description(e, urls=None, playlist_url=None):
+    """Story + footer + working links to the previous/next episode and the whole season, so a viewer who liked one
+    episode can go straight on to the next (owner, 21 Dec: all episodes out at once for exactly that)."""
+    urls, n = urls or {}, e["ep"]
+    links = []
+    for label, k in (("Previous", n - 1), ("Next", n + 1)):
+        if k in NAMES:
+            links.append(f"{label}: Episode {k} - {NAMES[k]}" + (f" {urls[k]}" if urls.get(k) else ""))
+    if playlist_url:
+        links.append(f"Watch the whole season: {playlist_url}")
+    return f"{e['story']}\n\n{FOOTER}{e.get('extra_text', '')}\n\n" + "\n".join(links) + f"\n\n{HASHTAGS}"
 
 
 def tags(e):
