@@ -5,7 +5,8 @@ just bowly we should change banner, profile and desc"). Runs on GitHub (workflow
   logo_B_monogram.png  "CS" monogram on tomato red with a smile
   logo_C_house.png     the street plate under a little roof, on mustard
   00_LOGOS_AS_YOUTUBE_SHOWS_THEM.png   each logo cut to a circle, big and small (how viewers will see it)
-  banner_1_high_street.png / banner_2_home_street.png / banner_3_houses.png   general banners, no characters
+  banner_N1_navy_sign.png / banner_N2_red_pop.png / banner_N3_yellow_minimal.png   brand-only banners: no scene
+  art from any series (each series will have its own animation style) - colours, sign, lettering, comic marks
   (+ *_GUIDE.png: the parts computers and phones actually show)
 
 The logos are drawn shapes + type (a logo should be clean and flat); the banner is a real frame of the street from
@@ -154,13 +155,102 @@ def houses_graphic():
     return img
 
 
+# Owner, 21 Dec (2nd note): "We'll be having different style of animation for new series, so this banner seems still
+# bowly related" -> the brand banners carry NO scene art at all: only the Chuckle Street colours, sign, lettering and
+# cartoon-genre marks (speech bubbles, bursts, stars) that belong to every series and to no single art style.
+W_B, H_B = 2560, 1440
+
+
+def bubble(d, cx, cy, w, h, text, tail=-1, fill=CREAM, size=70):
+    """Comic speech bubble with a little tail (tail=-1 points down-left, +1 down-right)."""
+    d.ellipse((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), fill=fill, outline=INK, width=8)
+    tx = cx + tail * w * 0.22
+    d.polygon([(tx - 26, cy + h / 2 - 14), (tx + 26, cy + h / 2 - 14), (tx + tail * 70, cy + h / 2 + 55)],
+              fill=fill, outline=INK)
+    d.line([(tx - 22, cy + h / 2 - 10), (tx + 22, cy + h / 2 - 10)], fill=fill, width=12)  # hide the seam
+    d.text((cx, cy), text, font=font(size), fill=NAVY, anchor="mm")
+
+
+def burst(d, cx, cy, r, text, fill=MUSTARD, size=80, points=14):
+    import math
+    pts = []
+    for i in range(points * 2):
+        rr = r if i % 2 == 0 else r * 0.68
+        a = math.pi * i / points
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    d.polygon(pts, fill=fill, outline=INK)
+    d.text((cx, cy), text, font=font(size), fill=INK, anchor="mm")
+
+
+def star(d, cx, cy, r, fill=MUSTARD):
+    import math
+    pts = [(cx + (r if i % 2 == 0 else r * 0.45) * math.cos(math.pi * i / 5 - math.pi / 2),
+            cy + (r if i % 2 == 0 else r * 0.45) * math.sin(math.pi * i / 5 - math.pi / 2)) for i in range(10)]
+    d.polygon(pts, fill=fill)
+
+
+def neutral_sign():
+    img = Image.new("RGB", (W_B, H_B), NAVY)
+    d = ImageDraw.Draw(img)
+    for x in range(-H_B, W_B, 90):  # soft diagonal stripes
+        d.line([(x, H_B), (x + H_B, 0)], fill=(48, 50, 72), width=30)
+    plate(d, (720, 530, 1840, 800))
+    d.text((W_B / 2, 852), "A STREET FULL OF CARTOON STORIES", font=font(58), fill=MUSTARD, anchor="mm")
+    d.text((W_B / 2, 908), "NEW EPISODES EVERY WEEK", font=font(40), fill=CREAM, anchor="mm")
+    for cx, cy, w, h, t, tail in ((260, 640, 300, 190, "HA!", 1), (560, 820, 240, 150, "?!", 1),
+                                  (2300, 640, 300, 190, "WOW!", -1), (2010, 830, 260, 150, "OOPS!", -1)):
+        bubble(d, cx, cy, w, h, t, tail)
+    for cx, cy, r in ((420, 560, 34), (110, 860, 26), (2150, 540, 34), (2460, 880, 26), (660, 600, 20),
+                      (1900, 610, 20)):
+        star(d, cx, cy, r)
+    return img
+
+
+def neutral_pop():
+    img = Image.new("RGB", (W_B, H_B), TOMATO)
+    d = ImageDraw.Draw(img)
+    for y in range(0, H_B, 44):  # halftone dots, bigger towards the edges
+        for x in range(0, W_B, 44):
+            k = abs(x - W_B / 2) / (W_B / 2)
+            r = 3 + 11 * k
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(240, 120, 90))
+    d.rectangle((640, 820, 1920, 905), fill=MUSTARD, outline=INK, width=8)          # tagline ribbon
+    d.text((W_B / 2, 864), "A STREET FULL OF CARTOON STORIES", font=font(56), fill=NAVY, anchor="mm")
+    d.text((W_B / 2, 690), "CHUCKLE STREET", font=font(220), fill=CREAM, anchor="mm", stroke_width=14,
+           stroke_fill=NAVY)
+    burst(d, 330, 700, 190, "POW!", size=86)
+    burst(d, 2230, 700, 190, "HA HA!", fill=CREAM, size=70)
+    d.text((W_B / 2, 1360), "NEW EPISODES EVERY WEEK", font=font(48), fill=CREAM, anchor="mm")   # (TV only)
+    return img
+
+
+def neutral_minimal():
+    img = Image.new("RGB", (W_B, H_B), MUSTARD)
+    d = ImageDraw.Draw(img)
+    badge = logo_a().resize((330, 330), Image.LANCZOS)
+    mask = Image.new("L", (330, 330), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, 329, 329), fill=255)
+    img.paste(badge, (530, 555), mask)          # badge + words inside the band phones show (x 507-2053)
+    d.text((890, 665), "CHUCKLE STREET", font=font(170), fill=NAVY, anchor="lm")
+    d.text((896, 795), "A STREET FULL OF CARTOON STORIES", font=font(54), fill=TOMATO, anchor="lm")
+    d.text((896, 862), "NEW EPISODES EVERY WEEK", font=font(40), fill=NAVY, anchor="lm")
+    # simple genre icons on the far sides: play button, film strip, star
+    d.ellipse((150, 600, 350, 800), outline=NAVY, width=14)
+    d.polygon([(225, 650), (225, 750), (305, 700)], fill=NAVY)
+    d.rounded_rectangle((2180, 610, 2420, 790), radius=18, outline=NAVY, width=14)
+    for yy in (630, 760):
+        for xx in range(2200, 2410, 45):
+            d.rectangle((xx, yy, xx + 22, yy + 16), fill=NAVY)
+    star(d, 2050, 900, 40, fill=TOMATO)
+    star(d, 470, 560, 30, fill=TOMATO)
+    return img
+
+
 def banner():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, make in (("banner_1_high_street.png", lambda: empty_street(4, 150.0)),
-                       ("banner_2_home_street.png", lambda: empty_street(1, 14.0)),
-                       ("banner_3_houses.png", houses_graphic)):
+    for name, make in (("banner_N1_navy_sign.png", neutral_sign), ("banner_N2_red_pop.png", neutral_pop),
+                       ("banner_N3_yellow_minimal.png", neutral_minimal)):
         img = make()
-        banner_words(img)
         img.save(OUT / name)  # PNG: the "Render stills" workflow returns *.png
         guide = img.copy()
         g = ImageDraw.Draw(guide)
