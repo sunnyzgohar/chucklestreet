@@ -3,7 +3,8 @@ sign-in key comes from the YOUTUBE_TOKEN secret (made once by auth_youtube.py on
 
 What a run does, safely repeatable:
   - refuses to touch any channel whose name doesn't contain "Chuckle" (wrong key = no damage)
-  - channel: description, keywords, language, banner (publish/channel_banner.jpg), audience "not made for kids"
+  - channel: description, keywords, language, trailer for new visitors (Ep 1), banner (publish/channel_banner.jpg),
+    audience "not made for kids"; titles + descriptions in 10 more languages (translations.py) for channel and videos
   - playlist "Mr. Bowly - Season 1" (made once, public)
   - uploads at most --max-uploads episodes that are not on the channel yet (matched by title), in order:
     private (+ publishAt when the slot is 2+ hours away), not made for kids, Film & Animation, English,
@@ -99,7 +100,8 @@ def pkt(t):
     return t.astimezone(PKT).strftime("%a %d %b %Y, %I:%M %p PKT")
 
 
-def setup_channel(yt, ch, dry):
+def setup_channel(yt, ch, dry, trailer=None):
+    """Channel page: description, keywords, language, trailer for new visitors (Ep 1), banner, audience."""
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
 
@@ -107,8 +109,11 @@ def setup_channel(yt, ch, dry):
     c = dict(b.get("channel", {}))
     image = dict(b.get("image", {}))
     changed = []
-    for key, value in (("description", PLAN.CHANNEL_DESCRIPTION), ("keywords", PLAN.CHANNEL_KEYWORDS),
-                       ("defaultLanguage", "en")):
+    wanted = [("description", PLAN.CHANNEL_DESCRIPTION), ("keywords", PLAN.CHANNEL_KEYWORDS),
+              ("defaultLanguage", "en")]
+    if trailer:
+        wanted.append(("unsubscribedTrailer", trailer))
+    for key, value in wanted:
         if c.get(key) != value:
             c[key] = value
             changed.append(key)
@@ -203,6 +208,54 @@ def upload(yt, e, video, publish_at):
     return response["id"]
 
 
+def localize(yt, ch, uploaded, dry):
+    """Titles + descriptions in 10 more languages (translations.py) for every uploaded episode and the channel.
+    The show has no dialogue, so it works everywhere; YouTube shows these to viewers in those languages."""
+    import translations as TR
+    from googleapiclient.errors import HttpError
+
+    problems = []
+    if uploaded:
+        items = call(yt.videos().list(part="snippet,localizations", id=",".join(uploaded.values()))).get("items", [])
+        have = {it["id"]: it for it in items}
+        for ep, vid in uploaded.items():
+            want = TR.video_localizations(ep)
+            long_titles = [lang for lang, v in want.items() if len(v["title"]) > 100]
+            if long_titles:
+                problems.append(f"Ep {ep}: translated title over 100 characters: {long_titles}")
+                continue
+            item = have.get(vid, {})
+            current = item.get("localizations", {})
+            if all(current.get(lang) == v for lang, v in want.items()):
+                continue
+            if dry:
+                print(f"  Ep {ep}: would add titles and descriptions in {len(want)} languages")
+                continue
+            merged = {**current, **want}
+            try:
+                call(yt.videos().update(part="localizations", body={"id": vid, "localizations": merged}))
+            except HttpError:  # some videos want the snippet (with its defaultLanguage) sent along
+                sn = item["snippet"]
+                snippet = {k: sn[k] for k in ("title", "description", "tags", "categoryId") if k in sn}
+                snippet["defaultLanguage"] = sn.get("defaultLanguage", "en")
+                call(yt.videos().update(part="snippet,localizations",
+                                        body={"id": vid, "snippet": snippet, "localizations": merged}))
+            print(f"  Ep {ep}: titles and descriptions added in {len(want)} languages")
+    want = TR.channel_localizations(ch["snippet"]["title"])
+    current = ch.get("localizations", {})
+    if any(current.get(lang) != v for lang, v in want.items()):
+        if dry:
+            print(f"  would add the channel description in {len(want)} languages")
+        else:
+            try:
+                call(yt.channels().update(part="localizations",
+                                          body={"id": ch["id"], "localizations": {**current, **want}}))
+                print(f"  channel description added in {len(want)} languages")
+            except HttpError as e:
+                print(f"  channel translations not set ({e.resp.status}): {e}")
+    return problems
+
+
 def statuses(yt, ids):
     """{videoId: item with status + processingDetails} - one request for up to 50 videos (1 quota unit)."""
     if not ids:
@@ -285,7 +338,8 @@ def main():
     from googleapiclient.http import MediaFileUpload
 
     yt = service()
-    ch = call(yt.channels().list(part="id,snippet,brandingSettings,status,contentDetails", mine=True))["items"][0]
+    ch = call(yt.channels().list(part="id,snippet,brandingSettings,status,contentDetails,localizations",
+                                 mine=True))["items"][0]
     name = ch["snippet"]["title"]
     print(f"channel: {name}")
     if "chuckle" not in name.lower():
@@ -293,9 +347,10 @@ def main():
 
     problems = []
     try:
-        setup_channel(yt, ch, a.dry_run)
-        pid = playlist(yt, a.dry_run)
         on_channel = listing(yt, ch["contentDetails"]["relatedPlaylists"]["uploads"])
+        trailer_ep = next(e for e in PLAN.EPISODES if e["ep"] == PLAN.TRAILER_EP)
+        setup_channel(yt, ch, a.dry_run, trailer=on_channel.get(trailer_ep["title"]))
+        pid = playlist(yt, a.dry_run)
         in_playlist = set(listing(yt, pid).values()) if pid else set()
         uploaded, uploads = {}, 0
         for e in PLAN.EPISODES:
@@ -326,6 +381,7 @@ def main():
                     "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}))
                 in_playlist.add(vid)
                 print(f"  Ep {e['ep']}: added to the playlist")
+        problems += localize(yt, ch, uploaded, a.dry_run)
         problems += safety_net(yt, uploaded, a.dry_run)
         if a.self_test and not a.dry_run and not self_test(yt, uploaded):
             problems.append("self-test: the status update did not work")

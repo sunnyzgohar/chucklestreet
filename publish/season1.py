@@ -16,6 +16,7 @@ CHANNEL_DESCRIPTION = (
 CHANNEL_KEYWORDS = ('"Mr. Bowly" "Chuckle Street" cartoon "funny cartoon" slapstick "silent comedy" animation '
                     'comedy "cartoon comedy"')
 
+TRAILER_EP = 1  # plays for people who visit the channel page and haven't subscribed yet
 PLAYLIST_TITLE = "Mr. Bowly - Season 1"
 PLAYLIST_DESCRIPTION = ("Silent slapstick from Chuckle Street. Mr. Bowly takes on ice, snow, snowmen and one very "
                         "smug pigeon. A new episode every Saturday.")

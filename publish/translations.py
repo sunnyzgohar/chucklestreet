@@ -1,0 +1,231 @@
+"""Translated titles and descriptions for Mr. Bowly Season 1 (owner's go-ahead 2026-12-21: "optimize the chuckle street
+channel ... make sure that it reaches to people"). The show has no dialogue, so it works in every country; YouTube
+shows these to viewers who use those languages and uses them in search. 10 big YouTube languages.
+Names stay as they are (Mr. Bowly, Pidge, Biscuit, Chuckle Street).
+"""
+
+LANGS = ("es", "pt", "hi", "id", "ar", "fr", "de", "ru", "tr", "vi")
+
+# ep -> lang -> (title, story)
+EPISODES = {
+    1: {
+        "es": ("Solo quiere su periódico... | Mr. Bowly Ep 1 | Caricatura divertida",
+               "Mr. Bowly solo quiere su periódico de la mañana. Está ahí mismo, junto a la reja. Entre él y la reja: "
+               "un camino del jardín completamente congelado y una paloma que cree que esto es el mejor espectáculo "
+               "del barrio.\n\n12 intentos. 1 periódico. Cero dignidad."),
+        "pt": ("Ele só quer o jornal dele... | Mr. Bowly Ep 1 | Desenho Engraçado",
+               "O Mr. Bowly só quer o jornal da manhã. Está ali, pertinho do portão. Entre ele e o portão: um caminho "
+               "do jardim totalmente congelado e um pombo que acha que esse é o melhor show da cidade.\n\n"
+               "12 tentativas. 1 jornal. Zero dignidade."),
+        "hi": ("बस अपना अख़बार चाहिए... | Mr. Bowly Ep 1 | मज़ेदार कार्टून",
+               "मिस्टर बोली को बस सुबह का अख़बार चाहिए। वह गेट के पास ही पड़ा है। लेकिन उनके और गेट के बीच है "
+               "पूरी तरह जमा हुआ बर्फ़ीला रास्ता, और एक कबूतर जिसे यह शहर का सबसे अच्छा शो लगता है।\n\n"
+               "12 कोशिशें। 1 अख़बार। इज़्ज़त ज़ीरो।"),
+        "id": ("Dia Cuma Mau Korannya... | Mr. Bowly Ep 1 | Kartun Lucu",
+               "Mr. Bowly cuma ingin koran paginya. Koran itu tergeletak di dekat pagar. Di antara dia dan pagar: "
+               "jalan taman yang membeku total, dan seekor merpati yang menganggap ini tontonan terbaik di kota.\n\n"
+               "12 percobaan. 1 koran. Nol harga diri."),
+        "ar": ("يريد جريدته فقط... | Mr. Bowly Ep 1 | كرتون مضحك",
+               "السيد بولي يريد جريدة الصباح فقط. إنها هناك بجانب البوابة. وبينه وبين البوابة: ممر حديقة متجمد "
+               "تمامًا، وحمامة تظن أن هذا أفضل عرض في المدينة.\n\n12 محاولة. جريدة واحدة. وكرامة صفر."),
+        "fr": ("Il veut juste son journal... | Mr. Bowly Ep 1 | Dessin animé drôle",
+               "Mr. Bowly veut juste son journal du matin. Il est là, près du portail. Entre lui et le portail : une "
+               "allée de jardin entièrement gelée, et un pigeon qui trouve que c'est le meilleur spectacle du "
+               "quartier.\n\n12 tentatives. 1 journal. Zéro dignité."),
+        "de": ("Er will doch nur seine Zeitung... | Mr. Bowly Ep 1 | Lustiger Cartoon",
+               "Mr. Bowly will nur seine Morgenzeitung. Sie liegt direkt am Gartentor. Zwischen ihm und dem Tor: ein "
+               "komplett vereister Gartenweg und eine Taube, die das für die beste Show der Stadt hält.\n\n"
+               "12 Versuche. 1 Zeitung. Null Würde."),
+        "ru": ("Он просто хочет свою газету... | Mr. Bowly Ep 1 | Смешной мультфильм",
+               "Мистер Боули хочет всего лишь утреннюю газету. Она лежит прямо у калитки. Между ним и калиткой — "
+               "насквозь обледеневшая садовая дорожка и голубь, который считает это лучшим шоу в городе.\n\n"
+               "12 попыток. 1 газета. Ноль достоинства."),
+        "tr": ("Tek İstediği Gazetesi... | Mr. Bowly Bölüm 1 | Komik Çizgi Film",
+               "Mr. Bowly sadece sabah gazetesini istiyor. Gazete bahçe kapısının hemen yanında duruyor. Onunla kapı "
+               "arasında: tamamen buz tutmuş bir bahçe yolu ve bunu şehrin en iyi gösterisi sanan bir güvercin.\n\n"
+               "12 deneme. 1 gazete. Sıfır itibar."),
+        "vi": ("Ông Ấy Chỉ Muốn Lấy Tờ Báo... | Mr. Bowly Tập 1 | Hoạt Hình Hài Hước",
+               "Mr. Bowly chỉ muốn lấy tờ báo buổi sáng. Nó nằm ngay cạnh cổng. Giữa ông và cánh cổng là một lối đi "
+               "trong vườn đóng băng hoàn toàn, và một chú bồ câu nghĩ rằng đây là màn trình diễn hay nhất thị "
+               "trấn.\n\n12 lần thử. 1 tờ báo. Không còn chút thể diện."),
+    },
+    2: {
+        "es": ("Son las 7:59 y el autobús no espera | Mr. Bowly Ep 2 | Caricatura divertida",
+               "El autobús de las 8:00 para justo después de su reja. Pero una tormenta de nieve lo enterró todo "
+               "durante la noche, y ahora su puerta da a una pared de nieve. Ocho minutos en el reloj. Quince formas "
+               "de abrirse paso, y una paloma que no deja de devolver la nieve a patadas."),
+        "pt": ("7:59 e o ônibus não espera | Mr. Bowly Ep 2 | Desenho Engraçado",
+               "O ônibus das 8:00 para logo depois do portão dele. Mas uma nevasca enterrou tudo durante a noite, e "
+               "agora a porta da frente dá para uma parede de neve. Oito minutos no relógio. Quinze jeitos de cavar a "
+               "saída, e um pombo que não para de chutar a neve de volta."),
+        "hi": ("7:59 और बस रुकेगी नहीं | Mr. Bowly Ep 2 | मज़ेदार कार्टून",
+               "8 बजे की बस उनके गेट के ठीक आगे रुकती है। लेकिन रात में बर्फ़ीले तूफ़ान ने सब कुछ ढक दिया, और अब "
+               "दरवाज़ा खोलते ही सामने बर्फ़ की दीवार है। घड़ी में आठ मिनट। रास्ता बनाने के पंद्रह तरीक़े, और एक "
+               "कबूतर जो बार-बार बर्फ़ वापस धकेल देता है।"),
+        "id": ("Jam 7:59 dan Bus Tidak Mau Menunggu | Mr. Bowly Ep 2 | Kartun Lucu",
+               "Bus jam 8:00 berhenti tepat setelah pagarnya. Tapi badai salju semalam mengubur semuanya, dan pintu "
+               "depannya kini terbuka ke dinding salju. Delapan menit lagi. Lima belas cara untuk menggali jalan "
+               "keluar, dan seekor merpati yang terus menendang salju kembali."),
+        "ar": ("الساعة 7:59 والحافلة لن تنتظر | Mr. Bowly Ep 2 | كرتون مضحك",
+               "حافلة الثامنة تتوقف بعد بوابته مباشرة. لكن عاصفة ثلجية دفنت كل شيء في الليل، وأصبح بابه يُفتح على "
+               "جدار من الثلج. ثماني دقائق على الساعة. خمس عشرة طريقة لشق طريقه، وحمامة لا تتوقف عن ركل الثلج إلى "
+               "مكانه."),
+        "fr": ("7 h 59 et le bus n'attendra pas | Mr. Bowly Ep 2 | Dessin animé drôle",
+               "Le bus de 8 h s'arrête juste après son portail. Mais cette nuit, une tempête de neige a tout "
+               "enseveli, et sa porte d'entrée donne maintenant sur un mur de neige. Huit minutes au compteur. Quinze "
+               "façons de se frayer un chemin, et un pigeon qui renvoie la neige à coups de patte."),
+        "de": ("7:59 – und der Bus wartet nicht | Mr. Bowly Ep 2 | Lustiger Cartoon",
+               "Der 8-Uhr-Bus hält gleich hinter seinem Tor. Doch über Nacht hat ein Schneesturm alles begraben, und "
+               "seine Haustür öffnet sich jetzt auf eine Wand aus Schnee. Acht Minuten auf der Uhr. Fünfzehn Wege, "
+               "sich freizuschaufeln, und eine Taube, die den Schnee immer wieder zurückkickt."),
+        "ru": ("7:59, и автобус не будет ждать | Mr. Bowly Ep 2 | Смешной мультфильм",
+               "Автобус в 8:00 останавливается сразу за его калиткой. Но за ночь метель засыпала всё, и теперь "
+               "входная дверь открывается прямо в стену снега. На часах восемь минут. Пятнадцать способов прокопать "
+               "путь — и голубь, который снова и снова пинает снег обратно."),
+        "tr": ("Saat 7:59 ve Otobüs Beklemez | Mr. Bowly Bölüm 2 | Komik Çizgi Film",
+               "Saat 8:00 otobüsü bahçe kapısının hemen ilerisinde duruyor. Ama gece bastıran kar fırtınası her şeyi "
+               "gömdü ve ön kapısı artık bir kar duvarına açılıyor. Saatte sekiz dakika. Yolu açmanın on beş yolu ve "
+               "karı durmadan geri tekmeleyen bir güvercin."),
+        "vi": ("7:59 và Xe Buýt Không Chờ Ai | Mr. Bowly Tập 2 | Hoạt Hình Hài Hước",
+               "Chuyến xe buýt 8:00 dừng ngay sau cổng nhà ông. Nhưng qua đêm, bão tuyết đã vùi lấp mọi thứ, và cửa "
+               "trước giờ mở ra một bức tường tuyết. Còn tám phút. Mười lăm cách để đào đường ra, và một chú bồ câu "
+               "cứ đá tuyết trở lại."),
+    },
+    3: {
+        "es": ("Muñeco de nieve más grande, problemas más grandes | Mr. Bowly Ep 3 | Caricatura divertida",
+               "El muñeco de nieve del vecino tiene una escarapela de \"1.er puesto\". Mr. Bowly quiere uno MÁS "
+               "GRANDE. Bolas de nieve que se escapan, una rampa de tablón y Biscuit, el perro salchicha larguísimo "
+               "del vecino, que quiere esa nariz de zanahoria."),
+        "pt": ("Boneco de neve maior, problemas maiores | Mr. Bowly Ep 3 | Desenho Engraçado",
+               "O boneco de neve do vizinho ganhou uma roseta de \"1º lugar\". O Mr. Bowly quer um MAIOR. Bolas de "
+               "neve fujonas, uma rampa de tábua e o Biscuit, o salsicha compridíssimo do vizinho, que adoraria "
+               "aquele nariz de cenoura."),
+        "hi": ("बड़ा स्नोमैन, बड़ी मुसीबत | Mr. Bowly Ep 3 | मज़ेदार कार्टून",
+               "पड़ोसी के स्नोमैन को \"पहला इनाम\" मिला है। मिस्टर बोली को उससे बड़ा स्नोमैन चाहिए। लुढ़कते बर्फ़ के "
+               "गोले, लकड़ी के तख़्ते की ढलान, और पड़ोसी का बेहद लंबा डॉक्सहुंड बिस्किट, जिसकी नज़र गाजर वाली नाक "
+               "पर है।"),
+        "id": ("Manusia Salju Lebih Besar, Masalah Lebih Besar | Mr. Bowly Ep 3 | Kartun Lucu",
+               "Manusia salju tetangga dapat pita \"Juara 1\". Mr. Bowly ingin yang LEBIH BESAR. Bola salju yang "
+               "kabur, papan luncur, dan Biscuit, anjing dachshund tetangga yang sangat panjang, yang mengincar "
+               "hidung wortel itu."),
+        "ar": ("رجل ثلج أكبر، مشاكل أكبر | Mr. Bowly Ep 3 | كرتون مضحك",
+               "رجل الثلج عند الجيران فاز بوسام \"المركز الأول\". السيد بولي يريد رجلًا أكبر. كرات ثلج هاربة، "
+               "ومنحدر من لوح خشبي، وبسكويت، كلب الجيران الطويل جدًا، الذي يريد أنف الجزر بشدة."),
+        "fr": ("Bonhomme de neige plus grand, problèmes plus grands | Mr. Bowly Ep 3 | Dessin animé drôle",
+               "Le bonhomme de neige du voisin a une cocarde « 1er prix ». Mr. Bowly en veut un PLUS GRAND. Des "
+               "boules de neige qui s'enfuient, une rampe en planche, et Biscuit, le très long teckel du voisin, qui "
+               "rêve de ce nez en carotte."),
+        "de": ("Größerer Schneemann, größere Probleme | Mr. Bowly Ep 3 | Lustiger Cartoon",
+               "Der Schneemann des Nachbarn hat eine Rosette für den „1. Platz“. Mr. Bowly will einen GRÖSSEREN. "
+               "Davonrollende Schneekugeln, eine Bretterrampe und Biscuit, der sehr, sehr lange Dackel des Nachbarn, "
+               "der es auf die Karottennase abgesehen hat."),
+        "ru": ("Снеговик больше — проблемы больше | Mr. Bowly Ep 3 | Смешной мультфильм",
+               "У снеговика соседа розетка «1-е место». Мистер Боули хочет снеговика ЕЩЁ БОЛЬШЕ. Убегающие снежные "
+               "комья, рампа из доски и Бисквит, очень-очень длинная соседская такса, которой очень нужен морковный "
+               "нос."),
+        "tr": ("Daha Büyük Kardan Adam, Daha Büyük Dertler | Mr. Bowly Bölüm 3 | Komik Çizgi Film",
+               "Komşunun kardan adamında \"Birincilik\" rozeti var. Mr. Bowly DAHA BÜYÜĞÜNÜ istiyor. Kaçan kar "
+               "topları, tahtadan bir rampa ve komşunun upuzun sosis köpeği Biscuit; gözü o havuç burunda."),
+        "vi": ("Người Tuyết Càng To, Rắc Rối Càng Lớn | Mr. Bowly Tập 3 | Hoạt Hình Hài Hước",
+               "Người tuyết nhà hàng xóm được gắn huy hiệu \"Giải Nhất\". Mr. Bowly muốn một người tuyết TO HƠN. "
+               "Những quả cầu tuyết lăn mất, một cầu trượt bằng tấm ván, và Biscuit, chú chó lạp xưởng siêu dài nhà "
+               "hàng xóm, rất thèm cái mũi cà rốt."),
+    },
+    4: {
+        "es": ("Nunca confíes en una paloma con un plátano | Mr. Bowly Ep 4 | Caricatura divertida",
+               "GRAN VENTA DE PASTELES, SOLO HOY. Mr. Bowly quiere ese pastel. Pidge, la paloma, tiene una cáscara de "
+               "plátano y un plan: cada vez que Bowly la esquiva, la cáscara vuelve a estar esperándolo."),
+        "pt": ("Nunca confie num pombo com uma banana | Mr. Bowly Ep 4 | Desenho Engraçado",
+               "GRANDE VENDA DE BOLOS, SÓ HOJE. O Mr. Bowly quer aquele bolo. O pombo Pidge tem uma casca de banana e "
+               "um plano: toda vez que o Bowly passa por ela, a casca está esperando por ele de novo."),
+        "hi": ("केले वाले कबूतर पर कभी भरोसा मत करना | Mr. Bowly Ep 4 | मज़ेदार कार्टून",
+               "केक की बड़ी सेल, सिर्फ़ आज। मिस्टर बोली को वह केक चाहिए। लेकिन कबूतर पिज के पास है केले का छिलका "
+               "और एक प्लान: बोली जितनी बार उससे बचते हैं, छिलका फिर उनके रास्ते में होता है।"),
+        "id": ("Jangan Pernah Percaya Merpati yang Bawa Pisang | Mr. Bowly Ep 4 | Kartun Lucu",
+               "OBRAL KUE BESAR, HANYA HARI INI. Mr. Bowly ingin kue itu. Pidge si merpati punya kulit pisang dan "
+               "sebuah rencana: setiap kali Bowly berhasil melewatinya, kulit pisang itu sudah menunggunya lagi."),
+        "ar": ("لا تثق أبدًا بحمامة معها موزة | Mr. Bowly Ep 4 | كرتون مضحك",
+               "تخفيضات الكعك الكبرى، اليوم فقط. السيد بولي يريد تلك الكعكة. لكن الحمامة بيدج معها قشرة موز وخطة: "
+               "كلما تجاوزها بولي، وجد القشرة تنتظره من جديد."),
+        "fr": ("Ne faites jamais confiance à un pigeon avec une banane | Mr. Bowly Ep 4 | Dessin animé drôle",
+               "GRANDE VENTE DE GÂTEAUX, AUJOURD'HUI SEULEMENT. Mr. Bowly veut ce gâteau. Pidge le pigeon a une peau "
+               "de banane et un plan : chaque fois que Bowly l'évite, la peau l'attend à nouveau."),
+        "de": ("Trau niemals einer Taube mit einer Banane | Mr. Bowly Ep 4 | Lustiger Cartoon",
+               "GROSSER KUCHENVERKAUF, NUR HEUTE. Mr. Bowly will diesen Kuchen. Taube Pidge hat eine Bananenschale und "
+               "einen Plan: Jedes Mal, wenn Bowly an ihr vorbeikommt, wartet die Schale schon wieder auf ihn."),
+        "ru": ("Никогда не доверяй голубю с бананом | Mr. Bowly Ep 4 | Смешной мультфильм",
+               "БОЛЬШАЯ РАСПРОДАЖА ТОРТОВ, ТОЛЬКО СЕГОДНЯ. Мистер Боули хочет этот торт. У голубя Пиджа есть "
+               "банановая кожура и план: каждый раз, когда Боули её обходит, кожура снова ждёт его на пути."),
+        "tr": ("Elinde Muz Olan Bir Güvercine Asla Güvenme | Mr. Bowly Bölüm 4 | Komik Çizgi Film",
+               "BÜYÜK PASTA SATIŞI, SADECE BUGÜN. Mr. Bowly o pastayı istiyor. Güvercin Pidge'in bir muz kabuğu ve "
+               "bir planı var: Bowly kabuğu her geçtiğinde, kabuk yine onu bekliyor."),
+        "vi": ("Đừng Bao Giờ Tin Một Chú Bồ Câu Cầm Quả Chuối | Mr. Bowly Tập 4 | Hoạt Hình Hài Hước",
+               "ĐẠI HẠ GIÁ BÁNH KEM, CHỈ HÔM NAY. Mr. Bowly muốn chiếc bánh đó. Chú bồ câu Pidge có một vỏ chuối và "
+               "một kế hoạch: mỗi lần Bowly vượt qua được, vỏ chuối lại chờ sẵn trên đường."),
+    },
+}
+
+FOOTERS = {
+    "es": "Mr. Bowly es una caricatura de comedia muda de Chuckle Street: sin diálogos, solo gags, para que cualquiera, "
+          "en cualquier lugar, pueda verla. Un episodio nuevo cada sábado.",
+    "pt": "Mr. Bowly é um desenho de comédia sem falas de Chuckle Street: sem diálogos, só gags, para qualquer pessoa, "
+          "em qualquer lugar, assistir. Episódio novo todo sábado.",
+    "hi": "मिस्टर बोली चकल स्ट्रीट का बिना डायलॉग वाला कॉमेडी कार्टून है: कोई बातचीत नहीं, सिर्फ़ मज़ेदार हरकतें, ताकि "
+          "कोई भी, कहीं भी देख सके। हर शनिवार नया एपिसोड।",
+    "id": "Mr. Bowly adalah kartun komedi slapstick tanpa dialog dari Chuckle Street: tanpa percakapan, cuma lelucon, "
+          "jadi siapa pun di mana pun bisa menonton. Episode baru setiap hari Sabtu.",
+    "ar": "السيد بولي كرتون كوميدي صامت من شارع تشاكل: بلا حوار، فقط مواقف مضحكة، ليشاهده أي شخص في أي مكان. حلقة "
+          "جديدة كل يوم سبت.",
+    "fr": "Mr. Bowly est un dessin animé burlesque muet de Chuckle Street : aucun dialogue, que des gags, pour que tout "
+          "le monde, partout, puisse le regarder. Un nouvel épisode chaque samedi.",
+    "de": "Mr. Bowly ist ein stummer Slapstick-Cartoon aus der Chuckle Street: kein Dialog, nur Gags, damit jeder "
+          "überall zuschauen kann. Jeden Samstag eine neue Folge.",
+    "ru": "Мистер Боули — немой комедийный мультфильм с Чакл-стрит: без диалогов, только гэги, чтобы его мог смотреть "
+          "кто угодно и где угодно. Новая серия каждую субботу.",
+    "tr": "Mr. Bowly, Chuckle Street'ten sessiz bir komedi çizgi filmi: diyalog yok, sadece şakalar; böylece herkes her "
+          "yerde izleyebilir. Her cumartesi yeni bölüm.",
+    "vi": "Mr. Bowly là phim hoạt hình hài câm của Chuckle Street: không thoại, chỉ có tiếng cười, nên ai ở đâu cũng "
+          "xem được. Tập mới mỗi thứ Bảy.",
+}
+
+CHANNEL = {
+    "es": "Bienvenido a Chuckle Street, una calle llena de historias y algunos desastres. Aquí vive Mr. Bowly, el "
+          "hombre que nunca mira hacia arriba: caricaturas de comedia muda, sin diálogos, para reír en cualquier "
+          "idioma. Un episodio nuevo cada sábado.",
+    "pt": "Bem-vindo à Chuckle Street, uma rua cheia de histórias e alguns desastres. Aqui mora o Mr. Bowly, o homem "
+          "que nunca olha para cima: desenhos de comédia sem falas, para rir em qualquer idioma. Episódio novo todo "
+          "sábado.",
+    "hi": "चकल स्ट्रीट में आपका स्वागत है, कहानियों और थोड़ी-बहुत गड़बड़ियों से भरी एक गली। यहाँ रहते हैं मिस्टर बोली, वह "
+          "आदमी जो कभी ऊपर नहीं देखता: बिना डायलॉग वाले कॉमेडी कार्टून, जिन पर हर भाषा में हँसा जा सके। हर शनिवार "
+          "नया एपिसोड।",
+    "id": "Selamat datang di Chuckle Street, jalan penuh cerita dan sedikit bencana. Di sinilah Mr. Bowly tinggal, pria "
+          "yang tak pernah melihat ke atas: kartun komedi tanpa dialog, bisa ditertawakan dalam bahasa apa pun. "
+          "Episode baru setiap hari Sabtu.",
+    "ar": "أهلًا بك في شارع تشاكل، شارع مليء بالحكايات وببعض الكوارث. هنا يعيش السيد بولي، الرجل الذي لا ينظر إلى "
+          "الأعلى أبدًا: رسوم كرتونية كوميدية صامتة بلا حوار، تُضحك بأي لغة. حلقة جديدة كل يوم سبت.",
+    "fr": "Bienvenue à Chuckle Street, une rue pleine d'histoires et de quelques catastrophes. C'est là que vit Mr. "
+          "Bowly, l'homme qui ne lève jamais les yeux : des dessins animés burlesques sans dialogue, pour rire dans "
+          "toutes les langues. Un nouvel épisode chaque samedi.",
+    "de": "Willkommen in der Chuckle Street, einer Straße voller Geschichten und kleiner Katastrophen. Hier wohnt Mr. "
+          "Bowly, der Mann, der nie nach oben schaut: stumme Slapstick-Cartoons ohne Dialog, zum Lachen in jeder "
+          "Sprache. Jeden Samstag eine neue Folge.",
+    "ru": "Добро пожаловать на Чакл-стрит — улицу, полную историй и мелких катастроф. Здесь живёт мистер Боули, "
+          "человек, который никогда не смотрит вверх: немые комедийные мультфильмы без диалогов, смешные на любом "
+          "языке. Новая серия каждую субботу.",
+    "tr": "Chuckle Street'e hoş geldiniz: hikâyelerle ve birkaç felaketle dolu bir sokak. Burada hiç yukarı bakmayan "
+          "adam Mr. Bowly yaşıyor: diyalogsuz sessiz komedi çizgi filmleri, her dilde güldürür. Her cumartesi yeni "
+          "bölüm.",
+    "vi": "Chào mừng đến với Chuckle Street, con phố đầy những câu chuyện và vài thảm họa nho nhỏ. Đây là nơi Mr. Bowly "
+          "sống, người đàn ông không bao giờ nhìn lên: phim hoạt hình hài câm không thoại, xem là cười, dù bạn nói "
+          "ngôn ngữ nào. Tập mới mỗi thứ Bảy.",
+}
+
+
+def video_localizations(ep):
+    """YouTube's videos.localizations for one episode: {lang: {"title", "description"}}."""
+    return {lang: {"title": title, "description": f"{story}\n\n{FOOTERS[lang]}\n\n#cartoon #funnycartoon #slapstick"}
+            for lang, (title, story) in EPISODES[ep].items()}
+
+
+def channel_localizations(title):
+    return {lang: {"title": title, "description": text} for lang, text in CHANNEL.items()}
