@@ -272,7 +272,7 @@ def statuses(yt, ids):
     """{videoId: item with status + processingDetails} - one request for up to 50 videos (1 quota unit)."""
     if not ids:
         return {}
-    r = call(yt.videos().list(part="status,processingDetails", id=",".join(ids)))
+    r = call(yt.videos().list(part="status,processingDetails,snippet", id=",".join(ids)))
     return {it["id"]: it for it in r.get("items", [])}
 
 
@@ -339,6 +339,20 @@ def shorts_stage(yt, on_channel, shorts_dir, max_shorts, dry):
         "privacyStatus") == "public"}
     done = {s["id"]: on_channel[s["title"]] for s in SP.SHORTS if s["title"] in on_channel}
 
+    # One Short a day, whatever the number of runs (GitHub's timer can be hours late or skip a run, so several
+    # runs a day give it more chances): no new upload while the last Short is still waiting to go public or went
+    # public less than 20 hours ago.
+    seen = statuses(yt, list(done.values()))
+    waiting_ids = [sid for sid, vid in done.items() if sid not in SP.HOLD
+                   and seen.get(vid, {}).get("status", {}).get("privacyStatus") != "public"]
+    recent = [sid for sid, vid in done.items()
+              if seen.get(vid, {}).get("status", {}).get("privacyStatus") == "public"
+              and now - datetime.fromisoformat(seen[vid]["snippet"]["publishedAt"].replace("Z", "+00:00"))
+              < timedelta(hours=20)]
+    if SP.SHORTS_ENABLED and max_shorts > 0 and (waiting_ids or recent):
+        print(f"  Shorts: today's Short is already {'waiting' if waiting_ids else 'public'} "
+              f"({(waiting_ids or recent)[0]}) - the next one goes up tomorrow")
+        max_shorts = 0
     if SP.SHORTS_ENABLED and max_shorts > 0:
         waiting = [s for s in SP.SHORTS if s["id"] not in done and s["id"] not in SP.HOLD and s["ep"] in public_eps]
         for s in waiting[:max_shorts]:

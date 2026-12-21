@@ -5,10 +5,12 @@ name: Publish to YouTube
 # episode whose time has come is really public, making it public itself if YouTube's own schedule didn't
 # (Ep 1, scheduled only 20 min after upload, stayed private on 2026-12-21). A run that can't fix something is
 # marked failed, so GitHub emails the owner.
-#   daily 1:30 pm PKT   : upload at most one missing episode (the API allowance is shared with 2 other channels)
-#                         + the public check
-#   Saturday 9:10 pm and 9:40 pm PKT : public check only, right after the 9:00 pm slot (twice, in case GitHub's
-#                         timer runs late)
+#   daily 1:30 pm, 7:40 pm and 1:20 am PKT : upload at most one missing episode and the day's Short (a daily
+#                         limiter keeps it to one Short a day) + the public check. Three runs because GitHub's timer
+#                         can be hours late or skip a run (none fired at all on 21 Dec); every run is safe to repeat.
+#   Saturday 9:10 pm and 9:40 pm PKT : public check only, right after the 9:00 pm episode slot
+# Since 2026-12-21 10 pm PKT the channel uploads through its OWN Google Cloud project "chuckle-street" (its own
+# daily allowance), so nothing here can starve the Grandma or Kakarotz uploads.
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +18,10 @@ on:
         description: "Most episodes to upload in this run (0 = only check)"
         required: true
         default: "1"
+      max_shorts:
+        description: "Most Shorts to upload in this run (the daily limiter still applies)"
+        required: true
+        default: "0"
       dry_run:
         description: "Only show what would happen"
         type: boolean
@@ -25,8 +31,9 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "30 8 * * *"    # daily 1:30 pm PKT, just after the daily API allowance resets (uploads)
-    - cron: "40 14 * * *"   # daily 7:40 pm PKT, after the Short's 7:00 pm slot (check only)
+    - cron: "30 8 * * *"    # daily 1:30 pm PKT (uploads + check)
+    - cron: "40 14 * * *"   # daily 7:40 pm PKT (uploads + check)
+    - cron: "20 20 * * *"   # daily 1:20 am PKT (uploads + check)
     - cron: "10 16 * * 6"   # Saturday 9:10 pm PKT (check only)
     - cron: "40 16 * * 6"   # Saturday 9:40 pm PKT (check only)
 
@@ -74,13 +81,17 @@ jobs:
           EVENT: ${{ github.event_name }}
           CRON: ${{ github.event.schedule }}
           MAX_UPLOADS: ${{ inputs.max_uploads }}
+          MAX_SHORTS_IN: ${{ inputs.max_shorts }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           SELF_TEST: ${{ inputs.self_test && '--self-test' || '' }}
         run: |
-          MAX_SHORTS=0
+          MAX_SHORTS="${MAX_SHORTS_IN:-0}"
           if [ "$EVENT" = "schedule" ]; then
-            if [ "$CRON" = "30 8 * * *" ]; then MAX_UPLOADS=1; MAX_SHORTS=1; else MAX_UPLOADS=0; fi
+            case "$CRON" in
+              "10 16 * * 6"|"40 16 * * 6") MAX_UPLOADS=0; MAX_SHORTS=0 ;;   # Saturday checks
+              *) MAX_UPLOADS=1; MAX_SHORTS=1 ;;
+            esac
           fi
-          case "$MAX_UPLOADS" in ''|*[!0-9]*) echo "max_uploads must be a number"; exit 1;; esac
+          case "$MAX_UPLOADS$MAX_SHORTS" in ''|*[!0-9]*) echo "max_uploads / max_shorts must be numbers"; exit 1;; esac
           python publish/youtube_publish.py --videos videos --max-uploads "$MAX_UPLOADS" \
             --shorts shorts --max-shorts "$MAX_SHORTS" $DRY_RUN $SELF_TEST

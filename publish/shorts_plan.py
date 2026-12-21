@@ -35,9 +35,9 @@ SHORTS = [
 
 EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel"}
 
-# Uploading Shorts stays OFF until Chuckle Street has its own Google Cloud project (its own daily upload allowance):
-# on the shared "grandma-pipeline" project, daily Shorts would starve the Grandma and Kakarotz uploads.
-SHORTS_ENABLED = False
+# Uploading Shorts needs Chuckle Street's own Google Cloud project (its own daily upload allowance): on the shared
+# "grandma-pipeline" project, daily Shorts would starve the Grandma and Kakarotz uploads. Own project since 21 Dec.
+SHORTS_ENABLED = True     # switched on 2026-12-21 10 pm PKT: Chuckle Street now uploads through its own project
 SLOT_HOUR_UTC = 14        # a Short a day at 7:00 pm PKT (9:00 am New York)
 HOLD = set()              # Short ids that must NOT be published (the safety net leaves them private)
 

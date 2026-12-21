@@ -27,7 +27,8 @@ def main():
     flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), SCOPES)
     creds = flow.run_local_server(
         port=0, open_browser=True, prompt="select_account consent",
-        authorization_prompt_message="A browser window is opening: choose the CHUCKLE STREET channel, then Allow.",
+        authorization_prompt_message="A browser window is opening: choose the CHUCKLE STREET channel, then Allow.\n"
+                                     "If no window opens, paste this link into the browser:\nSIGNIN_URL {url}",
         success_message="Done - Chuckle Street is connected. You can close this tab.")
     TOKEN.parent.mkdir(parents=True, exist_ok=True)
     TOKEN.write_text(creds.to_json(), encoding="utf-8")
