@@ -12,6 +12,10 @@ on:
         default: contact
         type: choice
         options: [contact, make]
+      episodes:
+        description: "make only: just these episodes' candidates, e.g. 5 (empty = all + channel art)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -56,7 +60,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
       - run: pip install -r requirements.txt
       - name: Thumbnails and channel art
-        run: python design/thumbnails.py --make
+        env:
+          EPISODES: ${{ inputs.episodes }}
+        run: |
+          case "$EPISODES" in *[!0-9,]*) echo "episodes: digits and commas only"; exit 1;; esac
+          if [ -n "$EPISODES" ]; then python design/thumbnails.py --make --only "$EPISODES"
+          else python design/thumbnails.py --make; fi
       - uses: actions/upload-artifact@v4
         with:
           name: thumbnails

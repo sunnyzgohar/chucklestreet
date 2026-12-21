@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "thumbnails"
 FONT = str(ROOT / "assets" / "fonts" / "Anton-Regular.ttf")
 EPISODES = {1: "s01e01_icy_step.py", 2: "s01e02_snow_shovel.py", 3: "s01e03_the_snowman.py",
-            4: "s01e04_the_peel.py"}
+            4: "s01e04_the_peel.py", 5: "s01e05_new_year.py"}
 STEP = 4.0
 YELLOW, INK = (255, 214, 64), (30, 24, 32)
 
@@ -38,6 +38,9 @@ PICKS = {
     4: [dict(t=284.5, cam=(2.0, -150, -230), text="SPLAT!", pos="left"),             # cream cake on the doormat
         dict(t=244.0, cam=None, text="THE CAKE!", pos="top-left"),                   # the stand-off with Pidge
         dict(t=118.0, cam=(1.8, -150, -200), text="PARANOID!", pos="left")],         # the peel on his hat
+    5: [dict(t=261.8, cam=(1.45, 150, -220), text="DAY 1!", pos="top-left"),        # the smoking exercise bike
+        dict(t=263.15, cam=None, text="TWANG!", pos="top-left"),                     # pedals off, so is he
+        dict(t=30.8, cam=(1.8, -150, -170), text="CRACK!", pos="left")],             # stuck touching his toes
 }
 BRAND = {"avatar": dict(n=1, t=21.0, cam=(3.2, 0, -280)),        # his face, close
          "banner": dict(n=1, t=14.0, cam=("abs", 800, 450, 1.0))}  # the whole street
@@ -123,7 +126,8 @@ def words(img, text, pos="top-left", scale=1.0, dy=0, colour=YELLOW):
         d.text((x, y), s, font=font, fill=colour, stroke_width=st, stroke_fill=INK)
 
 
-def make():
+def make(only=None):
+    """only = episode numbers: just their candidates (no channel art). None = everything."""
     os.environ["TOON_OUT"] = "2560x1440"  # before the engine is first imported (inside load)
     from PIL import Image, ImageEnhance
 
@@ -131,7 +135,8 @@ def make():
         raise SystemExit("PICKS is empty - choose the moments from the contact sheets first")
     OUT.mkdir(parents=True, exist_ok=True)
     made = {}  # (episode, letter) -> picture, for the review sheet
-    wanted = sorted(set(PICKS) | {b["n"] for b in BRAND.values()})
+    brand = {} if only else BRAND
+    wanted = sorted(only) if only else sorted(set(PICKS) | {b["n"] for b in BRAND.values()})
     for n in wanted:
         mod, scene = load(n)
         for letter, p in zip("ABC", PICKS.get(n, [])):
@@ -145,7 +150,7 @@ def make():
                 print("thumbnail:", name, flush=True)
             except Exception as e:  # noqa: BLE001 - report and carry on
                 print(f"S01E{n:02d} {letter} FAILED: {e!r}", flush=True)
-        for kind, b in BRAND.items():
+        for kind, b in brand.items():
             if b["n"] != n:
                 continue
             img = frame(mod, scene, b["t"], b.get("cam"))  # 2560x1440
@@ -167,7 +172,7 @@ def make():
     # review sheet: one row per episode, candidates A B C
     from PIL import ImageDraw, ImageFont
     tw, th, bar, top = 640, 360, 40, 60
-    rows = sorted(PICKS)
+    rows = [n for n in sorted(PICKS) if n in wanted]
     sheet = Image.new("RGB", (3 * tw, top + len(rows) * (th + bar)), (22, 24, 34))
     d = ImageDraw.Draw(sheet)
     big, small = ImageFont.truetype(FONT, 40), ImageFont.truetype(FONT, 28)
@@ -187,11 +192,12 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--contact", type=int, choices=sorted(EPISODES), help="contact sheet + beat list of one episode")
     g.add_argument("--make", action="store_true", help="thumbnails from PICKS + avatar and banner from BRAND")
+    ap.add_argument("--only", default="", help="with --make: comma list of episodes (e.g. 5) - no channel art")
     a = ap.parse_args()
     if a.contact:
         contact(a.contact)
     else:
-        make()
+        make({int(x) for x in a.only.split(",") if x.strip()} or None)
 
 
 if __name__ == "__main__":

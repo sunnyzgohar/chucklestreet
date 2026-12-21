@@ -1472,7 +1472,7 @@ class Scene:
             p.ell((hx - 83, hy - 117, hx - 57, hy - 91), (255, 255, 255), w=0)
         if k > 0.24:
             g = 0.6 + 0.4 * smooth01((k - 0.24) / 0.2)
-            cx, cy = hx - 190, hy - 200
+            cx, cy = hx - 190, hy - 172                    # (low enough to stay in the close shot at the door)
             for dx, dy, rx, ry in ((0, 0, 120, 80), (-80, -22, 62, 52), (84, -24, 64, 54), (-40, -58, 64, 48),
                                    (44, -60, 64, 50), (-76, 32, 54, 42), (78, 34, 56, 42)):
                 p.ell((cx + (dx - rx) * g, cy + (dy - ry) * g, cx + (dx + rx) * g, cy + (dy + ry) * g),
