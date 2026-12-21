@@ -10,7 +10,7 @@ SHORTS = [
     dict(id="e1_kettle", ep=1, start=199.5, end=221.5, cx=0.5,
          hook="HOT WATER ON AN ICY PATH...\nWHAT COULD GO WRONG?",
          title="Hot water on an icy path... what could go wrong? #shorts #cartoon"),
-    dict(id="e1_magnet", ep=1, start=259.0, end=277.5, cx=0.5,
+    dict(id="e1_magnet", ep=1, start=259.0, end=277.5, cx=0.3,   # 0.5 cut Bowly off at the left edge
          hook="HE BROUGHT A\nGIANT MAGNET",
          title="He brought a GIANT magnet to get his newspaper #shorts #cartoon"),
     dict(id="e1_sledge", ep=1, start=143.0, end=163.0, cx=0.5,
@@ -34,3 +34,21 @@ SHORTS = [
 ]
 
 EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel"}
+
+# Uploading Shorts stays OFF until Chuckle Street has its own Google Cloud project (its own daily upload allowance):
+# on the shared "grandma-pipeline" project, daily Shorts would starve the Grandma and Kakarotz uploads.
+SHORTS_ENABLED = False
+SLOT_HOUR_UTC = 14        # a Short a day at 7:00 pm PKT (9:00 am New York)
+HOLD = set()              # Short ids that must NOT be published (the safety net leaves them private)
+
+
+def description(short, episode_url):
+    name = EPISODE_NAMES[short["ep"]]
+    link = f"\nFull episode: {episode_url}" if episode_url else ""
+    return (f"From Mr. Bowly, Episode {short['ep']} - {name}.{link}\n\n"
+            "Mr. Bowly is a silent slapstick cartoon from Chuckle Street: no dialogue, just gags. "
+            "A new episode every Saturday.\n\n#shorts #cartoon #funnycartoon #slapstick")
+
+
+TAGS = ["Mr. Bowly", "Chuckle Street", "shorts", "funny cartoon", "cartoon", "slapstick", "silent comedy",
+        "animation", "funny animation"]

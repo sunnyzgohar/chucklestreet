@@ -25,9 +25,10 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "30 8 * * *"    # daily 1:30 pm PKT, just after the daily API allowance resets
-    - cron: "10 16 * * 6"   # Saturday 9:10 pm PKT
-    - cron: "40 16 * * 6"   # Saturday 9:40 pm PKT
+    - cron: "30 8 * * *"    # daily 1:30 pm PKT, just after the daily API allowance resets (uploads)
+    - cron: "40 14 * * *"   # daily 7:40 pm PKT, after the Short's 7:00 pm slot (check only)
+    - cron: "10 16 * * 6"   # Saturday 9:10 pm PKT (check only)
+    - cron: "40 16 * * 6"   # Saturday 9:40 pm PKT (check only)
 
 permissions:
   contents: read
@@ -59,6 +60,14 @@ jobs:
           done
           find videos -name '*.mp4' -printf '%P  %s bytes\n' 2>/dev/null || true
 
+      - name: Fetch the latest Shorts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow shorts.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -n "$run" ]; then gh run download "$run" -R "$GITHUB_REPOSITORY" -n shorts -D shorts || echo "could not fetch the Shorts"; fi
+          ls shorts 2>/dev/null | head -50 || true
+
       - name: Publish and check
         env:
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
@@ -68,8 +77,10 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           SELF_TEST: ${{ inputs.self_test && '--self-test' || '' }}
         run: |
+          MAX_SHORTS=0
           if [ "$EVENT" = "schedule" ]; then
-            if [ "$CRON" = "30 8 * * *" ]; then MAX_UPLOADS=1; else MAX_UPLOADS=0; fi
+            if [ "$CRON" = "30 8 * * *" ]; then MAX_UPLOADS=1; MAX_SHORTS=1; else MAX_UPLOADS=0; fi
           fi
           case "$MAX_UPLOADS" in ''|*[!0-9]*) echo "max_uploads must be a number"; exit 1;; esac
-          python publish/youtube_publish.py --videos videos --max-uploads "$MAX_UPLOADS" $DRY_RUN $SELF_TEST
+          python publish/youtube_publish.py --videos videos --max-uploads "$MAX_UPLOADS" \
+            --shorts shorts --max-shorts "$MAX_SHORTS" $DRY_RUN $SELF_TEST

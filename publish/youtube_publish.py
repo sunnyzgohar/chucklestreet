@@ -178,6 +178,11 @@ def listing(yt, playlist_id):
 
 
 def upload(yt, e, video, publish_at):
+    return upload_video(yt, video, e["title"], PLAN.description(e), PLAN.tags(e), publish_at)
+
+
+def upload_video(yt, video, title, description, tags, publish_at):
+    """Resumable upload: PRIVATE, + publishAt when given; not made for kids, Film & Animation, English."""
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
 
@@ -186,7 +191,7 @@ def upload(yt, e, video, publish_at):
     if publish_at is not None:
         status["publishAt"] = iso(publish_at)
     body = {
-        "snippet": {"title": e["title"], "description": PLAN.description(e), "tags": PLAN.tags(e),
+        "snippet": {"title": title, "description": description, "tags": tags,
                     "categoryId": FILM_AND_ANIMATION, "defaultLanguage": "en"},
         "status": status,
     }
@@ -315,6 +320,71 @@ def safety_net(yt, uploaded, dry):
     return problems
 
 
+def shorts_stage(yt, on_channel, shorts_dir, max_shorts, dry):
+    """Daily Shorts (shorts_plan.py): upload the next Short for today's 7:00 pm PKT slot - only Shorts whose episode
+    is already public - then make sure every uploaded Short whose time has come is public (same safety net)."""
+    import shorts_plan as SP
+
+    problems, now = [], datetime.now(timezone.utc)
+    ep_vid = {e["ep"]: on_channel.get(e["title"]) for e in PLAN.EPISODES}
+    ep_info = statuses(yt, [v for v in ep_vid.values() if v])
+    public_eps = {ep for ep, v in ep_vid.items() if v and ep_info.get(v, {}).get("status", {}).get(
+        "privacyStatus") == "public"}
+    done = {s["id"]: on_channel[s["title"]] for s in SP.SHORTS if s["title"] in on_channel}
+
+    if SP.SHORTS_ENABLED and max_shorts > 0:
+        waiting = [s for s in SP.SHORTS if s["id"] not in done and s["id"] not in SP.HOLD and s["ep"] in public_eps]
+        for s in waiting[:max_shorts]:
+            path = Path(shorts_dir or "shorts") / f"{s['id']}.mp4"
+            found = sorted(Path(shorts_dir or "shorts").rglob(f"{s['id']}.mp4")) if shorts_dir else []
+            if not found:
+                problems.append(f"Short {s['id']}: {path.name} not downloaded (run the 'Make Shorts' workflow)")
+                continue
+            today = now.replace(hour=SP.SLOT_HOUR_UTC, minute=0, second=0, microsecond=0)
+            at = today if today - now >= LEAD else None
+            when_txt = f"YouTube publishes it {pkt(at)}" if at else "published by this safety net once processed"
+            if dry:
+                print(f"  Short {s['id']}: would upload - {when_txt}")
+                continue
+            url = f"https://youtu.be/{ep_vid[s['ep']]}"
+            vid = upload_video(yt, found[0], s["title"], SP.description(s, url), SP.TAGS, at)
+            done[s["id"]] = vid
+            print(f"  Short {s['id']}: uploaded https://youtu.be/{vid} - {when_txt}")
+    elif not SP.SHORTS_ENABLED:
+        print("  Shorts: uploading is switched off (waiting for Chuckle Street's own Google project)")
+
+    info = statuses(yt, list(done.values()))
+    public = 0
+    for sid, vid in done.items():
+        item = info.get(vid)
+        if item is None or sid in SP.HOLD:
+            continue
+        st = item["status"]
+        if st["privacyStatus"] == "public":
+            public += 1
+            continue
+        at = st.get("publishAt")
+        due_at = datetime.fromisoformat(at.replace("Z", "+00:00")) if at else None
+        if due_at and now < due_at:
+            print(f"  Short {sid}: scheduled {pkt(due_at)}")
+            continue
+        if item.get("processingDetails", {}).get("processingStatus", "succeeded") != "succeeded":
+            if due_at and now - due_at > GRACE:
+                problems.append(f"Short {sid}: still processing {GRACE} after its slot")
+            else:
+                print(f"  Short {sid}: YouTube is still processing it - the next run tries again")
+            continue
+        if dry:
+            print(f"  Short {sid}: would make it PUBLIC now")
+        elif make_public(yt, vid, item):
+            public += 1
+            print(f"  Short {sid}: made PUBLIC by the safety net https://youtu.be/{vid}")
+        else:
+            problems.append(f"Short {sid}: still {st['privacyStatus']} after trying to make it public")
+    print(f"  Shorts public: {public} of {len(SP.SHORTS)} planned")
+    return problems
+
+
 def self_test(yt, uploaded):
     """Prove the safety net's update call works: re-send a public episode's own status unchanged."""
     info = statuses(yt, list(uploaded.values()))
@@ -334,6 +404,8 @@ def main():
     ap.add_argument("--max-uploads", type=int, default=1, help="0 = only check that due episodes are public")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--self-test", action="store_true", help="also prove the safety net's update call works")
+    ap.add_argument("--shorts", default="", help="folder with the 'Make Shorts' artifact")
+    ap.add_argument("--max-shorts", type=int, default=0, help="Shorts to upload in this run (daily run: 1)")
     a = ap.parse_args()
     from googleapiclient.http import MediaFileUpload
 
@@ -383,6 +455,7 @@ def main():
                 print(f"  Ep {e['ep']}: added to the playlist")
         problems += localize(yt, ch, uploaded, a.dry_run)
         problems += safety_net(yt, uploaded, a.dry_run)
+        problems += shorts_stage(yt, on_channel, a.shorts, a.max_shorts, a.dry_run)
         if a.self_test and not a.dry_run and not self_test(yt, uploaded):
             problems.append("self-test: the status update did not work")
     except QuotaUsedUp as q:
