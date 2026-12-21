@@ -151,20 +151,28 @@ def _pedal(p, x, y, fc, t):
     p.rect((x + 10, y - 6, x + 26, y + 6), (40, 40, 48), r=2, w=0)
 
 
+def _blower(p, x, y, fc, t):
+    """A party blower (rolled up): its mouthpiece at his lips."""
+    p.rect((x - 4 + 6 * fc, y - 6, x + 14 * fc, y + 4), (250, 200, 60), r=2, w=0)
+    p.ell((x + 12 * fc - 9, y - 10, x + 12 * fc + 9, y + 8), (66, 130, 200), w=0)
+
+
 for _name, _fn in (("poster", _poster), ("band", _band), ("coil", _coil), ("remote", _remote), ("choc", _choc),
                    ("chocbox", _chocbox), ("pen", _pen), ("bow", _bow), ("button", _button), ("bowler", _bowler),
-                   ("pedal", _pedal)):
+                   ("pedal", _pedal), ("blower", _blower)):
     R.PROPS[_name] = _fn
 
 # ------------------------------------------------------------------ cast
 ep = Episode("NEW YEAR, NEW BOWLY")
 bowly = ep.actor("bowly", R.draw_bowly, R.BOWLY_DEFAULT, x=HOME_DOOR.cx, y=float(BASE), visible=0)
 pidge = ep.actor("pidge", R.draw_pidge, R.PIDGE_DEFAULT, x=LAMP_X, y=PERCH_Y, facing=-1, visible=1)
+biscuit = ep.actor("biscuit", R.draw_biscuit, R.BISCUIT_DEFAULT, x=1880.0, y=float(BASE), visible=0, length=260.0)
 scene_loc = ["home"]
 
 silences, waltzes, galops = [], [], []
 beats = {}
 marks = dict(loc=[], inserts=[], sprays=[], flyers=[], think=(0, 0), button=None, poster_door=None, pidge_hat=None,
+             blow=[], rope_ground=None, choc_board=False, button_picked=None,
              smell=None, sunk=None, hole=None, banked=None, poster_wall=None, edited=None, tv=[(0.0, "off")],
              bow=None, smoke=None, shake=None, pedals_off=None, box_taken=None, window_pidge=None, jitter=[])
 
@@ -309,6 +317,11 @@ def hand(s, t=0.0):
     return x, y
 
 
+def mouth(s):
+    x, y, _ = bowly_point(s, 30, -232)
+    return x, y
+
+
 def pidge_head(s):
     fc = 1 if s["facing"] >= 0 else -1
     return s["x"] + 27 * fc, s["y"] - 59 * s["sy"]
@@ -326,6 +339,16 @@ wide(OPEN - 0.8, cut=False, cx=520.0, zoom=1.3, ease_s=0.9)
 A.come_out(ep, bowly, HOME_DOOR, t=OPEN)                       # New Year's morning: out of his front door
 bowly.face(**A.CONTENT).wait(0.3)
 hold_walk(bowly, STAND_X, speed=80)
+A.from_pocket(ep, bowly, "blower", arms="sip")                 # a party blower, left over from last night...
+for k in range(2):                                             # TOOT-TOOT
+    marks["blow"].append((bowly.t + 0.05, bowly.t + 0.45))
+    ep.cue(bowly.t + 0.05, C.honk(), 0.45)
+    bowly.pose(0.2, sy=1.04).pose(0.25, sy=1.0)
+later(pidge, bowly.t - 0.7).face(lid_l=0.0)                     # (Pidge, asleep on the lamp, jumps out of its feathers)
+ep.cue(pidge.t, C.squeak(), 0.35)
+pidge.arc(0.5, LAMP_X, PERCH_Y, -70).set(facing=-1)
+A.into_pocket(ep, bowly)
+bowly.face(**F(A.SHEEPISH, lx=6, ly=-4)).wait(0.5)
 bowly.face(**F(A.BLISS, smile=0.7))                            # a big, happy, morning stretch...
 ep.cue(bowly.t, C.slide_whistle(400, 900, 0.7, vibrato=False), 0.25)
 bowly.pose(0.7, "out", arms="up", sy=1.07)
@@ -467,11 +490,22 @@ later(bowly, STREET).set(x=-120.0, facing=1)
 later(pidge, STREET + 0.3).set(visible=1, x=-80.0, y=140.0)
 A.pidge_fly(ep, pidge, POLE_X, SIGN_TOP, 2.0, -50)              # Pidge overtakes him in the air, lands on the bus stop
 pidge.set(facing=-1)
-jog(bowly, 420.0, speed=150, rate=15)                           # he comes jogging along, puffing
-follow(bowly.t - 1.0, cut=False, zoom=1.25)
+jog(bowly, 230.0, speed=140, rate=15)                           # he comes jogging along, puffing...
+marks["choc_board"] = True
+TEMPT = beats["temptation #1: chocolates, half price"] = bowly.t   # ...past the newsagent's board
+follow(TEMPT - 0.6, cut=False, zoom=1.45, cy=440.0, dx=60.0)
+ep.cue(TEMPT, C.xylo_run(["E6", "G6", "C7"], step=0.1), 0.3)
+bowly.face(**F(A.BLISS, smile=0.8, lx=6, ly=2)).wait(1.1)      # CHOCOLATES. HALF PRICE.
+bowly.pose(0.35, arms="reach").wait(0.3)                        # (a hand reaches out, all by itself...)
+bowly.face(**A.DETERMINED).pose(0.2, arms="down")               # ...NO.
+for k in range(3):                                              # (shaking it off)
+    bowly.pose(0.1, sx=0.93).pose(0.1, sx=1.0)
+A.smug_to_camera(ep, bowly, 0.7)
+follow(bowly.t, cut=False, zoom=1.25)
+jog(bowly, 420.0, speed=140, rate=15)
 s_ = bowly.state_at(bowly.t)
 sweat(bowly.t, s_, seed=4)
-jog(bowly, 760.0, speed=140, rate=15)
+jog(bowly, 760.0, speed=130, rate=15)
 OVERTAKE = beats["Pidge, on foot, overtakes him"] = later(pidge, bowly.t - 1.4).t
 pidge.arc(0.8, 640.0, float(BASE), -60).set(facing=1)           # ...Pidge hops down onto the pavement...
 for k in range(9):                                              # ...and HOPS past him, easily
@@ -539,19 +573,57 @@ s_ = bowly.state_at(bowly.t)
 sweat(bowly.t, s_, n=8, seed=6)
 pant(bowly, 4)
 bowly.pose(0.3, bend=0.0, arms="down")
+BENCH_BACK = ((S.PARK["bench"][0] + S.PARK["bench"][1]) / 2.0 + 40.0, float(BASE - 150))
 later(pidge, PARK_T + 2.0).set(visible=1, x=1700.0, y=120.0)
-A.pidge_fly(ep, pidge, float(BAR1), BAR_Y - 22.0, 2.2, -40)     # (Pidge drops in: on the bar's snowy top, by its post)
+A.pidge_fly(ep, pidge, BENCH_BACK[0], BENCH_BACK[1], 2.4, -40)  # (Pidge drops in, on the back of the bench)
+pidge.set(facing=1)
+
+# ---- sit-ups
+SITUPS = beats["sit-ups"] = bowly.t
+follow(SITUPS, cut=False, zoom=1.4, cy=470.0, dx=40.0)
+bowly.face(**A.DETERMINED)
+bowly.pose(0.4, "out", legs="sit")                              # down he sits, on the path...
+bowly.pose(0.5, "inout", bend=-82.0, arms="up")                 # ...and lies back, hands behind his head
+for k in range(2):                                              # sit-up! ...sit-up (slower)
+    ep.cue(bowly.t, C.boing(0.25, 300 + 50 * k), 0.3)
+    bowly.pose(0.5 + 0.3 * k, "out", bend=-8.0).pose(0.45, "in", bend=-82.0)
+    ep.cue(bowly.t, "dry-thud.wav", 0.2)
+lying = bowly.state_at(bowly.t)
+TUM = bowly_point(lying, 40, -150)                              # the top of his tummy, lying down
+later(pidge, bowly.t - 0.2)
+pidge.arc(0.6, TUM[0], TUM[1], -60).set(facing=-1)              # ...Pidge hops onto his tummy
+ep.cue(pidge.t, C.boop(500, 380, 0.08), 0.35)
+later(bowly, pidge.t + 0.2).face(**F(A.DETERMINED, eye=1.25, smile=-0.4))
+for k in range(2):                                              # the third sit-up: nothing doing
+    ep.cue(bowly.t, C.creak(0.4), 0.3)
+    bowly.pose(0.4, bend=-72.0).pose(0.3, bend=-82.0)
+bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6))
+for k in range(3):                                              # he just breathes... and Pidge rides it
+    ep.cue(bowly.t, C.sniff(1), 0.2)
+    bowly.pose(0.3, sy=1.05).pose(0.3, sy=1.0)
+    later(pidge, bowly.t - 0.6).pose(0.3, y=TUM[1] - 8.0).pose(0.3, y=TUM[1])
+pidge.set(facing=1)
+A.pidge_coo(ep, pidge, 0.6)
+later(pidge, bowly.t + 0.3)
+A.pidge_fly(ep, pidge, float(BAR1), BAR_Y - 22.0, 1.4, -60)     # (off to the bar's snowy top, by its post)
 pidge.set(facing=-1)
+later(bowly, pidge.t - 1.0).pose(0.45, "out", bend=0.0, arms="down")   # he sits up (bird gone)
+A.stand_up(ep, bowly)
 bowly.face(**F(A.CONTENT, lx=6, ly=-6)).wait(0.6)               # ...a pull-up bar. Easy.
 follow(bowly.t, cut=False, zoom=1.3, cy=400.0)
 hold_walk(bowly, BAR_X, speed=90)
 bowly.face(**F(A.DETERMINED, ly=-8)).wait(0.4)
-ep.cue(bowly.t, C.boing(0.3, 400), 0.4)
+for k in range(2):                                              # boing... just short. Boing... just short.
+    ep.cue(bowly.t, C.boing(0.25, 340 + 40 * k), 0.35)
+    bowly.pose(0.22, "out", lift=30, arms="up").pose(0.22, "in", lift=0)
+    bowly.face(**F(A.ANNOYED, ly=-8)).wait(0.35).pose(0.15, arms="down")
+bowly.face(**F(A.DETERMINED, ly=-8)).wait(0.2)
+ep.cue(bowly.t, C.boing(0.3, 420), 0.4)
 bowly.arc(0.35, BAR_X, HANG_Y, -30, arms="up")                  # up he jumps... and hangs (feet off the snow)
 HANG = beats["the pull-up bar"] = bowly.t
 ep.cue(HANG, "impact-soft-2.wav", 0.4)
 bowly.set(shadow=1)
-for k in range(2):                                              # heave... (he rises a little) ...and sinks back
+for k in range(3):                                              # heave... (he rises a little) ...and sinks back
     ep.cue(bowly.t, C.creak(0.5), 0.3)
     bowly.face(**F(A.DETERMINED, eye=1.25, smile=-0.4)).pose(0.6, "inout", y=HANG_Y - 10 - 8 * k, sy=0.97)
     bowly.pose(0.4, "inout", y=HANG_Y, sy=1.0)
@@ -601,8 +673,8 @@ A.from_pocket(ep, bowly, "coil", arms="skip")                   # a skipping rop
 bowly.set(prop="", rope=1, arm_phase=0.0)
 ep.cue(bowly.t, C.zip_up(0.25), 0.3)
 follow(bowly.t, cut=False, zoom=1.35, cy=430.0)
-for k in range(3):                                              # one... two... three (lovely)
-    ep.cue(bowly.t, C.xylo(C.hz(["C5", "E5", "G5"][k]), 0.2), 0.35)
+for k in range(4):                                              # one... two... three... four (lovely)
+    ep.cue(bowly.t, C.xylo(C.hz(["C5", "E5", "G5", "C6"][k]), 0.2), 0.35)
     bowly.pose(0.32, "linear", arm_phase=bowly.st["arm_phase"] + math.pi)
     ep.cue(bowly.t, "whoosh-short.wav", 0.15)
     bowly.pose(0.16, "out", lift=34).pose(0.16, "in", lift=0, arm_phase=bowly.st["arm_phase"] + math.pi)
@@ -610,20 +682,22 @@ for k in range(3):                                              # one... two... 
 A.smug_to_camera(ep, bowly, 0.7)
 FAST = beats["faster"] = bowly.t
 galops.append((FAST, FAST + 4.0))
-for k in range(6):                                              # faster... FASTER...
-    d_ = 0.2 - 0.015 * k
+for k in range(7):                                              # faster... FASTER... (skipping along, to the pond)
+    d_ = 0.22 - 0.015 * k
+    x_ = bowly.st["x"]
     bowly.pose(d_, "linear", arm_phase=bowly.st["arm_phase"] + math.pi)
-    bowly.pose(d_ / 2, "out", lift=30).pose(d_ / 2, "in", lift=0, arm_phase=bowly.st["arm_phase"] + math.pi)
+    bowly.pose(d_ / 2, "out", lift=30, x=x_ + 20.0)
+    bowly.pose(d_ / 2, "in", lift=0, x=x_ + 40.0, arm_phase=bowly.st["arm_phase"] + math.pi)
     ep.cue(bowly.t, "tap.wav", 0.2)
-    bowly.walk(bowly.st["x"] + 40.0, speed=200, arms="skip", rate=18)   # (skipping along the path, toward the pond)
-    bowly.set(arms="skip")
 TANGLE = beats["tangled"] = bowly.t                              # ...the rope catches his feet
 bowly.pose(0.12, arm_phase=bowly.st["arm_phase"] + math.pi * 0.9)
 ep.cue(TANGLE, C.record_scratch(), 0.4)
 bowly.face(**F(A.ALARM, eye=1.35)).wait(0.35)
+ROPE_X = bowly.st["x"] + 30.0
+bowly.set(rope=0)                                               # (the rope drops, right there on the path)
+marks["rope_ground"] = [bowly.t, ROPE_X, None]
 bowly.pose(0.35, "in", rot=60.0, x=bowly.st["x"] + 40.0)          # ...over he goes...
 A.belly_slide(ep, bowly, BANK_X - 40.0, dur=2.6)                 # ...a belly slide down to the pond and right across it
-bowly.set(rope=0)
 BANKED = beats["head first into the snow bank"] = bowly.t
 marks["banked"] = [BANKED - 0.05, None]
 ep.cue(BANKED, C.thwump(), 0.7)
@@ -642,6 +716,68 @@ A.get_up_from_belly(ep, bowly)                                  # out he pulls h
 marks["banked"][1] = bowly.t
 bowly.set(facing=-1).face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(1.2)
 A.deadpan(ep, bowly, 1.2)
+
+# ---- Biscuit, and the rope: at last he runs FAST
+DOG = beats["Biscuit runs off with the rope"] = bowly.t + 0.3
+later(biscuit, DOG).set(visible=1, x=1880.0, facing=-1, wag=1, run=0.0, sniff=0.0)
+ep.cue(DOG, C.yip(2), 0.45)
+wide(DOG, cx=900.0, zoom=1.0)
+d_ = (1880.0 - (ROPE_X + 70.0)) / 420.0
+biscuit.pose(d_, "linear", x=ROPE_X + 70.0, run=biscuit.st["run"] + d_ * 16)   # the neighbour's dog bounds in...
+biscuit.pose(0.18, sniff=1.0)
+GRAB = biscuit.t
+marks["rope_ground"][2] = GRAB                                  # ...and picks up the rope
+biscuit.set(carry="coil").pose(0.18, sniff=0.0)
+ep.cue(GRAB, C.boop(700, 900, 0.08), 0.35)
+later(bowly, GRAB - 0.3).face(**F(A.ALARM, eye=1.3, lx=-6)).wait(0.7)   # HEY! That's my rope!
+bowly.face(**A.DETERMINED)
+CHASE = beats["the chase"] = max(bowly.t, biscuit.t) + 0.1
+galops.append((CHASE, CHASE + 14.0))
+later(biscuit, CHASE)
+d1 = (ROPE_X + 70.0 + 320.0) / 430.0
+biscuit.pose(d1, "linear", x=-320.0, run=biscuit.st["run"] + d1 * 18)   # off it goes...
+later(bowly, CHASE + 0.4)
+bowly.walk(-260.0, speed=340, arms="jog", rate=26)                       # ...and Bowly after it. FAST.
+sweat(CHASE + 1.2, bowly.state_at(CHASE + 1.2), n=8, seed=12)
+LAP = beats["round the pond, and round again"] = max(bowly.t, biscuit.t) + 1.0
+later(biscuit, LAP).set(x=1880.0)
+d2 = (1880.0 + 320.0) / 430.0
+biscuit.pose(d2, "linear", x=-320.0, run=biscuit.st["run"] + d2 * 18)   # (all the way round the pond...)
+later(bowly, LAP + 0.8).set(x=1880.0)
+bowly.walk(820.0, speed=340, arms="jog", rate=26)
+FLOP = beats["he can't run any more"] = bowly.t
+ep.cue(FLOP, "dry-thud.wav", 0.5)
+bowly.pose(0.25, "out", legs="sit").pose(0.4, "out", bend=-82.0, arms="up")   # flat on his back. Done.
+silences.append((FLOP, FLOP + 2.5))
+pidge_laughs(FLOP + 0.5, 1.6, back=lambda tt: wide(tt, cx=820.0, zoom=1.3))
+pant(bowly, 4)
+later(biscuit, FLOP + 1.2).set(x=-320.0, facing=1)             # Biscuit trots back...
+DROP_X = 820.0 - 150.0
+d3 = (DROP_X + 320.0) / 380.0
+biscuit.pose(d3, "linear", x=DROP_X, run=biscuit.st["run"] + d3 * 16)
+biscuit.pose(0.2, sniff=1.0).set(carry="")                      # ...drops the rope beside him...
+DROPPED = biscuit.t
+marks["rope_ground2"] = [DROPPED, DROP_X + 70.0, None]
+ep.cue(DROPPED, "drop-item.wav", 0.35)
+biscuit.pose(0.2, sniff=0.0)
+for k in range(2):                                              # ...and gives him a lick
+    ep.cue(biscuit.t, C.boop(700, 900, 0.08), 0.3)
+    biscuit.pose(0.15, sniff=0.8).pose(0.15, sniff=0.0)
+later(bowly, DROPPED + 0.4).face(**F(A.BLISS, smile=0.9))
+for k in range(3):                                              # (he giggles)
+    ep.cue(bowly.t + 0.25 * k, C.boop(600 - 40 * k, 760 - 40 * k, 0.1), 0.3)
+bowly.pose(0.25, sy=1.04).pose(0.25, sy=1.0).wait(0.3)
+later(biscuit, bowly.t)
+d4 = (1900.0 - DROP_X) / 420.0
+biscuit.set(facing=1).pose(d4, "linear", x=1900.0, run=biscuit.st["run"] + d4 * 16)   # (off home, wagging)
+biscuit.set(visible=0)
+bowly.pose(0.45, "out", bend=0.0, arms="down")                  # he sits up...
+bowly.pose(0.3, arms="pick")                                    # ...picks up his rope...
+marks["rope_ground2"][2] = bowly.t
+bowly.set(prop="coil").pose(0.25, arms="hold")
+A.into_pocket(ep, bowly)                                        # ...pockets it
+A.stand_up(ep, bowly)
+bowly.set(facing=-1).face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.6)
 ep.cue(bowly.t, C.sad_trombone(), 0.3)
 TRUDGE = bowly.t
 bowly.walk(-140.0, speed=110, arms="down", rate=9)               # ...and home, trudging, all the way
@@ -656,7 +792,15 @@ BACK = beats["home again"] = LEAVE_PARK + 0.2
 loc(BACK, "home")
 wide(BACK, cx=560.0, zoom=1.2)
 later(bowly, BACK).set(x=1700.0, facing=-1)
-bowly.walk(HOME_DOOR.cx + 70.0, speed=120, arms="down", rate=9)   # in at the gate, up his path...
+bowly.walk(BUTTON_X + 100.0, speed=120, arms="down", rate=9)    # in at the gate, up his path...
+bowly.face(**F(A.CONTENT, ly=8, lx=-4)).wait(0.5)               # ...his button! (from this morning)
+A.pick_up(ep, bowly)
+marks["button_picked"] = bowly.t
+ep.cue(bowly.t, "coin-clink.wav", 0.35)
+bowly.set(prop="button")
+A.straighten(ep, bowly)
+A.into_pocket(ep, bowly)
+bowly.walk(HOME_DOOR.cx + 70.0, speed=110, arms="down", rate=9)
 bowly.face(**F(A.DEADPAN, ly=-4)).wait(0.4)
 bowly.pose(0.25, arms="reach")                                   # ...takes the poster off the door
 TAKE = bowly.t
@@ -680,13 +824,38 @@ ep.cue(bowly.t + 0.25, "stamp-thud.wav", 0.4)
 bowly.wait(0.4).set(prop="")
 marks["poster_wall"] = bowly.t
 bowly.pose(0.25, arms="down").set(facing=1)
-bowly.face(**F(A.CONTENT, lx=8)).wait(0.6)                       # ...and then he sees it
+hold_walk(bowly, 700.0, speed=100)                               # into the middle of the room
+A.from_pocket(ep, bowly, "remote", arms="reach")                 # the TV remote (his coat pocket again)
+ep.cue(bowly.t, "click-sharp.wav", 0.5)
+TV_ON = beats["TV: the workout show"] = bowly.t
+tv(TV_ON, "workout")
+ep.cue(TV_ON + 0.1, C.xylo_run(["G4", "C5", "E5", "G5"], step=0.12), 0.3)
+A.into_pocket(ep, bowly)
+AERO = beats["TV aerobics"] = bowly.t                            # he copies the instructor: windmills!
+waltzes.append((AERO, AERO + 5.0))
+bowly.face(**F(A.BLISS, smile=0.6))
+bowly.pose(2.0, "linear", arms="windmill", arm_phase=bowly.st["arm_phase"] + 1.6)
+tv(bowly.t, "faster")                                            # (the instructor speeds up... so does he)
+ep.cue(bowly.t, C.slide_whistle(500, 1300, 1.2), 0.3)
+bowly.face(**F(A.DETERMINED)).pose(1.4, "linear", arm_phase=bowly.st["arm_phase"] + 3.2)
+for k in range(5):                                               # ...and spins himself round and round
+    bowly.set(facing=-bowly.st["facing"]).wait(0.14)
+    ep.cue(bowly.t, "whoosh-short.wav", 0.15)
+bowly.set(arms="down", spiral=1, stars=1, facing=1)
+ep.cue(bowly.t, C.tweet(3), 0.3)
+tv(bowly.t, "workout")
+for k in range(3):                                               # dizzy, he staggers across the room...
+    bowly.walk(bowly.st["x"] + 70.0 * (1 if k != 1 else -0.5), speed=70, arms="down", rate=8)
+bowly.walk(CX - 150.0, speed=70, arms="down", rate=8)
+BUMPED = bowly.t                                                 # ...into something
+ep.cue(BUMPED, "impact-soft-1.wav", 0.5)
+bowly.set(spiral=0, stars=0).pose(0.15, sx=0.94).pose(0.15, sx=1.0)
+bowly.face(**F(A.CONTENT, lx=8, ly=2)).wait(0.6)                 # ...and then he sees it
 SEE = beats["the bike"] = bowly.t
 ep.cue(SEE, "bell-ding.wav", 0.45)
 ep.cue(SEE + 0.2, C.xylo_run(["C6", "E6", "G6", "C7"], step=0.07), 0.3)
 react(SEE, bowly, 1.6, zoom=1.8, dy=-150.0, back=lambda tt: wide(tt, cx=900.0, zoom=1.2))
 bowly.face(**F(A.BLISS, smile=0.9)).wait(1.6)                    # his Christmas present: an exercise bike!
-hold_walk(bowly, CX - 150.0, speed=110)
 bowly.pose(0.3, arms="reach")                                    # off comes the bow...
 BOW_OFF = bowly.t
 ep.cue(BOW_OFF, "paper-crumple.wav", 0.35)
@@ -698,30 +867,28 @@ fly(THROW, 0.6, hand(bowly.state_at(THROW)), (CX - 330.0, BASE - 8), "bow", h=-8
 bowly.set(prop="").pose(0.2, arms="down")
 marks["bow_floor"] = (THROW + 0.6, CX - 330.0)                  # (and there it stays, on the floor)
 bowly.set(facing=1)
-A.from_pocket(ep, bowly, "remote", arms="reach")                  # the TV remote (his coat pocket again)
-ep.cue(bowly.t, "click-sharp.wav", 0.5)
-TV_ON = beats["TV: the workout show"] = bowly.t
-tv(TV_ON, "workout")
-ep.cue(TV_ON + 0.1, C.xylo_run(["G4", "C5", "E5", "G5"], step=0.12), 0.3)
-A.into_pocket(ep, bowly)
 ep.cue(bowly.t, C.boing(0.3, 420), 0.35)
 bowly.arc(0.4, ON_BIKE[0], ON_BIKE[1], -40, legs="pedal", arms="bars")   # up into the saddle
 ep.cue(bowly.t, "impact-soft-1.wav", 0.35)
 PEDAL = beats["pedalling"] = bowly.t
 follow(PEDAL, cut=False, zoom=1.35, cy=430.0, dx=40.0)
-galops.append((PEDAL, PEDAL + 15.0))
+galops.append((PEDAL, PEDAL + 18.0))
 bowly.face(**A.DETERMINED)
-speeds = [(3.0, 6.0), (2.5, 11.0), (2.5, 17.0), (2.5, 25.0), (2.0, 34.0)]   # (duration, crank rad/s)
+speeds = [(3.0, 6.0), (3.0, 11.0), (2.5, 17.0), (2.5, 22.0), (2.5, 28.0), (2.0, 36.0)]   # (duration, rad/s)
 tv(PEDAL + 2.8, "faster")
 for k, (d_, w_) in enumerate(speeds):
+    if k == 3:                                                   # the TV: STAND UP! ...he stands on the pedals
+        tv(bowly.t, "stand")
+        bowly.pose(0.3, sink=-26.0)                              # (body up, feet still on the pedals)
     bowly.pose(d_, "linear", phase=bowly.st["phase"] + w_ * d_)
     if k >= 2:
         s_ = bowly.state_at(bowly.t)
         sweat(bowly.t - 0.5, s_, n=8, seed=10 + k)
-    ep.cue(bowly.t - d_ + 0.2, C.motor(d_ * 0.9, 60 + 30 * k), 0.12 + 0.03 * k)
-    if k == 3:
+    ep.cue(bowly.t - d_ + 0.2, C.motor(d_ * 0.9, 60 + 25 * k), 0.12 + 0.03 * k)
+    if k == 4:
         marks["smoke"] = [bowly.t, None]                         # the flywheel starts to smoke
         marks["shake"] = [bowly.t, None]
+        tv(bowly.t, "faster")
         bowly.face(**F(A.ALARM, eye=1.25))
 TWANG = beats["TWANG: the pedals"] = bowly.t
 ep.cue(TWANG, C.boing(0.6, 160), 0.7)
@@ -734,7 +901,7 @@ fly(TWANG, 1.0, (CX, CY), (CX - 120.0, BASE - 8.0), "pedal", h=-200, spin=-540)
 SOFA_X = 620.0
 bowly.face(**F(A.ALARM, eye=1.4))
 ep.cue(TWANG + 0.05, C.slide_whistle(1400, 500, 1.0, vibrato=False), 0.4)
-bowly.arc(1.0, SOFA_X, SEAT_Y - 2.0, -220, legs="sit", arms="up", rot=-360.0)   # ...and so does he: backwards...
+bowly.arc(1.0, SOFA_X, SEAT_Y - 2.0, -220, legs="sit", arms="up", rot=-360.0, sink=0.0)   # ...and so does he...
 bowly.set(rot=0.0)
 LAND = beats["onto the sofa"] = bowly.t
 ep.cue(LAND, C.boing(0.5, 240), 0.6)
@@ -860,16 +1027,29 @@ class Scene:
                     and not HOME_DOOR.occupied(t):
                 self.small_poster(p, HOME_DOOR.cx, 470.0)
             bt = marks["button"]
-            if bt and t >= bt[0]:
+            bp = marks["button_picked"]
+            if bt and t >= bt[0] and (bp is None or t < bp):                  # the popped button, on his path
                 _button(p, bt[1], BASE - 6, 1, t)
         elif w == "street":
             self.bakery_window(p, t)
+            if marks["choc_board"]:                                          # the newsagent's A-board
+                bx_ = 320.0
+                p.poly([(bx_ - 40, BASE), (bx_ - 26, BASE - 120), (bx_ + 26, BASE - 120), (bx_ + 40, BASE)],
+                       (250, 248, 236), w=0)
+                p.text((bx_, BASE - 96), "CHOCS", 15, (150, 60, 40), stroke=0)
+                p.text((bx_, BASE - 76), "1/2", 20, RED, stroke=0)
+                p.text((bx_, BASE - 54), "PRICE!", 15, (150, 60, 40), stroke=0)
+                _chocbox(p, bx_, BASE - 26, 1, t)
             sm = marks["smell"]
             if sm and sm[0] <= t < (sm[1] if sm[1] is not None else 1e9):
                 self.smell(p, t)
         elif w == "park":
             if marks["hole"] and t >= marks["hole"]:
                 p.ell((BAR_X - 34, BASE - 34, BAR_X + 34, BASE - 6), (206, 220, 238), w=0)   # the hole he left
+            for key in ("rope_ground", "rope_ground2"):                     # the rope, wherever it was dropped
+                rg = marks.get(key)
+                if rg and rg[0] <= t < (rg[2] if rg[2] is not None else 1e9):
+                    _coil(p, rg[1], BASE - 18, 1, t)
         else:
             LIVING_DOOR.draw_back(p, t)
             self.wall_poster(p, t)
@@ -927,7 +1107,7 @@ class Scene:
         p.rect((x0, y0, x1, y1), (120, 200, 230), r=4, w=0)                   # the workout show
         p.rect((x0, y1 - 30, x1, y1), (230, 120, 160), r=0, w=0)
         k = 0.0
-        speed = 6.0 if m == "workout" else 14.0
+        speed = 6.0 if m == "workout" else 10.0 if m == "stand" else 14.0
         k = abs(math.sin(t * speed))                                          # the instructor's jumping jacks
         cx, base = (x0 + x1) / 2, y1 - 30
         col = (60, 50, 70)
@@ -936,7 +1116,7 @@ class Scene:
         for sd in (-1, 1):
             p.line([(cx, base - 74 - 8 * k), (cx + sd * (26 + 10 * k), base - 96 + 50 * (1 - k))], w=6, fill=col)
             p.line([(cx, base - 40 - 8 * k), (cx + sd * (10 + 22 * k), base)], w=6, fill=col)
-        label = "FIT IN 2027!" if m == "workout" else "FASTER!!"
+        label = {"workout": "FIT IN 2027!", "faster": "FASTER!!", "stand": "STAND UP!!"}.get(m, "")
         p.text((cx, y0 + 18), label, 18, (255, 255, 255), stroke=0)
 
     def bike(self, p, t):
@@ -1007,6 +1187,15 @@ class Scene:
         w = scene_loc[0]
         if w == "home":
             HOME_DOOR.draw_front(p, t)
+            for b0, b1 in marks["blow"]:                                     # the blower's paper tongue: TOOT
+                if b0 <= t < b1:
+                    fc = 1 if bs["facing"] >= 0 else -1
+                    e = math.sin(math.pi * (t - b0) / (b1 - b0))
+                    mx, my = mouth(bs)
+                    ln = 30 + 70 * e
+                    p.line([(mx + 16 * fc, my), (mx + (16 + ln) * fc, my - 6 * e)], w=12, fill=(66, 130, 200))
+                    p.ell((mx + (16 + ln) * fc - 10, my - 6 * e - 10, mx + (16 + ln) * fc + 10, my - 6 * e + 10),
+                          (66, 130, 200), w=0)
             ph = marks["pidge_hat"]
             if ph and ph[0] <= t < (ph[1] if ph[1] is not None else 1e9):    # Pidge, in a bowler hat
                 hx, hy = pidge_head(pidge.state_at(t))
