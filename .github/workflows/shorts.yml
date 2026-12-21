@@ -1,0 +1,55 @@
+name: Make Shorts
+
+# Cuts the vertical Shorts in publish/shorts_plan.py from the finished episode videos (the "Render episode"
+# artifacts), on GitHub's servers - never the owner's PC. The Shorts come back as the artifact "shorts" with a
+# review sheet; uploading them is the publish workflow's job.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated Short ids (empty = all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg and Pillow
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install pillow
+
+      - name: Fetch the episode videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python publish/season1.py --artifacts | while read -r run name; do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$name" -D videos || echo "could not fetch $name (run $run)"
+          done
+
+      - name: Cut the Shorts
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          case "$ONLY" in *[!a-z0-9_,]*) echo "ids may only hold a-z 0-9 _ ,"; exit 1;; esac
+          python publish/shorts.py --videos videos --only "$ONLY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shorts
+          path: |
+            out/shorts/*.mp4
+            out/shorts/*.png
+          retention-days: 14
