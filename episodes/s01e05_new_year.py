@@ -168,6 +168,7 @@ for _name, _fn in (("poster", _poster), ("band", _band), ("coil", _coil), ("remo
 ep = Episode("NEW YEAR, NEW BOWLY")
 bowly = ep.actor("bowly", R.draw_bowly, R.BOWLY_DEFAULT, x=HOME_DOOR.cx, y=float(BASE), visible=0)
 pidge = ep.actor("pidge", R.draw_pidge, R.PIDGE_DEFAULT, x=LAMP_X, y=PERCH_Y, facing=-1, visible=1)
+pidge.face(lid_l=0.95)                          # (asleep on the lamp, until the party blower)
 biscuit = ep.actor("biscuit", R.draw_biscuit, R.BISCUIT_DEFAULT, x=1880.0, y=float(BASE), visible=0, length=260.0)
 scene_loc = ["home"]
 
@@ -360,11 +361,12 @@ A.come_out(ep, bowly, HOME_DOOR, t=OPEN)                       # New Year's morn
 bowly.face(**A.CONTENT).wait(0.3)
 hold_walk(bowly, STAND_X, speed=80)
 A.from_pocket(ep, bowly, "blower", arms="sip")                 # a party blower, left over from last night...
-for k in range(1):                                             # TOOT!
-    marks["blow"].append((bowly.t + 0.05, bowly.t + 0.45))
-    ep.cue(bowly.t + 0.05, C.honk(), 0.45)
-    bowly.pose(0.2, sy=1.04).pose(0.25, sy=1.0)
-later(pidge, bowly.t - 0.7).face(lid_l=0.0)                     # (Pidge, asleep on the lamp, jumps out of its feathers)
+TOOT = bowly.t + 0.05                                          # TOOT!
+marks["blow"].append((TOOT, TOOT + 0.4))
+ep.cue(TOOT, C.honk(), 0.45)
+bowly.pose(0.2, sy=1.04).pose(0.25, sy=1.0)
+react(TOOT + 0.15, pidge, 1.2, zoom=1.8, back=lambda tt: wide(tt, cut=True, cx=520.0, zoom=1.3))
+later(pidge, TOOT + 0.35).face(lid_l=0.0)                       # (Pidge, asleep on the lamp, jumps out of its feathers)
 ep.cue(pidge.t, C.squeak(), 0.35)
 pidge.arc(0.5, LAMP_X, PERCH_Y, -70).set(facing=-1)
 A.into_pocket(ep, bowly)
@@ -493,20 +495,22 @@ A.tip_hat(ep, bowly)
 
 # ---- warm-up 3: running on the spot (Pidge copies him, up on the lamp)
 SPOT = beats["running on the spot"] = bowly.t
+wide(SPOT, cut=False, cx=1050.0, zoom=1.15, ease_s=0.6)         # (both in shot: him on his path, Pidge on the lamp)
 bowly.face(**A.DETERMINED)
 bowly.set(legs="walk", arms="jog")
-for k in range(9):
+for k in range(12):
     ep.cue(bowly.t + 0.13, "tap.wav", 0.25)
     bowly.pose(0.26, "linear", phase=bowly.st["phase"] + math.pi)
 bowly.set(legs="stand", arms="down", phase=0.0)
-later(pidge, SPOT + 0.5)
-for k in range(5):                                             # (Pidge, on the lamp: hop, hop, hop...)
+later(pidge, SPOT + 0.8)
+for k in range(8):                                             # (Pidge, on the lamp: hop, hop, hop... copying him)
     hop(pidge, -0.01, 0.3, -16)                                # (on the spot, still facing him)
     ep.cue(pidge.t, C.boop(800, 1000, 0.04), 0.15)
 pidge.set(facing=-1)
-react(bowly.t, pidge, 1.2, zoom=1.8)
+bowly.face(**F(A.ANNOYED, ly=-8, lx=4)).wait(0.4)               # (a look)
+later(pidge, bowly.t - 0.2)
 A.pidge_coo(ep, pidge, 0.6)
-bowly.wait(1.2).face(**F(A.ANNOYED, ly=-8, lx=4)).wait(0.5)
+bowly.wait(0.7)
 
 # ---- off for a run
 RUN = beats["off for a run"] = bowly.t
@@ -901,6 +905,15 @@ INDOORS = bowly.t
 
 # ================================================================== ACT 5 - THE LIVING ROOM: the bike, the sofa
 ROOM = beats["the living room"] = INDOORS + 0.3
+later(pidge, ROOM).set(visible=0)                                # (Pidge stays outside, on the lamp)
+
+
+def room_wide(tt, cut=True):
+    """The living room's main shot: poster (left wall), sofa, chocolates, window and TV all in frame."""
+    wide(tt, cut=cut, cx=880.0, zoom=1.1)
+
+
+
 loc(ROOM, "living")
 wide(ROOM, cx=760.0, zoom=1.05)
 marks["bow"] = [0.0, None]
@@ -1032,7 +1045,7 @@ bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(1.0)
 AD = beats["TV: the chocolate advert"] = bowly.t
 tv(AD, "ad")
 ep.cue(AD, C.xylo_run(["E5", "G5", "C6", "E6"], step=0.1), 0.35)
-follow(AD, cut=True, zoom=1.4, cy=460.0, dx=200.0)
+room_wide(AD)                                                    # (the temptation triangle: poster, chocs, TV)
 bowly.face(**F(A.CONTENT, lx=8, ly=-2)).wait(1.0)               # ...chocolates...
 bowly.face(**F(A.CONTENT, lx=8, ly=4)).wait(0.6)                # ...THOSE chocolates, on the side table
 bowly.face(**F(A.ANNOYED, lx=-8, ly=-4)).wait(0.8)              # ...the poster: GET FIT! ...
@@ -1072,7 +1085,8 @@ bowly.set(facing=1).walk(BOX_SOFA_X - 100.0, speed=110)          # back to the s
 TAP = beats["Pidge, at the window"] = bowly.t
 wx0, wy0, wx1, wy1 = S.LIVING["window"]
 later(pidge, TAP - 1.6).set(visible=1, x=1700.0, y=160.0)
-A.pidge_fly(ep, pidge, (wx0 + wx1) / 2.0, wy1 - 6.0, 1.5, -40)  # (Pidge lands on the window sill, outside)
+A.pidge_fly(ep, pidge, wx1 - 55.0, wy1 - 6.0, 1.5, -40)         # (Pidge lands on the window sill, outside -
+                                                                 #  the right-hand pane, clear of the standard lamp)
 pidge.set(facing=-1)
 A.pidge_peck(ep, pidge, 3)                                       # tap tap tap
 ep.cue(pidge.t - 0.2, "tap.wav", 0.4)
@@ -1093,22 +1107,22 @@ bowly.set(buttons=1)                                             # ...PING: the 
 ep.cue(POP2, "pop-2.wav", 0.6)
 ep.cue(POP2, C.boing(0.35, 560), 0.35)
 b2x, b2y, _ = bowly_point(bowly.state_at(POP2), 6, -85)
-GLASS = (wx0 + 52.0, wy1 - 70.0)                                 # ...across the room, at the window (by Pidge)
-fly(POP2, 0.55, (b2x, b2y), GLASS, "button", h=-90, spin=540)
+GLASS = (wx1 - 110.0, wy1 - 85.0)                                # ...across the room, at the window (just by Pidge,
+fly(POP2, 0.55, (b2x, b2y), GLASS, "button", h=-90, spin=540)    # above the standard lamp)
 ep.cue(POP2 + 0.55, "tap.wav", 0.6)                              # TINK, on the glass
 ep.cue(POP2 + 0.55, C.xylo(C.hz("C7"), 0.25), 0.3)
 spray(POP2 + 0.55, 0.35, GLASS[0], GLASS[1], (-140, 140), (-140, 40), n=6, size=4, seed=21, col=(255, 255, 255))
-B2_X = GLASS[0] - 26.0
-fly(POP2 + 0.55, 0.5, GLASS, (B2_X, BASE - 6), "button", h=-20, spin=-300)
-marks["button2"] = (POP2 + 1.05, B2_X)                           # (and there it stays, on the floor under the window)
-ep.cue(POP2 + 1.05, "coin-drop.wav", 0.35)
+B2_X = 940.0                                                     # (between the side table and the lamp)
+fly(POP2 + 0.55, 0.55, GLASS, (B2_X, BASE - 6), "button", h=-30, spin=-300)
+marks["button2"] = (POP2 + 1.1, B2_X)                            # (and there it stays, on the floor under the window)
+ep.cue(POP2 + 1.1, "coin-drop.wav", 0.35)
 later(pidge, POP2 + 0.55)
 ep.cue(pidge.t, C.squeak(), 0.35)
 pidge.arc(0.45, pidge.st["x"], pidge.st["y"], -50).set(facing=-1)   # (Pidge, outside, jumps out of its feathers)
+bowly.wait(1.2)                                                  # (him: eyes shut, mid-sigh - he never saw it go)
 bowly.pose(0.25, arms="down", sy=1.0).face(**F(A.ALARM, ly=8, lx=2)).wait(0.9)   # ...he looks down. At his belly.
 ep.cue(bowly.t - 0.5, C.sad_trombone(), 0.3)
-react(bowly.t - 0.9, bowly, 1.6, zoom=1.9, dy=-150.0,
-      back=lambda tt: follow(tt, cut=True, zoom=1.4, cy=460.0, dx=200.0))
+react(bowly.t - 0.9, bowly, 1.6, zoom=1.9, dy=-150.0, back=room_wide)
 bowly.pose(0.3, sy=0.96).face(**F(A.SHEEPISH, ly=6)).wait(0.6)
 bowly.face(**F(A.SHEEPISH, lx=-8, ly=-4)).wait(1.0)             # ...the poster: GET FIT! ...NEXT YEAR.
 A.deadpan(ep, bowly, 1.2)                                       # (to us)
@@ -1118,13 +1132,13 @@ TOOT2 = beats["TOOT: Happy New Year!"] = bowly.t
 marks["blow"].append((TOOT2 + 0.05, TOOT2 + 0.45))
 ep.cue(TOOT2 + 0.05, C.honk(), 0.45)
 bowly.face(**F(A.BLISS, smile=1.0)).pose(0.2, sy=1.04).pose(0.25, sy=1.0)
-pidge_laughs(bowly.t, 1.8, back=lambda tt: follow(tt, cut=True, zoom=1.4, cy=460.0, dx=200.0))
+pidge_laughs(bowly.t, 1.8, back=room_wide)
 bowly.wait(1.8)
 A.into_pocket(ep, bowly)
 SHOW = beats["the workout show is back"] = bowly.t + 0.2         # ...the advert's over: FIT IN 2027!
 tv(SHOW, "workout")
 ep.cue(SHOW, C.xylo_run(["G4", "C5", "E5", "G5"], step=0.12), 0.3)
-wide(SHOW, cut=False, cx=900.0, zoom=1.1, ease_s=0.6)
+room_wide(SHOW, cut=False)
 bowly.wait(0.4).face(**F(A.ALARM, lx=8, ly=-4)).wait(0.7)        # (a look at the TV...)
 A.from_pocket(ep, bowly, "remote", arms="reach")                 # ...the remote (his coat pocket)...
 ep.cue(bowly.t, "click-sharp.wav", 0.5)
