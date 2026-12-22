@@ -6,10 +6,12 @@ a soft fade at both ends.
 
 The square FOLLOWS the action like a camera operator would (2026-12-22). The episode script is imported (its render
 only runs under __main__), so for every frame of the Short we know where the aired camera was and where Bowly - or
-whoever the Short follows - stood. The square pans to keep him in it, holds still while he stays near its middle (a
-dead zone), jumps only where the episode itself cuts, sits in the middle for full-frame close-ups (a wristwatch, a
-poster), and is smoothed both ways, so a pan starts before he reaches the edge. A Short with "cx" in its plan keeps a
-fixed square instead (0 = left edge of the 16:9 frame .. 1 = right edge).
+whoever the Short follows - stood (his body, not his feet: bent double, his head is far in front of them). The square
+pans to keep him in it, holds still while he stays near its middle (a dead zone), never lets him get near its edge,
+jumps only where the episode itself cuts, frames what the episode framed when he isn't in the shot (a close-up of
+Pidge) or for full-frame close-ups (a wristwatch, a poster), and is smoothed with a centred window, so a pan starts
+before he reaches the edge and nothing lags at the end. A Short with "cx" in its plan keeps a fixed square instead
+(0 = left edge of the 16:9 frame .. 1 = right edge). First batch reviewed 2026-12-22: these rules come from its strips.
 
   python shorts.py --videos DIR [--only ID,ID]   -> out/shorts/<id>.mp4, <id>_strip.png (8 frames of the finished
                                                     Short, to check the framing) and 00_SHORTS_SHEET.png
@@ -35,8 +37,9 @@ YELLOW, INK = (255, 214, 64), (30, 24, 32)
 
 FPS = 24                             # the episodes' frame rate
 HALF = 9 / 16 / 2                    # half the square's width, as a share of the aired 16:9 frame's width
-DEAD = 0.08                          # the subject may stray this far (frame widths) from the square's centre unpanned
-EASE = 0.3                           # seconds: two-way smoothing of every pan
+DEAD = 0.07                          # the subject may stray this far (frame widths) from the square's centre unpanned
+LIM = 0.6 * HALF                     # ...and never further than this (whatever the smoothing wants)
+EASE = 0.3                           # seconds: the smoothing window either side of a frame
 _MODS = {}
 
 
@@ -108,18 +111,31 @@ def cuts(ep, t0, t1):
     return [b[0] for a, b in zip(keys, keys[1:]) if t0 < b[0] < t1 and b[0] - a[0] < 0.05]
 
 
-def smooth2(v, tau):
-    """Exponential smoothing run forwards and then backwards: no lag, gentle starts and stops."""
-    if len(v) < 3:
-        return v
-    a = 1 - math.exp(-1 / max(tau * FPS, 1e-6))
-    f = [v[0]]
-    for x in v[1:]:
-        f.append(f[-1] + a * (x - f[-1]))
-    b = [f[-1]]
-    for x in reversed(f[:-1]):
-        b.append(b[-1] + a * (x - b[-1]))
-    return b[::-1]
+def smooth(v, m):
+    """Centred moving average, m frames either side; the window shrinks evenly near the ends, so there is no lag
+    anywhere (a forward-backward filter lags at the end of a shot - the subject walked out of the square)."""
+    pre = [0.0]
+    for x in v:
+        pre.append(pre[-1] + x)
+    out = []
+    for i in range(len(v)):
+        r = min(m, i, len(v) - 1 - i)
+        out.append((pre[i + r + 1] - pre[i - r]) / (2 * r + 1))
+    return out
+
+
+def visual_x(name, s):
+    """Where a character's body is, not just his feet: bent double, leaning or diving, Bowly's head and coat are
+    far in front of his feet; Biscuit's (x, y) is the front of his chest and the rest of him trails behind."""
+    fc = 1 if s.get("facing", 1) >= 0 else -1
+    if name == "bowly":
+        head = (s["x"] + fc * (202 * math.sin(math.radians(s.get("bend", 0.0)))
+                               + 262 * math.sin(math.radians(s.get("lean", 0.0))))
+                + 112 * math.sin(math.radians(s.get("rot", 0.0))))
+        return (s["x"] + head) / 2
+    if name == "biscuit":
+        return s["x"] - fc * min(s.get("length", 210.0), s.get("shown", 9999.0)) / 2
+    return s["x"]
 
 
 def follow_track(short):
@@ -146,14 +162,14 @@ def follow_track(short):
                 pts.append((f - x0) / cw)
                 continue
             s = who[f].state_at(t)
-            pts.append((s["x"] - x0) / cw if s.get("visible", 1) else None)
-        seen = [p for p in pts if p is not None and -0.1 <= p <= 1.1]
+            pts.append((visual_x(f, s) - x0) / cw if s.get("visible", 1) else None)
+        seen = [p for p in pts if p is not None and -0.02 <= p <= 1.02]
         if not seen:
-            raw.append(None)                               # nobody in view (indoors, off screen): hold
-        elif max(seen) - min(seen) <= 2 * HALF * 0.8:
+            raw.append(0.5)                # he isn't in this shot (a close-up of Pidge, indoors): frame what the
+        elif max(seen) - min(seen) <= 2 * HALF * 0.8:      # episode framed - the middle of its picture
             raw.append((max(seen) + min(seen)) / 2)        # everyone fits: frame them together
         else:
-            raw.append(pts[0] if pts[0] is not None and -0.1 <= pts[0] <= 1.1 else seen[0])
+            raw.append(pts[0] if pts[0] is not None and -0.02 <= pts[0] <= 1.02 else seen[0])
 
     bounds = {0, n}
     for tc in cuts(ep, times[0], times[-1] + 1 / FPS) + [x for a, b in spans for x in (a, b)]:
@@ -162,19 +178,17 @@ def follow_track(short):
             bounds.add(j)
     k = [0.5] * n
     bounds = sorted(bounds)
+    m = round(EASE * FPS)
     for a, b in zip(bounds, bounds[1:]):
-        seg = [v if isinstance(v, float) else None for v in raw[a:b]]
-        known = [v for v in seg if v is not None]
-        last, fill = (known[0] if known else 0.5), []
-        for v in seg:
-            last = v if v is not None else last
-            fill.append(min(max(last, HALF), 1 - HALF))
-        c, cs = fill[0], []
-        for v in fill:                                     # the dead zone: pan only when he nears the edge
+        want = [0.5 if v == "insert" else min(max(v, HALF), 1 - HALF) for v in raw[a:b]]
+        c, cs = want[0], []
+        for v in want:                                     # the dead zone: pan only when he nears the edge
             c = v - DEAD if v > c + DEAD else v + DEAD if v < c - DEAD else c
-            cs.append(min(max(c, HALF), 1 - HALF))
-        for j, c in enumerate(smooth2(cs, EASE)):
-            k[a + j] = 0.5 if raw[a + j] == "insert" else (c - HALF) / (1 - 2 * HALF)
+            cs.append(c)
+        cs = smooth(smooth(cs, m), m)
+        cs = [min(max(c, v - LIM), v + LIM) for c, v in zip(cs, want)]   # never let him slip out of the square
+        for j, c in enumerate(smooth(cs, 2)):
+            k[a + j] = 0.5 if raw[a + j] == "insert" else (min(max(c, HALF), 1 - HALF) - HALF) / (1 - 2 * HALF)
     return k
 
 
