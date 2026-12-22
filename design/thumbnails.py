@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "thumbnails"
 FONT = str(ROOT / "assets" / "fonts" / "Anton-Regular.ttf")
 EPISODES = {1: "s01e01_icy_step.py", 2: "s01e02_snow_shovel.py", 3: "s01e03_the_snowman.py",
-            4: "s01e04_the_peel.py", 5: "s01e05_new_year.py"}
+            4: "s01e04_the_peel.py", 5: "s01e05_new_year.py", 6: "s01e06_hat_thief.py"}
 STEP = 4.0
 YELLOW, INK = (255, 214, 64), (30, 24, 32)
 
@@ -41,6 +41,9 @@ PICKS = {
     5: [dict(t=261.8, cam=(1.45, 150, -220), text="DAY 1!", pos="top-left"),        # the smoking exercise bike
         dict(t=263.15, cam=None, text="TWANG!", pos="top-left"),                     # pedals off, so is he
         dict(t=30.8, cam=(1.8, -150, -170), text="CRACK!", pos="left")],             # stuck touching his toes
+    6: [dict(t=60.0, cam=None, text="HAT THIEF!", pos="top-left"),                   # a pigeon, in his hat, on his head
+        dict(t=22.3, cam=None, text="MY HAT!", pos="top-left"),                      # Pidge in the bowler, him below
+        dict(t=227.8, cam=(1.45, 60, -230), text="WHOA!", pos="top-left")],          # standing on Biscuit, who trots
 }
 BRAND = {"avatar": dict(n=1, t=21.0, cam=(3.2, 0, -280)),        # his face, close
          "banner": dict(n=1, t=14.0, cam=("abs", 800, 450, 1.0))}  # the whole street

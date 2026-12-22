@@ -4,7 +4,8 @@
 The publisher uploads one Short a day, the FIRST one in this list that isn't on the channel yet and whose episode is
 already public - so the order below is the posting order. Episode 5's New Year Shorts sit near the top: they wait
 until Ep 5 is public (Sat 26 Dec, 9 pm PKT) and then go out daily 27 Dec - 1 Jan, while people are searching for New
-Year's resolutions; until then, and after them, the other episodes take turns.
+Year's resolutions; Episode 6's follow from 3 Jan (it airs Sat 2 Jan); until then, and after them, the other episodes
+take turns.
 
 start/end = seconds in the episode; the square follows Bowly by itself (shorts.py) - "follow" names someone else to
 keep in the square too (an actor's name or a fixed x in the set, 0-1600), "cx" pins a fixed square instead (0 left ..
@@ -36,6 +37,29 @@ SHORTS = [
     dict(id="e5_pullup", ep=5, start=131.3, end=146.2,
          hook="ONE PULL-UP.\nJUST ONE.",
          title="Just one pull-up... #shorts #cartoon"),
+
+    # ---- Episode 6 (public from Sat 2 Jan): one a day from 3 Jan
+    dict(id="e6_snatch", ep=6, start=9.0, end=27.0,
+         hook="THE PIGEON STOLE\nHIS BEST HAT",
+         title="The pigeon stole his best hat #shorts #cartoon"),
+    dict(id="e6_egg", ep=6, start=246.0, end=274.3,
+         hook="WHAT'S INSIDE\nHIS HAT?!",
+         title="He finally got his hat back... and found THIS inside #shorts #cartoon"),
+    dict(id="e6_rod", ep=6, start=96.0, end=114.4,
+         hook="FISHING FOR\nHIS HAT",
+         title="Fishing for his hat... it worked for two seconds #shorts #cartoon"),
+    dict(id="e6_broom", ep=6, start=52.8, end=62.9,
+         hook="HE GOT HIS HAT BACK...\nSORT OF",
+         title="He got his hat back... sort of #shorts #cartoon"),
+    dict(id="e6_shoes", ep=6, start=174.8, end=202.8, follow=["bowly", "biscuit"],
+         hook="NEVER THROW YOUR SHOE\nAT A PIGEON",
+         title="Never throw your shoe at a pigeon #shorts #cartoon"),
+    dict(id="e6_ladder", ep=6, start=114.4, end=141.6,
+         hook="UP THE LADDER...\nDOWN THE LADDER...",
+         title="Up the ladder. Down the ladder. Up the ladder... #shorts #cartoon"),
+    dict(id="e6_cosy", ep=6, start=274.5, end=300.2,
+         hook="HIS NEW HAT",
+         title="His new hat. The pigeon has noticed. #shorts #cartoon"),
 
     # ---- Episodes 1-4 (public), taking turns
     dict(id="e2_vacuum", ep=2, start=202.1, end=228.2,
@@ -118,7 +142,8 @@ SHORTS = [
          title="He finally got the newspaper... almost #shorts #cartoon"),
 ]
 
-EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel", 5: "New Year, New Bowly"}
+EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel", 5: "New Year, New Bowly",
+                 6: "Hat Thief"}
 
 # Uploading Shorts needs Chuckle Street's own Google Cloud project (its own daily upload allowance): on the shared
 # "grandma-pipeline" project, daily Shorts would starve the Grandma and Kakarotz uploads. Own project since 21 Dec.
