@@ -8,8 +8,9 @@ The square FOLLOWS the action like a camera operator would (2026-12-22). The epi
 only runs under __main__), so for every frame of the Short we know where the aired camera was and where Bowly - or
 whoever the Short follows - stood (his body, not his feet: bent double, his head is far in front of them). The square
 pans to keep him in it, holds still while he stays near its middle (a dead zone), never lets him get near its edge,
-jumps only where the episode itself cuts, frames what the episode framed when he isn't in the shot (a close-up of
-Pidge) or for full-frame close-ups (a wristwatch, a poster), and is smoothed with a centred window, so a pan starts
+jumps only where the episode itself cuts, frames what the episode's camera aimed at in its reaction close-ups (Pidge
+in the stolen hat, Bowly's head in the corner) or when he isn't in the shot, stays on the door when he goes indoors,
+sits in the middle for full-frame close-ups (a wristwatch, a poster), and is smoothed with a centred window, so a pan starts
 before he reaches the edge and nothing lags at the end. A Short with "cx" in its plan keeps a fixed square instead
 (0 = left edge of the 16:9 frame .. 1 = right edge). First batch reviewed 2026-12-22: these rules come from its strips.
 
@@ -104,7 +105,11 @@ def aired_view(ep, t):
     cx, _cy, z = ep.shot_at(t) if ep.shots else ep.cam_at(t)
     cw = 1600.0 / max(z, 1.0)
     x0 = min(max(cx - cw / 2, 0.0), 1600.0 - cw)
-    return x0, cw, min(max((cx - x0) / cw, 0.0), 1.0)
+    kind = None                                            # the shot type ("on" = a reaction close-up)
+    for s in ep.shots:
+        if s[0] <= t:
+            kind = s[1]
+    return x0, cw, min(max((cx - x0) / cw, 0.0), 1.0), kind
 
 
 def cuts(ep, t0, t1):
@@ -158,18 +163,22 @@ def follow_track(short):
         if any(a <= t < b for a, b in spans):
             raw.append("insert")
             continue
-        x0, cw, aim = aired_view(ep, t)
-        pts = []
+        x0, cw, aim, kind = aired_view(ep, t)
+        if kind == "on":                   # a reaction close-up: the episode chose who to look at - so do we
+            raw.append(aim)                # (Pidge in the stolen hat, with Bowly's head just in the corner)
+            continue
+        pts, gone = [], False
         for f in names:
             if isinstance(f, (int, float)):                # a fixed spot in the set (the neighbour's snowman)
                 pts.append((f - x0) / cw)
                 continue
             s = who[f].state_at(t)
             pts.append((visual_x(f, s) - x0) / cw if s.get("visible", 1) else None)
+            gone = gone or (f == names[0] and not s.get("visible", 1))
         seen = [p for p in pts if p is not None and -0.02 <= p <= 1.02]
-        if not seen:
-            raw.append(aim)                # he isn't in this shot (a close-up of Pidge, indoors): frame what the
-        elif max(seen) - min(seen) <= 2 * HALF * 0.8:      # episode's camera was aiming at
+        if not seen:                       # indoors: stay on the door he went through; out of the shot: frame
+            raw.append(("hold", aim) if gone else aim)     # what the episode's camera was aiming at
+        elif max(seen) - min(seen) <= 2 * HALF * 0.8:
             raw.append((max(seen) + min(seen)) / 2)        # everyone fits: frame them together
         else:
             raw.append(pts[0] if pts[0] is not None and -0.02 <= pts[0] <= 1.02 else seen[0])
@@ -183,7 +192,17 @@ def follow_track(short):
     bounds = sorted(bounds)
     m = round(EASE * FPS)
     for a, b in zip(bounds, bounds[1:]):
-        want = [0.5 if v == "insert" else min(max(v, HALF), 1 - HALF) for v in raw[a:b]]
+        seg = raw[a:b]
+        known = [v for v in seg if isinstance(v, float)]
+        last, want = (known[0] if known else None), []
+        for v in seg:
+            if v == "insert":
+                want.append(0.5)
+                continue
+            if isinstance(v, tuple):                       # ("hold", aim): he's indoors - keep the last place
+                v = last if last is not None else v[1]
+            last = v
+            want.append(min(max(v, HALF), 1 - HALF))
         c, cs = want[0], []
         for v in want:                                     # the dead zone: pan only when he nears the edge
             c = v - DEAD if v > c + DEAD else v + DEAD if v < c - DEAD else c
