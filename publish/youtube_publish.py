@@ -147,8 +147,18 @@ def setup_channel(yt, ch, dry, trailer=None, replace_banner=False):
 
 
 def playlist(yt, dry):
+    names = [PLAN.PLAYLIST_TITLE] + list(getattr(PLAN, "PLAYLIST_OLD_TITLES", []))
     for p in call(yt.playlists().list(part="snippet", mine=True, maxResults=50)).get("items", []):
-        if p["snippet"]["title"] == PLAN.PLAYLIST_TITLE:
+        sn = p["snippet"]
+        if sn["title"] in names:
+            if (sn["title"], sn.get("description", "")) != (PLAN.PLAYLIST_TITLE, PLAN.PLAYLIST_DESCRIPTION):
+                if dry:
+                    print("  would rename / re-describe the playlist:", PLAN.PLAYLIST_TITLE)
+                else:                                  # (SEO, 22 Dec: playlists are searched too)
+                    call(yt.playlists().update(part="snippet", body={"id": p["id"], "snippet": {
+                        "title": PLAN.PLAYLIST_TITLE, "description": PLAN.PLAYLIST_DESCRIPTION,
+                        "defaultLanguage": sn.get("defaultLanguage", "en")}}))
+                    print("  playlist title/description updated:", PLAN.PLAYLIST_TITLE)
             return p["id"]
     if dry:
         print("  would create playlist:", PLAN.PLAYLIST_TITLE)
@@ -180,6 +190,15 @@ def listing(yt, playlist_id):
             return out
 
 
+def vid_of(on_channel, e):
+    """An episode's video on the channel - by its title, or by a title it had before (renamed for SEO, 22 Dec):
+    the same video, never a reason to upload it again."""
+    for title in [e["title"]] + list(e.get("old_titles", [])):
+        if title in on_channel:
+            return on_channel[title]
+    return None
+
+
 def upload(yt, e, video, publish_at, urls=None, playlist_url=None):
     return upload_video(yt, video, e["title"], PLAN.description(e, urls, playlist_url), PLAN.tags(e), publish_at)
 
@@ -197,15 +216,16 @@ def sync_descriptions(yt, uploaded, playlist_url, dry):
         if not sn:
             continue
         want = PLAN.description(e, urls, playlist_url)
-        if sn.get("description") == want:
+        retitle = sn.get("title") != e["title"]
+        if sn.get("description") == want and not retitle and sn.get("tags", []) == PLAN.tags(e):
             continue
         if dry:
-            print(f"  Ep {e['ep']}: would update the description links")
+            print(f"  Ep {e['ep']}: would update the " + ("TITLE, " if retitle else "") + "description and tags")
             continue
-        snippet = {"title": sn["title"], "description": want, "tags": PLAN.tags(e),
+        snippet = {"title": e["title"], "description": want, "tags": PLAN.tags(e),
                    "categoryId": sn.get("categoryId", FILM_AND_ANIMATION), "defaultLanguage": sn.get("defaultLanguage", "en")}
         call(yt.videos().update(part="snippet", body={"id": vid, "snippet": snippet}))
-        print(f"  Ep {e['ep']}: description links updated")
+        print(f"  Ep {e['ep']}: " + (f"title -> \"{e['title']}\"; " if retitle else "") + "description and tags updated")
 
 
 def upload_video(yt, video, title, description, tags, publish_at):
@@ -397,7 +417,7 @@ def shorts_stage(yt, on_channel, shorts_dir, max_shorts, dry):
     import shorts_plan as SP
 
     problems, now = [], datetime.now(timezone.utc)
-    ep_vid = {e["ep"]: on_channel.get(e["title"]) for e in PLAN.EPISODES}
+    ep_vid = {e["ep"]: vid_of(on_channel, e) for e in PLAN.EPISODES}
     ep_info = statuses(yt, [v for v in ep_vid.values() if v])
     public_eps = {ep for ep, v in ep_vid.items() if v and ep_info.get(v, {}).get("status", {}).get(
         "privacyStatus") == "public"}
@@ -508,12 +528,12 @@ def main():
     try:
         on_channel = listing(yt, ch["contentDetails"]["relatedPlaylists"]["uploads"])
         trailer_ep = next(e for e in PLAN.EPISODES if e["ep"] == PLAN.TRAILER_EP)
-        setup_channel(yt, ch, a.dry_run, trailer=on_channel.get(trailer_ep["title"]), replace_banner=a.apply_banner)
+        setup_channel(yt, ch, a.dry_run, trailer=vid_of(on_channel, trailer_ep), replace_banner=a.apply_banner)
         pid = playlist(yt, a.dry_run)
         in_playlist = set(listing(yt, pid).values()) if pid else set()
         uploaded, uploads = {}, 0
         for e in PLAN.EPISODES:
-            vid = on_channel.get(e["title"])
+            vid = vid_of(on_channel, e)
             if vid is None:
                 if uploads >= a.max_uploads:
                     continue

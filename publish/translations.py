@@ -296,26 +296,16 @@ EPISODES = {
 }
 
 FOOTERS = {
-    "es": "Mr. Bowly es una caricatura de comedia muda de Chuckle Street: sin diálogos, solo gags, para que cualquiera, "
-          "en cualquier lugar, pueda verla. Un episodio nuevo cada día.",
-    "pt": "Mr. Bowly é um desenho de comédia sem falas de Chuckle Street: sem diálogos, só gags, para qualquer pessoa, "
-          "em qualquer lugar, assistir. Episódio novo todo dia.",
-    "hi": "मिस्टर बोली चकल स्ट्रीट का बिना डायलॉग वाला कॉमेडी कार्टून है: कोई बातचीत नहीं, सिर्फ़ मज़ेदार हरकतें, ताकि "
-          "कोई भी, कहीं भी देख सके। हर दिन नया एपिसोड।",
-    "id": "Mr. Bowly adalah kartun komedi slapstick tanpa dialog dari Chuckle Street: tanpa percakapan, cuma lelucon, "
-          "jadi siapa pun di mana pun bisa menonton. Episode baru setiap hari.",
-    "ar": "السيد بولي كرتون كوميدي صامت من شارع تشاكل: بلا حوار، فقط مواقف مضحكة، ليشاهده أي شخص في أي مكان. حلقة "
-          "جديدة كل يوم.",
-    "fr": "Mr. Bowly est un dessin animé burlesque muet de Chuckle Street : aucun dialogue, que des gags, pour que tout "
-          "le monde, partout, puisse le regarder. Un nouvel épisode chaque jour.",
-    "de": "Mr. Bowly ist ein stummer Slapstick-Cartoon aus der Chuckle Street: kein Dialog, nur Gags, damit jeder "
-          "überall zuschauen kann. Jeden Tag eine neue Folge.",
-    "ru": "Мистер Боули — немой комедийный мультфильм с Чакл-стрит: без диалогов, только гэги, чтобы его мог смотреть "
-          "кто угодно и где угодно. Новая серия каждый день.",
-    "tr": "Mr. Bowly, Chuckle Street'ten sessiz bir komedi çizgi filmi: diyalog yok, sadece şakalar; böylece herkes her "
-          "yerde izleyebilir. Her gün yeni bölüm.",
-    "vi": "Mr. Bowly là phim hoạt hình hài câm của Chuckle Street: không thoại, chỉ có tiếng cười, nên ai ở đâu cũng "
-          "xem được. Tập mới mỗi ngày.",
+    'es': 'Mr. Bowly es una serie de dibujos animados divertidos de Chuckle Street: comedia muda sin diálogos, para que cualquiera, en cualquier lugar, pueda reírse. Con Pidge la paloma y Biscuit el perro salchicha. Un episodio nuevo cada día y un corto cada tarde.',
+    'pt': 'Mr. Bowly é uma série de desenhos animados engraçados da Chuckle Street: comédia sem falas, para qualquer pessoa, em qualquer lugar, dar risada. Com o pombo Pidge e o cachorro salsicha Biscuit. Episódio novo todo dia e um curta toda noite.',
+    'hi': 'मिस्टर बोली चकल स्ट्रीट की मज़ेदार कार्टून सीरीज़ है: बिना डायलॉग वाली कॉमेडी, ताकि कोई भी, कहीं भी हँस सके। साथ में पिज कबूतर और बिस्किट सॉसेज कुत्ता। हर दिन नया एपिसोड और हर शाम एक कार्टून शॉर्ट।',
+    'id': 'Mr. Bowly adalah serial kartun lucu dari Chuckle Street: komedi slapstick tanpa dialog, jadi siapa pun di mana pun bisa tertawa. Bersama Pidge si merpati dan Biscuit si anjing dachshund. Episode baru setiap hari dan kartun pendek setiap sore.',
+    'ar': 'السيد بولي مسلسل كرتون مضحك من شارع تشاكل: كوميديا صامتة بلا حوار، ليضحك أي شخص في أي مكان. مع بيدج الحمامة وبسكويت كلب النقانق. حلقة جديدة كل يوم وكرتون قصير كل مساء.',
+    'fr': 'Mr. Bowly est une série de dessins animés drôles de Chuckle Street : burlesque muet sans dialogue, pour que tout le monde, partout, puisse rire. Avec Pidge le pigeon et Biscuit le teckel. Un nouvel épisode chaque jour et un court dessin animé chaque soir.',
+    'de': 'Mr. Bowly ist eine lustige Cartoon-Serie aus der Chuckle Street: stummer Slapstick ohne Dialog, damit jeder überall mitlachen kann. Mit Pidge, der Taube, und Biscuit, dem Dackel. Jeden Tag eine neue Folge und jeden Abend ein kurzer Cartoon.',
+    'ru': 'Мистер Боули — смешной мультсериал с Чакл-стрит: немая комедия без диалогов, чтобы смеяться мог кто угодно и где угодно. С голубем Пиджем и таксой Бисквитом. Новая серия каждый день и короткий мультик каждый вечер.',
+    'tr': "Mr. Bowly, Chuckle Street'ten komik bir çizgi film dizisi: diyalogsuz sessiz komedi; böylece herkes her yerde gülebilir. Güvercin Pidge ve sosis köpek Biscuit ile. Her gün yeni bölüm, her akşam kısa bir çizgi film.",
+    'vi': 'Mr. Bowly là loạt phim hoạt hình hài hước của Chuckle Street: hài câm không lời thoại, để ai ở đâu cũng có thể cười. Cùng chú bồ câu Pidge và chú chó xúc xích Biscuit. Tập mới mỗi ngày và một phim ngắn mỗi tối.',
 }
 
 CHANNEL_LAUNCH_DAY = {  # the Bowly-only channel text of 21 Dec morning, replaced by CHANNEL (umbrella) below
@@ -353,49 +343,22 @@ CHANNEL_LAUNCH_DAY = {  # the Bowly-only channel text of 21 Dec morning, replace
 
 # Umbrella channel text (owner, 21 Dec evening: the channel will carry several series in different styles).
 CHANNEL = {
-    "es": "Bienvenido a Chuckle Street: una calle llena de historias animadas y algunos desastres. Cada casa de la "
-          "calle tiene su propia serie. En el número 1 vive Mr. Bowly, el hombre que nunca mira hacia arriba, en una "
-          "comedia muda sin diálogos, para que cualquiera, en cualquier lugar, pueda reírse. Pronto llegarán nuevos "
-          "vecinos con sus propias series. Episodios nuevos cada día.",
-    "pt": "Bem-vindo à Chuckle Street: uma rua cheia de histórias animadas e alguns desastres. Cada casa da rua tem "
-          "seu próprio programa. No número 1 mora o Mr. Bowly, o homem que nunca olha para cima, em uma comédia sem "
-          "falas, para qualquer pessoa, em qualquer lugar, dar risada. Novos vizinhos com suas próprias séries chegam "
-          "em breve. Episódios novos todo dia.",
-    "hi": "चकल स्ट्रीट में आपका स्वागत है: कार्टून कहानियों और थोड़ी-बहुत गड़बड़ियों से भरी एक गली। इस गली के हर घर का "
-          "अपना शो है। मकान नंबर 1 में रहते हैं मिस्टर बोली, वह आदमी जो कभी ऊपर नहीं देखता, बिना डायलॉग वाली कॉमेडी "
-          "में, ताकि कोई भी, कहीं भी हँस सके। जल्द ही नए पड़ोसी अपनी-अपनी सीरीज़ के साथ आ रहे हैं। हर दिन नए एपिसोड।",
-    "id": "Selamat datang di Chuckle Street: jalan penuh cerita kartun dan sedikit bencana. Setiap rumah di jalan ini "
-          "punya acaranya sendiri. Di rumah nomor 1 tinggal Mr. Bowly, pria yang tak pernah melihat ke atas, dalam "
-          "komedi slapstick tanpa dialog, jadi siapa pun di mana pun bisa tertawa. Tetangga baru dengan serial mereka "
-          "sendiri segera datang. Episode baru setiap hari.",
-    "ar": "أهلًا بك في شارع تشاكل: شارع مليء بالحكايات الكرتونية وببعض الكوارث. لكل بيت في الشارع عرضه الخاص. في "
-          "البيت رقم 1 يعيش السيد بولي، الرجل الذي لا ينظر إلى الأعلى أبدًا، في كوميديا صامتة بلا حوار، ليضحك أي شخص "
-          "في أي مكان. جيران جدد سينتقلون قريبًا ومعهم مسلسلاتهم. حلقات جديدة كل يوم.",
-    "fr": "Bienvenue à Chuckle Street : une rue pleine d'histoires animées et de quelques catastrophes. Chaque maison "
-          "de la rue a sa propre série. Au numéro 1 vit Mr. Bowly, l'homme qui ne lève jamais les yeux, dans un "
-          "burlesque muet sans dialogue, pour que tout le monde, partout, puisse rire. De nouveaux voisins arrivent "
-          "bientôt avec leurs propres séries. De nouveaux épisodes chaque jour.",
-    "de": "Willkommen in der Chuckle Street: eine Straße voller Cartoon-Geschichten und kleiner Katastrophen. Jedes "
-          "Haus in der Straße hat seine eigene Serie. In Nummer 1 wohnt Mr. Bowly, der Mann, der nie nach oben schaut, "
-          "in stummem Slapstick ohne Dialog, damit jeder überall mitlachen kann. Bald ziehen neue Nachbarn mit eigenen "
-          "Serien ein. Jeden Tag neue Folgen.",
-    "ru": "Добро пожаловать на Чакл-стрит — улицу, полную мультяшных историй и мелких катастроф. У каждого дома на "
-          "этой улице своё шоу. В доме номер 1 живёт мистер Боули, человек, который никогда не смотрит вверх, — в "
-          "немой комедии без диалогов, чтобы смеяться мог кто угодно и где угодно. Скоро сюда въедут новые соседи со "
-          "своими сериалами. Новые серии каждый день.",
-    "tr": "Chuckle Street'e hoş geldiniz: çizgi film hikâyeleriyle ve birkaç felaketle dolu bir sokak. Sokaktaki her "
-          "evin kendi dizisi var. 1 numarada hiç yukarı bakmayan adam Mr. Bowly yaşıyor; diyalogsuz sessiz komedisiyle "
-          "herkes her yerde gülebilir. Yakında kendi dizileriyle yeni komşular taşınıyor. Her gün yeni bölümler.",
-    "vi": "Chào mừng đến với Chuckle Street: con phố đầy những câu chuyện hoạt hình và vài thảm họa nho nhỏ. Mỗi ngôi "
-          "nhà trên phố có một chương trình riêng. Ở nhà số 1 là Mr. Bowly, người đàn ông không bao giờ nhìn lên, "
-          "trong những màn hài câm không thoại để ai ở đâu cũng có thể cười. Những người hàng xóm mới với loạt phim "
-          "riêng sắp dọn đến. Tập mới mỗi ngày.",
+    'es': 'Dibujos animados divertidos y comedia muda de Chuckle Street: un episodio animado nuevo cada día. Conoce a Mr. Bowly, el hombre que nunca mira hacia arriba, y a Pidge, la paloma que siempre lo mira desde arriba.\n\nNuestras caricaturas no tienen diálogos, para que cualquiera, en cualquier lugar, pueda reírse: hielo y nieve, cáscaras de plátano, muñecos de nieve, una paloma que roba sombreros y un cable de lámpara muy elástico. Cada casa de Chuckle Street tiene su propia serie animada, y pronto llegan nuevos vecinos (con nuevas series).\n\nVideos de caricaturas graciosas, animación de comedia y cortometrajes animados: comedia slapstick y comedia muda para todos. Suscríbete para ver un episodio nuevo cada día y un corto cada tarde.',
+    'pt': 'Desenhos animados engraçados e comédia sem falas da Chuckle Street: um episódio animado novo todo dia. Conheça o Mr. Bowly, o homem que nunca olha para cima, e o Pidge, o pombo que sempre olha para ele lá de cima.\n\nNossos desenhos não têm diálogos, então qualquer pessoa, em qualquer lugar, pode dar risada: gelo e neve, cascas de banana, bonecos de neve, um pombo que rouba chapéus e um fio de lustre muito elástico. Cada casa da Chuckle Street tem sua própria série animada, e novos vizinhos (com novas séries) chegam em breve.\n\nVídeos de desenhos engraçados, animação de comédia e curtas animados: comédia pastelão e comédia muda para todos. Inscreva-se para ver um episódio novo todo dia e um curta toda noite.',
+    'hi': 'चकल स्ट्रीट के मज़ेदार कार्टून और बिना डायलॉग वाली कॉमेडी: हर दिन एक नया एनिमेटेड एपिसोड। मिलिए मिस्टर बोली से, वह आदमी जो कभी ऊपर नहीं देखता, और पिज से, वह कबूतर जो हमेशा ऊपर से उन्हें देखता रहता है।\n\nहमारे कार्टूनों में कोई डायलॉग नहीं, इसलिए कोई भी, कहीं भी हँस सकता है: बर्फ़ और फिसलन, केले के छिलके, स्नोमैन, टोपी चुराने वाला कबूतर और लैंप का एक बहुत खिंचने वाला तार। चकल स्ट्रीट के हर घर की अपनी कार्टून सीरीज़ है, और जल्द ही नए पड़ोसी (नए शो के साथ) आ रहे हैं।\n\nमज़ेदार कार्टून वीडियो, कॉमेडी एनिमेशन और एनिमेटेड शॉर्ट फ़िल्में: सबके लिए स्लैपस्टिक और साइलेंट कॉमेडी। हर दिन नए एपिसोड और हर शाम कार्टून शॉर्ट के लिए सब्सक्राइब करें।',
+    'id': 'Kartun lucu dan komedi tanpa dialog dari Chuckle Street: episode animasi baru setiap hari. Kenalan dengan Mr. Bowly, pria yang tak pernah melihat ke atas, dan Pidge, merpati yang selalu mengawasinya dari atas.\n\nKartun kami tanpa dialog, jadi siapa pun di mana pun bisa tertawa: es dan salju, kulit pisang, manusia salju, merpati pencuri topi, dan kabel lampu yang sangat molor. Setiap rumah di Chuckle Street punya serial kartunnya sendiri, dan tetangga baru (dengan acara baru) segera datang.\n\nVideo kartun lucu, animasi komedi, dan film animasi pendek: komedi slapstick dan komedi bisu untuk semua. Subscribe untuk episode baru setiap hari dan kartun pendek setiap sore.',
+    'ar': 'رسوم متحركة مضحكة وكوميديا صامتة من شارع تشاكل: حلقة كرتون جديدة كل يوم. تعرّف على السيد بولي، الرجل الذي لا ينظر إلى الأعلى أبدًا، وبيدج، الحمامة التي تراقبه دائمًا من الأعلى.\n\nكرتوننا بلا حوار، ليضحك أي شخص في أي مكان: جليد وثلج، قشور موز، رجال ثلج، حمامة تسرق القبعات، وسلك مصباح مطاطي جدًا. لكل بيت في شارع تشاكل مسلسله الكرتوني الخاص، وجيران جدد (مع عروض جديدة) قادمون قريبًا.\n\nفيديوهات كرتون مضحكة، أنيميشن كوميدي وأفلام رسوم متحركة قصيرة: كوميديا تهريجية وكوميديا صامتة للجميع. اشترك لمشاهدة حلقة جديدة كل يوم وكرتون قصير كل مساء.',
+    'fr': "Dessins animés drôles et comédie muette de Chuckle Street : un nouvel épisode animé chaque jour. Voici Mr. Bowly, l'homme qui ne lève jamais les yeux, et Pidge, le pigeon qui le regarde toujours de haut.\n\nNos dessins animés sont sans dialogue : tout le monde, partout, peut en rire. Glace et neige, peaux de banane, bonshommes de neige, un pigeon voleur de chapeau et un fil de lampe très élastique. Chaque maison de Chuckle Street a sa propre série animée, et de nouveaux voisins (avec de nouvelles séries) arrivent bientôt.\n\nVidéos de dessins animés drôles, animation comique et courts métrages d'animation : burlesque et comédie muette pour tous. Abonnez-vous pour un nouvel épisode chaque jour et un court dessin animé chaque soir.",
+    'de': 'Lustige Cartoons und stummer Slapstick aus der Chuckle Street: jeden Tag eine neue animierte Folge. Das ist Mr. Bowly, der Mann, der nie nach oben schaut, und Pidge, die Taube, die immer von oben auf ihn herabschaut.\n\nUnsere Zeichentrickfilme kommen ohne Dialog aus, damit jeder überall mitlachen kann: Eis und Schnee, Bananenschalen, Schneemänner, eine Taube, die Hüte klaut, und ein sehr dehnbares Lampenkabel. Jedes Haus in der Chuckle Street hat seine eigene Zeichentrickserie, und bald ziehen neue Nachbarn (mit neuen Serien) ein.\n\nLustige Cartoon-Videos, Comedy-Animation und animierte Kurzfilme: Slapstick und stumme Komik für alle. Abonniere für jeden Tag eine neue Folge und jeden Abend einen kurzen Cartoon.',
+    'ru': 'Смешные мультфильмы и немая комедия с Чакл-стрит: новая анимационная серия каждый день. Знакомьтесь: мистер Боули, человек, который никогда не смотрит вверх, и Пидж, голубь, который вечно смотрит на него свысока.\n\nВ наших мультиках нет диалогов, поэтому смеяться может кто угодно и где угодно: лёд и снег, банановая кожура, снеговики, голубь-похититель шляп и очень тянучий провод от люстры. У каждого дома на Чакл-стрит свой мультсериал, и скоро въедут новые соседи (с новыми шоу).\n\nСмешные мультики, комедийная анимация и короткометражные мультфильмы: слэпстик и немая комедия для всех. Подписывайтесь: новая серия каждый день и короткий мультик каждый вечер.',
+    'tr': "Chuckle Street'ten komik çizgi filmler ve sessiz komedi: her gün yeni bir animasyon bölümü. Hiç yukarı bakmayan adam Mr. Bowly ve onu hep yukarıdan izleyen güvercin Pidge ile tanışın.\n\nÇizgi filmlerimizde diyalog yok; böylece herkes her yerde gülebilir: buz ve kar, muz kabukları, kardan adamlar, şapka çalan bir güvercin ve çok esnek bir avize kablosu. Chuckle Street'teki her evin kendi çizgi film dizisi var ve yakında yeni komşular (yeni dizilerle) geliyor.\n\nKomik çizgi film videoları, komedi animasyonları ve kısa animasyon filmleri: herkes için slapstick ve sessiz komedi. Her gün yeni bölüm ve her akşam kısa bir çizgi film için abone olun.",
+    'vi': 'Phim hoạt hình hài hước và hài câm từ Chuckle Street: mỗi ngày một tập hoạt hình mới. Gặp Mr. Bowly, người đàn ông không bao giờ nhìn lên, và Pidge, chú bồ câu lúc nào cũng nhìn xuống ông từ trên cao.\n\nPhim hoạt hình của chúng tôi không có lời thoại, nên ai ở đâu cũng có thể cười: băng và tuyết, vỏ chuối, người tuyết, chú bồ câu trộm mũ và một sợi dây đèn cực kỳ co giãn. Mỗi ngôi nhà trên Chuckle Street có một loạt phim hoạt hình riêng, và hàng xóm mới (cùng phim mới) sắp đến.\n\nVideo hoạt hình hài hước, hoạt hình hài và phim hoạt hình ngắn: hài slapstick và hài câm cho mọi người. Đăng ký để xem tập mới mỗi ngày và một phim ngắn mỗi tối.',
 }
 
 
 def video_localizations(ep):
     """YouTube's videos.localizations for one episode: {lang: {"title", "description"}}."""
-    return {lang: {"title": title, "description": f"{story}\n\n{FOOTERS[lang]}\n\n#cartoon #funnycartoon #slapstick"}
+    return {lang: {"title": title, "description": f"{story}\n\n{FOOTERS[lang]}\n\n#funnycartoon #cartoon #animation"}
             for lang, (title, story) in EPISODES[ep].items()}
 
 
