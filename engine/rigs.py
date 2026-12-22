@@ -88,6 +88,9 @@ def _bowly_arm(arms, side, facing, sw, t, arm_phase):
         return 80 * side + 10 * math.cos(arm_phase), -122 + 10 * math.sin(arm_phase)
     if arms == "bars":                         # both hands on an exercise bike's handlebars, out in front
         return (62, -112) if fs > 0 else (54, -106)
+    if arms == "climb":                        # hugging a tree trunk in front of him, hands going up in turns
+        k = math.sin(arm_phase)
+        return (58, -262 - 30 * k) if fs > 0 else (46, -228 + 30 * k)
     if arms == "swing":
         return 70 * side + (-sw * 0.8 if side > 0 else sw * 0.8), -95
     return 70 * side, -98                      # down
@@ -178,9 +181,10 @@ def draw_bowly(p, s, face, t, blink=0.0):
             for k in range(4):
                 sx_ = foot[0] - 18 + 6 * fc + k * 13
                 p.poly([(sx_ - 4, foot[1] + 10), (sx_ + 4, foot[1] + 10), (sx_, foot[1] + 22)], (190, 195, 205), w=2)
-        else:
+        else:                                  # socks: 1 = both shoes off; 2 = only the front one; 3 = only the back
+            sock = s["socks"] == 1 or s["socks"] == (2 if side > 0 else 3)
             p.ell((foot[0] - 15 + 5 * fc, foot[1] - 9, foot[0] + 19 + 5 * fc, foot[1] + 9),
-                  (245, 245, 240) if s["socks"] else c["shoe"], w=4)
+                  (245, 245, 240) if sock else c["shoe"], w=4)
     bend = s.get("bend", 0.0)
     if abs(bend) >= 0.5:                       # upper body pivots at the hips
         hip = Q(0, -60)
@@ -294,7 +298,7 @@ PIDGE_COLORS = dict(body=(150, 160, 178), belly=(196, 202, 214), wing=(120, 130,
                     head=(132, 140, 160), beak=(70, 72, 84), cere=(235, 235, 240), leg=(232, 120, 128),
                     tail=(96, 104, 122))
 PIDGE_DEFAULT = dict(x=1500.0, y=230.0, facing=-1, flap=0.0, fly=0, peck=0.0, laugh=0, carry="", shadow=0,
-                     visible=1, sx=1.0, sy=1.0)
+                     visible=1, sx=1.0, sy=1.0, hat=0)    # hat=1: wearing Bowly's bowler (E6 "Hat Thief")
 
 
 def draw_pidge(p, s, face, t, blink=0.0):
@@ -353,6 +357,8 @@ def draw_pidge(p, s, face, t, blink=0.0):
         p.ell((ex - 3 + 1.5 * fc, ey - 3, ex + 3 + 1.5 * fc, ey + 3), T.INK, w=0)
         if lid > 0.4:
             p.chord((ex - 7, ey - 7, ex + 7, ey + 7), 180, 360, c["head"], w=0)
+    if s.get("hat"):                                      # his bowler, sitting on Pidge's head (laughs and pecks too)
+        _hat(p, hx, hy - 11, BOWLY_COLORS)
     if s["carry"]:
         PROPS[s["carry"]](p, tip[0] + 6 * fc, tip[1] + 4, fc, t)
     if laugh:

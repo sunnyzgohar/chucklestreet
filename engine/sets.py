@@ -380,8 +380,9 @@ def paint_park_far():
     return T.paint_background(img)
 
 
-def paint_park():
-    """The park plate: snow, the path, bench, pull-up bar, near trees, the frozen pond and the park sign."""
+def paint_park(near_trees=((760, 1.0), (1700, 1.15))):
+    """The park plate: snow, the path, bench, pull-up bar, near trees, the frozen pond and the park sign.
+    near_trees: (x, size) of the small bare trees (E6 leaves out the one at 760: its big tree stands there)."""
     img = Image.new("RGBA", (T.RW, T.RH), (0, 0, 0, 0))
     p = Pen(img)
     p.rect((-10, BASE - 8, 1610, 910), (236, 242, 250), r=0, w=0)                  # snow
@@ -392,8 +393,8 @@ def paint_park():
     for x in range(x0 + 80, x1 - 80, 110):
         p.line([(x, BASE + 30), (x + 40, BASE - 2)], w=4, fill=(236, 248, 255))
     p.ell((PARK["bank"] - 20, BASE - 70, PARK["bank"] + 140, BASE + 40), (246, 249, 253), w=0)   # snow bank
-    bare_tree(p, 760, BASE - 4, 1.0)                                               # near trees
-    bare_tree(p, 1700, BASE - 4, 1.15)
+    for tx, ts in near_trees:                                                      # near trees
+        bare_tree(p, tx, BASE - 4, ts)
     b0, b1 = PARK["bench"]                                                         # a park bench (side-on)
     p.rect((b0, BASE - 92, b1, BASE - 78), (140, 98, 62), r=4, w=0)
     p.rect((b0, BASE - 150, b1, BASE - 138), (140, 98, 62), r=4, w=0)
