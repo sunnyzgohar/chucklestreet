@@ -2,7 +2,7 @@
 
 Read by youtube_publish.py (GitHub only). Episode 1 goes public about 20 minutes after its upload; the others are
 scheduled for Saturdays at 9:00 pm PKT (16:00 UTC = 11:00 am New York, 4:00 pm London). Videos come from the
-"Render episode" runs' artifacts (kept 14 days), thumbnails from publish/thumbnails/ (picked 2026-12-21 from the
+"Render episode" runs' artifacts (kept 14 days; 90 from E6 on), thumbnails from publish/thumbnails/ (picked 2026-12-21 from the
 "Thumbnails" run's candidates). Text matches the owner's launch kit (Desktop\\Youtube\\ChuckleStreet_launch).
 
   python season1.py --artifacts    "run-id artifact-name" lines for the workflow to download
@@ -72,6 +72,16 @@ EPISODES = [
                 "New year. New Bowly. Same old Bowly."),
          tags=["new year", "new year's resolution", "new years resolution", "resolution fail", "get fit",
                "workout", "exercise bike", "jogging", "chocolate", "new year cartoon"]),
+    dict(ep=6, file="S01E06_Hat_Thief.mp4", artifact=(50938290657, "s01e06_hat_thief.py-video"),
+         thumbnail="thumbnails/S01E06.jpg", publish_at="2027-01-02T16:00:00Z",   # Sat 2 Jan 9:00 pm PKT
+         title="A Pigeon Stole His Hat | Mr. Bowly Ep 6 | Funny Cartoon",
+         story=("Mr. Bowly's best bowler hat: breathed on, polished, held up to the light... and snatched right off "
+                "his head by a pigeon. A superhero jump, a broom, a trail of bread crumbs, a fishing rod (he gets it "
+                "back - for two seconds), a ladder, a chase to the park, snowballs, a pair of shoes, a sausage dog "
+                "and an icy tree later, he finally reaches his hat. And finds out why Pidge wanted it so much.\n\n"
+                "Some things matter more than a hat. (Not many.)"),
+         tags=["pigeon steals hat", "pigeon", "bowler hat", "hat", "funny pigeon", "bird nest", "egg",
+               "sausage dog", "dachshund", "tea cosy"]),
 ]
 NAMES = {e["ep"]: e["file"].split("_", 1)[1].rsplit(".", 1)[0].replace("_", " ") for e in EPISODES}
 
