@@ -62,6 +62,7 @@ BREAK_X = TREE_X + 150.0                                  # ...where it snaps
 HANG_Y = BOUGH_Y + 285.0                                  # his feet, hanging from it (45 px above the snow)
 SHOE_SPOT = (TREE_X + 100.0, 214.0)                       # the first shoe, stuck on the upper right branch
 SHOE2_X = 470.0                                           # the second shoe lands under the pull-up bar
+STICK_SPOT = (TREE_X - 120.0, 254.0)                      # Biscuit's stick, stuck on the left bough
 DOG_X = 1120.0                                            # Biscuit under the low bough (the front of his chest)
 SNOWY = (247, 249, 253)
 BARK = (112, 84, 62)
@@ -133,6 +134,12 @@ def _lump(p, x, y, fc, t):
     p.ell((x - 34, y - 22, x + 34, y + 22), SNOWY, w=0)
 
 
+def _stick(p, x, y, fc, t):
+    """A stick from under the little tree (Biscuit's): about as long as he is tall."""
+    p.line([(x - 34, y + 4), (x + 34, y - 4)], w=6, fill=(120, 88, 60))
+    p.line([(x + 6, y - 1), (x + 16, y - 14)], w=4, fill=(120, 88, 60))
+
+
 def _broom_up(p, x, y, fc, t):
     """His broom, held up bristles-first (a perch at the top: BROOM_TOP above his hand)."""
     p.line([(x, y + 30), (x, y - 160)], w=8, fill=(150, 110, 70))
@@ -147,7 +154,8 @@ def _rod_flat(p, x, y, fc, t):
 
 
 for _name, _fn in (("ladder_carried", _ladder_carried), ("bowler", _bowler), ("shoe", _shoe), ("twig", _twig),
-                   ("bough", _bough), ("lump", _lump), ("broom_up", _broom_up), ("rod_flat", _rod_flat)):
+                   ("bough", _bough), ("lump", _lump), ("broom_up", _broom_up), ("rod_flat", _rod_flat),
+                   ("stick", _stick)):
     R.PROPS[_name] = _fn
 BROOM_TOP = 196.0                                         # the top of the bristles, above his hand
 
@@ -167,7 +175,8 @@ beats = {}
 marks = dict(loc=[], inserts=[], sprays=[], flyers=[], twinkle=[], crumbs=[], eyes=None, nest_t=None, twigs=[],
              shakes=[], shaken=None, covered=[], face_snow=[], shoe_tree=None, shoes_ground=[], crack=None,
              bough_ground=None, capfall=None, snowhat=None, hat_lift=[], chick=None, chick_tip=None,
-             broom_lean=[[0.0, None]], rod_ground=None, cosy=None, cosy_tip=None, pidge_eye=[], peek=None)
+             broom_lean=[[0.0, None]], rod_ground=None, cosy=None, cosy_tip=None, pidge_eye=[], peek=None,
+             stick_tree=None, sticks_ground=[])
 
 
 def loc(t, w):
@@ -1013,9 +1022,32 @@ ep.cue(bowly.t, "pop-1.wav", 0.4)
 bowly.set(socks=2)                                                  # ...back on (one sock still showing)
 A.straighten(ep, bowly)
 A.smug_to_camera(ep, bowly, 0.8)
-later(biscuit, bowly.t - 0.6)
-trot(biscuit, TREE_X - 260.0, speed=220)                            # (Biscuit comes back, tail going: again!)
-biscuit.set(facing=1, wag=1)
+later(biscuit, bowly.t - 1.2)
+trot(biscuit, 1690.0, speed=280)                                    # (Biscuit: off to the little tree...)
+biscuit.pose(0.2, sniff=1.0).set(carry="stick").pose(0.2, sniff=0.0)   # ...a stick!
+STICK = beats["...a stick"] = biscuit.t
+trot(biscuit, bowly.st["x"] + 130.0, speed=300)                     # ...back to Bowly with it
+biscuit.set(facing=-1).pose(0.2, sniff=0.8).set(carry="")           # ...drops it at his feet
+marks["sticks_ground"].append([biscuit.t, bowly.st["x"] + 94.0, None])
+ep.cue(biscuit.t, "impact-wood-light.wav", 0.3)
+biscuit.pose(0.2, sniff=0.0).set(wag=1)
+for k in range(2):                                                  # (throw it! throw it!)
+    ep.cue(biscuit.t, C.yip(1, 950.0), 0.3)
+    biscuit.pose(0.15, lift=14.0).pose(0.15, lift=0.0)
+later(bowly, biscuit.t).set(facing=1).face(**F(A.DEADPAN, lid_l=0.5, lid_r=0.5)).wait(0.5)   # (...fine)
+A.pick_up(ep, bowly)
+marks["sticks_ground"][-1][2] = bowly.t
+bowly.set(prop="stick").pose(0.3, "back", bend=0.0, sy=1.0, arms="hold")
+land = throw(bowly, STICK_SPOT, "stick", 0.7, h=-160, spin=720, windup=0.3)   # ...FETCH! (up it goes...)
+marks["stick_tree"] = [land, None]                                  # ...and stays. In the tree.
+ep.cue(land, "impact-wood-light.wav", 0.45)
+later(biscuit, land - 0.5).set(facing=1)
+biscuit.wait(0.6)
+ep.cue(biscuit.t, C.yip(1, 520.0), 0.3)                             # (...whimper)
+trot(biscuit, TREE_X - 190.0, speed=160)                            # (Biscuit: under the tree, looking up)
+biscuit.pose(0.3, sniff=0.0, wag=0)
+later(bowly, land + 0.3).face(**F(A.SHEEPISH, ly=-6, lx=6)).pose(0.25, arms="shrug").wait(0.7)
+bowly.pose(0.2, arms="down")
 
 # ---- the icy trunk
 CLIMB = beats["climbing the icy trunk"] = bowly.t + 0.2
@@ -1203,6 +1235,14 @@ ep.cue(SHOEFALL + 0.55, C.bonk(), 0.6)                              # ...BONK, o
 bowly.wait(0.6).set(stars=1).face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(0.9)
 fly(SHOEFALL + 0.55, 0.35, (hx_, hy_ - hr_), (hx_ + 50.0, BASE - 10.0), "shoe", h=-50, spin=200)
 marks["shoes_ground"].append([SHOEFALL + 0.9, hx_ + 50.0, None])
+marks["stick_tree"][1] = CRACK + 0.1                                # (...and Biscuit's stick comes down too)
+fly(CRACK + 0.1, 0.6, STICK_SPOT, (STICK_SPOT[0] + 20.0, BASE - 8.0), "stick", h=-30, spin=400)
+marks["sticks_ground"].append([CRACK + 0.7, STICK_SPOT[0] + 20.0, None])
+later(biscuit, CRACK + 0.8)
+trot(biscuit, STICK_SPOT[0] - 10.0, speed=240)
+biscuit.pose(0.2, sniff=1.0).set(carry="stick", wag=1).pose(0.2, sniff=0.0)   # (his stick! Best day ever)
+marks["sticks_ground"][-1][2] = biscuit.t - 0.2
+ep.cue(biscuit.t, C.yip(2, 1000.0), 0.35)
 bowly.set(stars=0)
 A.pick_up(ep, bowly)                                                # (his shoe. Back on.)
 marks["shoes_ground"][-1][2] = bowly.t
@@ -1404,6 +1444,9 @@ class Scene:
             bg = marks["bough_ground"]
             if bg and t >= bg[0]:
                 _bough(p, bg[1], BASE - 8, 1, t)
+            for t_land, x, t_pick in marks["sticks_ground"]:                # a stick, lying in the snow
+                if t >= t_land and (t_pick is None or t < t_pick):
+                    _stick(p, x, BASE - 8, 1, t)
 
     def big_tree(self, p, t):
         """The big old tree: trunk, a fork at the top (the nest), the low bough out to the right (it snaps at
@@ -1442,6 +1485,9 @@ class Scene:
             p.ell((x - 74 + sw, 70, x - 40 + sw, 92), SNOWY, w=0)
             p.ell((x + 44 + sw, 76, x + 80 + sw, 98), SNOWY, w=0)
             p.ell((x - 30 + sw, 52, x + 30 + sw, 80), SNOWY, w=0)
+        sk = marks["stick_tree"]
+        if sk and sk[0] <= t < (sk[1] if sk[1] is not None else 1e9):                               # the stuck stick
+            _stick(p, STICK_SPOT[0] + sw * 0.4, STICK_SPOT[1], 1, t)
         st = marks["shoe_tree"]
         if st and st[0] <= t < (st[1] if st[1] is not None else 1e9):                               # the stuck shoe
             p.rotate(SHOE_SPOT[0], SHOE_SPOT[1], -20)
