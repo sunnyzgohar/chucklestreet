@@ -446,8 +446,9 @@ def paint_living_far():
     return T.paint_background(img)
 
 
-def paint_living_room():
-    """The furniture plate: floor, rug, the door frame, sofa, side table, lamp, TV on its stand (screen dynamic)."""
+def paint_living_room(table=True, cushions=True):
+    """The furniture plate: floor, rug, the door frame, sofa, side table, lamp, TV on its stand (screen dynamic).
+    table / cushions = False leaves those out, for an episode that moves them about (E7 builds a tower of them)."""
     img = Image.new("RGBA", (T.RW, T.RH), (0, 0, 0, 0))
     p = Pen(img)
     p.rect((-10, BASE - 8, 1610, 910), (186, 140, 100), r=0, w=0)                  # wooden floor
@@ -465,11 +466,12 @@ def paint_living_room():
         p.rect((ax, sy - 70, ax + 40, sy + 60), (64, 98, 146), r=16, w=0)          # arms
     for lx in (s0 + 10, s1 - 26):
         p.rect((lx, sy + 50, lx + 16, BASE), (90, 64, 46), r=3, w=0)
-    for cx in (s0 + 110, s1 - 110):                                                  # cushions
+    for cx in (s0 + 110, s1 - 110) if cushions else ():                              # cushions
         p.rect((cx - 60, sy - 120, cx + 60, sy - 40), (238, 198, 90), r=20, w=0)
     t0, t1 = LIVING["table"]                                                        # side table
-    p.rect((t0, BASE - 120, t1, BASE - 106), (140, 98, 62), r=4, w=0)
-    p.rect(((t0 + t1) / 2 - 6, BASE - 106, (t0 + t1) / 2 + 6, BASE), (120, 84, 54), r=2, w=0)
+    if table:
+        p.rect((t0, BASE - 120, t1, BASE - 106), (140, 98, 62), r=4, w=0)
+        p.rect(((t0 + t1) / 2 - 6, BASE - 106, (t0 + t1) / 2 + 6, BASE), (120, 84, 54), r=2, w=0)
     p.rect((960, BASE - 260, 972, BASE), (70, 74, 90), r=3, w=0)                     # standard lamp
     p.poly([(920, BASE - 260), (1012, BASE - 260), (990, BASE - 320), (942, BASE - 320)], (250, 226, 150), w=0)
     v0, v1 = LIVING["tv"]                                                            # the TV on its stand

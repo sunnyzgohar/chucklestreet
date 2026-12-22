@@ -242,6 +242,8 @@ def draw_bowly(p, s, face, t, blink=0.0):
     if s["hat"] == "on":
         hb = hy - r + 18 - s["hat_lift"]
         _hat(p, hx, hb, c)
+    elif s["hat"] == "cosy":                   # a knitted tea cosy (E6's ending: Pidge's nest has his bowler)
+        _cosy(p, hx, hy - r * 0.72 - s["hat_lift"])
     # ---- newspaper (etc.) tucked under the arm: between the coat and the front arm
     if s.get("tuck"):
         tx, ty = Q(26, -132)
@@ -291,6 +293,18 @@ def _hat(p, cx, base, c):
     p.ell((cx - 62, base - 6, cx + 62, base + 12), c["hat"], w=4)
     p.ell((cx - 44, base - 52, cx + 44, base + 10), c["hat"], w=4)
     p.rect((cx - 44, base - 10, cx + 44, base), c["band"], r=2, w=0)
+
+
+def _cosy(p, hx, top):
+    """The tea cosy he wears as a hat: red with white knitted stripes, a rolled rim and a pom-pom."""
+    red, white = (214, 62, 72), (250, 240, 230)
+    p.ell((hx - 66, top - 62, hx + 66, top + 40), red, w=0)
+    p.rect((hx - 66, top - 10, hx + 66, top + 16), red, r=0, w=0)
+    for k in range(3):
+        yy = top - 42 + 20 * k
+        p.line([(hx - 58 + 6 * abs(k - 1), yy), (hx + 58 - 6 * abs(k - 1), yy)], w=6, fill=white)
+    p.rect((hx - 68, top + 10, hx + 68, top + 20), white, r=4, w=0)
+    p.ell((hx - 14, top - 84, hx + 14, top - 56), white, w=0)
 
 
 # ------------------------------------------------------------------ PIDGE (pigeon nemesis)

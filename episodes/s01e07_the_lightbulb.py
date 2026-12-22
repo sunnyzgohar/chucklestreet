@@ -1,0 +1,1299 @@
+"""Chuckle Street - MR. BOWLY  S01E07  "The Lightbulb"
+Goal (first 20 s): evening. Tea, the paper, his feet up - and the light bulb goes PING. He has to change it, and the
+lamp hangs from the ceiling, way above his head. (He still wears the tea cosy: Pidge's nest has his bowler - E6.)
+In the dark: a candle from the drawer (Pidge's face at the window: AAH - out it goes), pitch black (just his eyes),
+a torch (that keeps going off), a new bulb.
+Tries: jumping; the sofa as a trampoline - he catches the lampshade and the cord turns out to be STRETCHY (a yo-yo;
+the dead bulb pops out onto his head); the ladder from the garden (frozen to the path since Hat Thief - and the ice
+too); the broom as a bulb-changer (he twists the whole lamp round and round, and it unwinds); then a tower: the side
+table, a cushion, another cushion, a pile of old newspapers... and the torch goes off at the top. Light! - and the
+tower goes, and the stretchy cord lowers him gently to the floor.
+Topper: it's morning. The paper comes through the door, the light goes off, the tea is cold - and the dead bulb in
+his pocket lights up.
+Attention to detail (owner's rule): doors really open and shut, every prop comes from somewhere we saw (drawer, sofa,
+the papers under the TV, the ladder and the broom where Hat Thief left them), nobody teleports, and what is left
+somewhere stays there (the mug, the broom by the door, the cushions and papers after the fall).
+    python s01e07_the_lightbulb.py              full render -> out/s01e07/S01E07_The_Lightbulb.mp4
+    python s01e07_the_lightbulb.py --beats      beat sheet
+    python s01e07_the_lightbulb.py --camera     framing check
+    python s01e07_the_lightbulb.py --stills 9,42.5 [--sheet]
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "engine"))
+
+from PIL import Image, ImageDraw, ImageFont   # noqa: E402
+
+import actions as A                            # noqa: E402
+import comedy_sfx as C                         # noqa: E402
+import rigs as R                               # noqa: E402
+import sets as S                               # noqa: E402
+import toon as T                               # noqa: E402
+from director import STEP, Episode, ease       # noqa: E402
+from toon import Pen                           # noqa: E402
+
+T.STYLE["mode"] = "flat"
+OUT = ROOT / "out" / "s01e07"
+NAME = "S01E07_The_Lightbulb"
+
+BASE = S.BASE
+# ---- the living room
+LIVING_DOOR = S.Door(*S.LIVING["door"], wall=S.WALL)     # the inside of his front door (cx 108)
+SEAT_Y = float(S.LIVING["seat_y"])                        # 590
+SOFA0, SOFA1 = S.LIVING["sofa"]
+TABLE0, TABLE1 = S.LIVING["table"]
+TABLE_HOME = (TABLE0 + TABLE1) / 2.0                      # 870: the side table, where it stands
+TABLE_TOP = float(BASE - 120)                             # its top
+WX0, WY0, WX1, WY1 = S.LIVING["window"]                   # the front window (Pidge's sill, outside)
+SCREEN = S.LIVING["screen"]
+LAMP_CX = 640.0                                           # the ceiling lamp, over the middle of the room
+SHADE_TOP = 150.0                                         # where its shade hangs at rest (cord from the ceiling)
+SHADE_H = 50.0                                            # ...its rim is at 200
+SOCKET_Y = SHADE_TOP + SHADE_H + 8.0                      # 208: the bulb, under the shade
+SWITCH = (196.0, 520.0)                                   # the light switch, by the door
+PAPERS_X = 1415.0                                         # old newspapers, under the TV stand
+TORCH_REST = (SOFA1 + 16.0, SEAT_Y - 66.0)                # the torch, propped on the sofa arm, shining at the lamp
+CUSHION_T = 34.0                                          # a cushion, lying flat
+PAPERS_T = 30.0                                           # the pile of papers
+WALL_POSTER = (232.0, 338.0, 352.0, 440.0)                # E5's resolution, still on the wall (...NEXT YEAR)
+CX_BIKE, CY_BIKE = 1110.0, float(BASE - 70)               # E5's exercise bike, still in the corner
+SILL_IN = (WX1 - 60.0, WY1 - 6.0)                         # Pidge, on the window sill (outside)
+CHICK_IN = (WX1 - 104.0, WY1 - 4.0)                       # ...and the chick beside it
+# ---- outside (night): the garden, where Hat Thief left things
+HOME_DOOR = S.Door(*S.HOME_DOOR_TALL, label="1")
+LAMP_X, PERCH_Y = float(S.LAMP_X), float(S.PERCH_Y)
+LADDER_DOWN = (1318.0, float(BASE - 6))                   # flat on the path (E6), frozen in
+BROOM_X = 1272.0                                          # the broom, leaning on the fence (E6)
+ROD_REST = 1140.0                                         # the fishing rod, in the snow (E6)
+SILL_OUT = (150.0, 516.0)                                 # the front window's sill, outside (same window)
+CHICK_OUT = (108.0, 518.0)
+SNOWY = (247, 249, 253)
+CUSH = (238, 198, 90)
+WOOD = (140, 98, 62)
+NIGHT = (14, 18, 40)
+
+
+def F(face, **kw):
+    return dict(face, **kw)
+
+
+def later(actor, t):
+    return actor.at(max(actor.t, t))
+
+
+def smooth01(k):
+    k = max(0.0, min(1.0, k))
+    return k * k * (3 - 2 * k)
+
+
+# ------------------------------------------------------------------ props for this episode
+def _bulb(p, x, y, fc, t, col=(250, 250, 236), lit=False):
+    """A light bulb held by its metal screw cap ((x, y) = the cap)."""
+    p.rect((x - 7, y - 4, x + 7, y + 10), (170, 172, 180), r=2, w=0)
+    for k in range(3):
+        p.line([(x - 7, y - 2 + 4 * k), (x + 7, y + 4 * k)], w=2, fill=(130, 132, 140))
+    p.ell((x - 15, y - 34, x + 15, y - 2), (255, 236, 120) if lit else col, w=0)
+    if lit:
+        for k in range(8):
+            a = k * math.pi / 4
+            p.line([(x + 22 * math.cos(a), y - 18 + 22 * math.sin(a)),
+                    (x + 34 * math.cos(a), y - 18 + 34 * math.sin(a))], w=4, fill=(255, 226, 90))
+
+
+def _bulb_dead(p, x, y, fc, t):
+    _bulb(p, x, y, fc, t, col=(176, 178, 186))
+
+
+def _bulb_lit(p, x, y, fc, t):
+    _bulb(p, x, y, fc, t, lit=True)
+
+
+def _candle(p, x, y, fc, t):
+    p.rect((x - 6, y - 40, x + 6, y + 6), (250, 246, 230), r=3, w=0)
+    fl = 2 * math.sin(t * 23)
+    p.ell((x - 6 + fl, y - 62, x + 6 + fl, y - 40), (255, 200, 70), w=0)
+    p.ell((x - 3 + fl, y - 54, x + 3 + fl, y - 44), (255, 250, 210), w=0)
+
+
+def _candle_out(p, x, y, fc, t):
+    p.rect((x - 6, y - 40, x + 6, y + 6), (250, 246, 230), r=3, w=0)
+    p.line([(x, y - 40), (x + 2, y - 48)], w=2, fill=(40, 40, 44))
+
+
+def _torch(p, x, y, fc, t):
+    """A torch, pointing the way he faces."""
+    p.rect((x - 10, y - 8, x + 26 * fc if fc > 0 else x + 10, y + 8), (60, 64, 80), r=4, w=0) if fc > 0 else \
+        p.rect((x - 26, y - 8, x + 10, y + 8), (60, 64, 80), r=4, w=0)
+    hx = x + 30 * fc
+    p.rect((hx - 7, y - 12, hx + 7, y + 12), (210, 60, 60), r=3, w=0)
+
+
+def _cushion(p, x, y, fc, t):
+    """A sofa cushion, carried flat in front of him."""
+    p.rect((x - 58, y - 18, x + 58, y + 16), CUSH, r=14, w=0)
+
+
+def _papers(p, x, y, fc, t):
+    """A pile of old newspapers, carried in both hands."""
+    for k in range(5):
+        p.rect((x - 46 + 3 * (k % 2), y - 4 - 6 * k, x + 46 - 3 * (k % 2), y + 2 - 6 * k), (236, 232, 220), r=2, w=0)
+        p.line([(x - 36, y - 1 - 6 * k), (x + 30, y - 1 - 6 * k)], w=1, fill=(170, 170, 176))
+
+
+def _broom_up(p, x, y, fc, t):
+    """His broom (from the garden fence), held up bristles-first."""
+    p.line([(x, y + 30), (x, y - 160)], w=8, fill=(150, 110, 70))
+    p.poly([(x - 14, y - 152), (x + 14, y - 152), (x + 26, y - 196), (x - 26, y - 196)], (222, 186, 96), w=0)
+    p.rect((x - 16, y - 160, x + 16, y - 150), (200, 60, 60), r=2, w=0)
+
+
+def _broom_bulb(p, x, y, fc, t):
+    """...with the new bulb balanced on top of the bristles."""
+    _broom_up(p, x, y, fc, t)
+    _bulb(p, x, y - 196, fc, t)
+
+
+def _sheet(p, x, y, fc, t):
+    p.rect((x - 26, y - 4, x + 26, y + 4), (236, 232, 220), r=2, w=0)
+
+
+for _name, _fn in (("bulb", _bulb), ("bulb_dead", _bulb_dead), ("bulb_lit", _bulb_lit), ("candle", _candle),
+                   ("candle_out", _candle_out), ("torch", _torch), ("cushion", _cushion), ("papers", _papers),
+                   ("broom_up", _broom_up), ("broom_bulb", _broom_bulb), ("sheet", _sheet)):
+    R.PROPS[_name] = _fn
+BROOM_TOP = 196.0
+
+
+def draw_chick(p, x, y, t, laugh=False):
+    """Pidge's chick (hatched in Hat Thief), still wearing half of its eggshell like a little bowler."""
+    bob = -7 * abs(math.sin(t * 14)) if laugh else -2 * abs(math.sin(t * 3))
+    by = y - 14 + bob
+    for dx in (-5, 5):
+        p.line([(x + dx, y - 3), (x + dx, y)], w=3, fill=(240, 140, 50))
+    p.ell((x - 14, by - 14, x + 14, by + 14), (255, 222, 90), w=0)
+    if laugh:
+        for dx in (-6, 5):
+            p.line([(x + dx - 3, by - 2), (x + dx, by - 5), (x + dx + 3, by - 2)], w=2, fill=(20, 20, 26))
+        p.poly([(x - 4, by + 2), (x + 6, by + 2), (x + 1, by + 10)], (200, 80, 60), w=0)
+    else:
+        p.ell((x - 8, by - 6, x - 3, by - 1), (20, 20, 26), w=0)
+        p.ell((x + 3, by - 6, x + 8, by - 1), (20, 20, 26), w=0)
+        p.poly([(x - 3, by + 2), (x + 4, by + 2), (x, by + 7)], (240, 140, 50), w=0)
+    sy_ = by - 11
+    p.chord((x - 16, sy_ - 14, x + 16, sy_ + 14), 180, 360, (250, 250, 244), w=2)
+    p.line([(x - 16, sy_), (x - 10, sy_ - 5), (x - 4, sy_), (x + 2, sy_ - 5), (x + 8, sy_), (x + 16, sy_ - 4)], w=2,
+           fill=(200, 200, 196))
+
+
+# ------------------------------------------------------------------ cast
+ep = Episode("THE LIGHTBULB")
+bowly = ep.actor("bowly", R.draw_bowly, R.BOWLY_DEFAULT, x=LIVING_DOOR.cx, y=float(BASE), visible=0, hat="cosy")
+pidge = ep.actor("pidge", R.draw_pidge, R.PIDGE_DEFAULT, x=1700.0, y=120.0, facing=-1, visible=0)
+scene_loc = ["living"]
+
+silences, waltzes, galops = [], [], []
+beats = {}
+marks = dict(loc=[], sprays=[], flyers=[], dark=[(0.0, 0.0, 0.0)], flicker=[], blackout=[], candle=[], torch=[],
+             torch_off=[], bulb=[(0.0, "lit")], hold=[], spring=[], spin=[], table=[(0.0, TABLE_HOME, 0.0)],
+             table_tip=None, stack=[], cushions_sofa=[[0.0, None], [0.0, None]], cushions_floor=[],
+             papers_home=[0.0, None], sheets=[], mug=None, paper_sofa=None, broom_lean=[[0.0, None]], broom_in=None,
+             chick=[(0.0, "hidden")], chick_laugh=[], sky=None, morning_paper=None, switch=[(0.0, 1)],
+             pocket_glow=None, ladder_ice=True, idea_glow=[])
+
+
+def loc(t, w):
+    marks["loc"].append((t, w))
+
+
+def where(t):
+    w = "living"
+    for tt, ww in marks["loc"]:
+        if t >= tt:
+            w = ww
+    return w
+
+
+def spray(t, dur, x, y, vx, vy, n=14, size=9, seed=1, grav=900.0, col=SNOWY):
+    marks["sprays"].append((t, dur, x, y, vx, vy, n, size, seed, grav, col, where(t)))
+
+
+def fly(t0, dur, p0, p1, prop, h=-120.0, spin=0.0):
+    """Something thrown / falling / flying off: drawn in FRONT of the characters while it's in the air."""
+    marks["flyers"].append((t0, t0 + dur, p0[0], p0[1], p1[0], p1[1], h, spin, prop, where(t0)))
+    return t0 + dur
+
+
+def dark(t, level, ramp=0.25):
+    """The room's darkness from t (0 = lit .. 1 = pitch black), reached over `ramp` seconds."""
+    marks["dark"].append((t, level, ramp))
+
+
+def bulb(t, state):
+    marks["bulb"].append((t, state))
+
+
+def state_at(lst, t, default=None):
+    v = default
+    for tt, *rest in lst:
+        if t >= tt:
+            v = rest[0] if len(rest) == 1 else rest
+    return v
+
+
+def chick_at(t, place):
+    marks["chick"].append((t, place))
+
+
+def chick_laughs(t, dur=1.6):
+    marks["chick_laugh"].append((t, t + dur))
+
+
+# ------------------------------------------------------------------ camera
+def follow(t, cut=False, ease_s=0.7, zoom=1.3, cy=450.0, dx=60.0):
+    ep.shot(t, "follow", cut=cut, ease=ease_s, actor=bowly, zoom=zoom, cy=cy, dx=dx)
+
+
+def wide(t, cut=True, cx=800.0, cy=450.0, zoom=1.0, ease_s=0.7):
+    ep.shot(t, "hold", cut=cut, ease=ease_s, cx=cx, cy=cy, zoom=zoom)
+
+
+def react(t, who, dur, zoom=1.9, dy=-70.0, back=None):
+    ep.shot(t, "on", cut=True, actor=who, dy=dy, zoom=zoom)
+    (back or (lambda tt: follow(tt, cut=True)))(t + dur)
+
+
+def room_wide(tt, cut=True):
+    """The whole room: the door and switch on the left, the lamp on its cord, sofa, window, TV."""
+    wide(tt, cut=cut, cx=800.0, cy=450.0, zoom=1.0)
+
+
+def lamp_shot(tt, cut=True):
+    """Closer, on the lamp and whatever is under it (the ceiling stays in)."""
+    wide(tt, cut=cut, cx=LAMP_CX + 60.0, cy=330.0, zoom=1.35)
+
+
+def pidge_laughs(t, dur=1.8, back=None):
+    react(t, pidge, dur, zoom=1.7, dy=-40.0, back=back)
+    later(pidge, t)
+    A.pidge_laugh(ep, pidge, dur)
+    chick_laughs(t, dur)
+
+
+# ------------------------------------------------------------------ movement helpers
+def hold_walk(a, x, speed=110.0, arms=None, rate=12.0):
+    a.walk(x, speed=speed, arms=arms or "swing", rate=rate)
+    if arms:
+        a.set(arms=arms)
+    return a
+
+
+def backpedal(a, to_x, speed=100.0, rate=12.0, **extra):
+    x0 = a.st["x"]
+    dur = max(0.3, abs(to_x - x0) / speed)
+    k = 0
+    while k * STEP * 12 / rate < dur:
+        a.steps.append(a.t + k * STEP * 12 / rate)
+        k += 1
+    a.pose(dur, "linear", x=to_x, legs="walk", phase=a.st["phase"] - rate * dur, **extra)
+    return a.set(legs="stand", phase=0.0)
+
+
+def grope(a, to_x, speed=60.0):
+    """Feeling his way in the dark: slow steps, arms out in front."""
+    return a.walk(to_x, speed=speed, arms="balance", rate=6.0)
+
+
+def hop_up(a, x, y, dur=0.4, h=-40.0, **extra):
+    """Up onto something (a sofa seat, a table): a little jump."""
+    ep.cue(a.t, C.boing(0.2, 420), 0.3)
+    return a.arc(dur, x, y, h, **extra)
+
+
+def bowly_point(s, dx, dy, oy=0.0):
+    """Where a point on Bowly (local: facing right, feet at 0,0) is in the scene (as rigs.draw_bowly draws him)."""
+    x, y, fc = s["x"], s["y"], (1 if s["facing"] >= 0 else -1)
+    sx, sy, legs, lift = s["sx"], s["sy"], s["legs"], s["lift"]
+    low = s["sink"] + {"splits": 55 * s["splay"], "sit": 52.0, "kneel": 28.0}.get(legs, 0.0)
+    bob = -abs(math.sin(s["phase"])) * 7 if legs == "walk" else 0.0
+
+    def Q(a, b):
+        return x + a * sx * fc, y + (b - lift + (bob + low) * (b <= -45)) * sy
+    px, py = Q(dx, dy)
+    py += oy
+    rots, ang = [], 0.0
+    if abs(s.get("lean", 0.0)) >= 0.5:
+        rots.append((x, y, s["lean"] * fc))
+    if abs(s["rot"]) >= 0.01:
+        rots.append((x, y - 150 * sy - lift, s["rot"]))
+    if abs(s.get("bend", 0.0)) >= 0.5:
+        hx, hy = Q(0, -60)
+        rots.append((hx, hy, s["bend"] * fc))
+    for qx, qy, deg in reversed(rots):
+        a = math.radians(deg)
+        ddx, ddy = px - qx, py - qy
+        px, py = qx + ddx * math.cos(a) - ddy * math.sin(a), qy + ddx * math.sin(a) + ddy * math.cos(a)
+        ang += deg
+    return px, py, ang
+
+
+def head(s):
+    r = 62 * (abs(s["sx"]) + s["sy"]) / 2
+    x, y, _ = bowly_point(s, 0, -262)
+    return x, y, r
+
+
+def hand(s, t=0.0, side=1):
+    fc = 1 if s["facing"] >= 0 else -1
+    sw = 13 * math.sin(s["phase"]) if s["legs"] == "walk" else 0
+    hx, hy = R._bowly_arm(s["arms"], side, fc, sw, t, s["arm_phase"])
+    x, y, _ = bowly_point(s, hx, hy)
+    return x, y
+
+
+def eyes(s):
+    """His two eyes (scene coordinates) - for the blackout gag, when they're all there is to see."""
+    fc = 1 if s["facing"] >= 0 else -1
+    hx, hy, _ = head(s)
+    return [(hx - 24 + 4 * fc, hy - 12), (hx + 24 + 4 * fc, hy - 12)]
+
+
+# ================================================================== ACT 1 - EVENING: tea, the paper... PING
+INTRO, TITLE_END = 3.4, 6.6
+loc(0.0, "living")
+ep.cue(0.25, C.xylo_run(["C5", "E5", "G5", "C6"], step=0.08), 0.5)
+ep.cue(0.7, C.ta_da(), 0.45)
+room_wide(0.0)
+
+OPEN = 7.2
+A.come_out(ep, bowly, LIVING_DOOR, t=OPEN, prop="mug", arms="hold", tuck="newspaper")   # in from the hall: tea, paper
+bowly.face(**F(A.CONTENT, smile=0.5)).wait(0.2)
+hold_walk(bowly, 742.0, speed=120, arms="hold")
+SIT = bowly.t
+ep.cue(SIT, C.boing(0.3, 260), 0.35)
+bowly.arc(0.45, 742.0, SEAT_Y - 2.0, -30, legs="sit")               # ...and down onto the sofa, with a little bounce
+bowly.pose(0.15, sy=0.92).pose(0.2, "back", sy=1.0)
+bowly.face(**F(A.BLISS, smile=0.8)).pose(0.3, arms="sip")           # a sip of tea... aaah
+ep.cue(bowly.t, C.boop(300, 240, 0.25), 0.3)
+bowly.wait(0.8)
+bowly.pose(0.3, arms="reach")                                       # (the mug goes down on the side table)
+marks["mug"] = (bowly.t, TABLE_HOME - 6.0, TABLE_TOP)
+ep.cue(bowly.t, "tick-soft.wav", 0.4)
+bowly.set(prop="").pose(0.25, arms="down")
+bowly.set(tuck="", prop="newspaper", arms="hold")                   # ...the evening paper...
+ep.cue(bowly.t, "paper-shuffle.wav", 0.4)
+bowly.face(**F(A.BLISS, smile=0.9, ly=4)).wait(1.4)
+ep.cue(bowly.t - 0.8, "page-turn.wav", 0.35)
+PING = beats["PING: the bulb goes"] = bowly.t
+marks["flicker"].append((PING, PING + 0.9))                         # flick... flick... flicker...
+for k in range(4):
+    ep.cue(PING + 0.22 * k, C.tick_tock(1, 0.1), 0.2)
+POP = PING + 0.9
+ep.cue(POP, "pop-2.wav", 0.7)
+ep.cue(POP, C.zip_up(0.1), 0.3)
+bulb(POP, "dead")
+spray(POP, 0.5, LAMP_CX, SOCKET_Y - 16, (-160, 160), (-200, 80), n=12, size=5, seed=3, grav=500.0,
+      col=(255, 226, 120))
+dark(POP, 0.55, 0.05)                                               # ...PING. Dark.
+silences.append((POP, POP + 2.6))
+bowly.wait(0.9 + 0.3).face(**F(A.ALARM, eye=1.3, ly=-4)).wait(0.6)
+bowly.face(**F(A.ALARM, eye=1.3, ly=-10, lx=-4)).wait(0.6)          # ...up at the lamp
+react(bowly.t - 0.4, bowly, 1.6, zoom=1.8, dy=-150.0, back=room_wide)
+bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(1.0)        # (to us: ...right.)
+ep.cue(bowly.t - 0.6, C.sad_trombone(), 0.25)
+
+# ---- in the dark: a candle (and a face at the window)
+UP = bowly.t
+bowly.set(prop="")
+marks["paper_sofa"] = (UP, 700.0)                                   # (the paper stays on the sofa)
+bowly.pose(0.3, "out", legs="stand", y=float(BASE), x=760.0, arms="down")   # up off the sofa
+grope(bowly, 806.0, speed=60)                                       # feeling his way... to the side table
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.4)                                           # the drawer...
+ep.cue(bowly.t, "drag-item.wav", 0.4)
+ep.cue(bowly.t + 0.3, "drop-item.wav", 0.3)
+bowly.set(prop="candle_out").pose(0.3, "back", bend=0.0, sy=1.0, arms="hold")   # ...a candle
+STRIKE = beats["a candle"] = bowly.t + 0.2
+ep.cue(STRIKE, C.scrape(0.2), 0.5)                                  # (a match: scritch)
+bowly.wait(0.3).set(prop="candle")
+marks["candle"].append([STRIKE + 0.3, None])
+ep.cue(STRIKE + 0.3, C.xylo_run(["C6", "G6"], step=0.1), 0.3)
+bowly.face(**F(A.BLISS, smile=0.6)).wait(0.6)
+follow(bowly.t, cut=False, zoom=1.3, cy=420.0, dx=120.0)
+bowly.face(**F(A.CONTENT, lx=-8)).wait(0.5).face(**F(A.CONTENT, lx=8)).wait(0.4)   # (looking around...)
+bowly.walk(930.0, speed=70, arms="hold")                            # ...over to the window
+bowly.set(arms="hold", facing=1)
+FACE = beats["...a face at the window"] = bowly.t + 0.3
+later(pidge, FACE - 1.4).set(visible=1, x=1760.0, y=160.0, facing=-1)
+chick_at(FACE - 1.4, "ride")                                        # (the chick rides on Pidge's back)
+A.pidge_fly(ep, pidge, SILL_IN[0], SILL_IN[1], 1.3, -40)
+pidge.set(facing=-1)
+chick_at(pidge.t, "window")
+pidge.pose(0.15, peck=0.6)                                          # (face pressed to the glass)
+ep.cue(FACE, C.boop(1200, 1500, 0.12), 0.5)                         # AAH!
+ep.cue(FACE, C.record_scratch(), 0.3)
+later(bowly, FACE).face(**F(A.ALARM, eye=1.45)).pose(0.15, "out", lift=40, arms="up", sy=1.08)
+react(FACE, pidge, 1.2, zoom=1.8, dy=-40.0, back=lambda tt: follow(tt, cut=True, zoom=1.3, cy=420.0, dx=120.0))
+bowly.set(prop="candle_out")                                        # (his gasp blows it out)
+marks["candle"][-1][1] = bowly.t
+spray(bowly.t, 0.6, 990.0, 430.0, (-20, 20), (-80, -30), n=5, size=6, seed=4, grav=-60.0, col=(160, 160, 170))
+bowly.pose(0.2, "in", lift=0, sy=1.0)
+BLACK = beats["pitch black: just his eyes"] = bowly.t + 0.2
+marks["blackout"].append((BLACK, BLACK + 2.6))
+silences.append((BLACK, BLACK + 2.6))
+bowly.face(**F(A.ALARM, eye=1.2)).wait(0.6)
+bowly.face(**F(A.ALARM, eye=1.2, lx=-8)).wait(0.5).face(**F(A.ALARM, eye=1.2, lx=8)).wait(0.5)   # (blink. Look.)
+later(pidge, BLACK + 0.3).pose(0.15, peck=0.0)
+pidge.wait(0.6)
+A.pidge_coo(ep, pidge, 0.6)                                         # (coo, in the dark)
+
+# ---- a torch (that keeps going off)
+grope(bowly, 806.0, speed=50)
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.4)                                           # (the drawer again: rummage, rummage)
+ep.cue(bowly.t, "coins-clink-sequence.wav", 0.3)
+ep.cue(bowly.t + 0.4, "drop-item.wav", 0.3)
+bowly.set(prop="torch").pose(0.3, "back", bend=0.0, sy=1.0, arms="reach")   # ...a torch
+TORCH = beats["a torch"] = bowly.t + 0.1
+ep.cue(TORCH, "click-sharp.wav", 0.6)
+marks["torch"].append([TORCH, None, "hand"])                        # CLICK: a beam
+bowly.wait(0.5).face(**F(A.SMUG)).wait(0.4)
+lamp_shot(bowly.t, cut=False)
+bowly.set(facing=-1).wait(0.6).set(facing=1)                        # (sweep... the window: Pidge and the chick)
+ep.cue(bowly.t, C.xylo(C.hz("E6"), 0.2), 0.3)
+bowly.wait(0.6)
+FLICK = bowly.t                                                     # (...and off it goes)
+marks["torch_off"].append((FLICK, FLICK + 1.0))
+ep.cue(FLICK, C.zip_up(0.1), 0.3)
+bowly.face(**F(A.ANNOYED)).wait(0.5)
+for k in range(2):                                                  # bang, bang
+    ep.cue(bowly.t, "tap.wav", 0.5)
+    bowly.pose(0.12, arms="hold").pose(0.12, arms="reach")
+ep.cue(bowly.t, "click-sharp.wav", 0.4)                             # ...on again
+bowly.face(**F(A.SMUG)).wait(0.4)
+A.pick_up(ep, bowly, 0.4)                                           # ...and in the drawer: a box of bulbs
+ep.cue(bowly.t, "paper-shuffle.wav", 0.35)
+A.straighten(ep, bowly)
+NEWB = beats["a new bulb"] = bowly.t
+bowly.set(prop="bulb", arms="reach")
+ep.cue(NEWB, "bell-ding.wav", 0.45)
+bowly.face(**F(A.BLISS, smile=0.8)).wait(0.7)                       # (he holds it up: a NEW BULB)
+marks["torch"][-1][1] = NEWB                                        # (the torch: propped on the sofa arm, at the lamp)
+marks["torch"].append([NEWB, None, "rest"])
+ep.cue(NEWB, "impact-wood-light.wav", 0.3)
+
+# ================================================================== ACT 2 - UP THERE: five ways to reach a lamp
+room_wide(NEWB + 0.6, cut=False)
+bowly.walk(LAMP_CX, speed=110, arms="reach")                        # under the lamp
+bowly.set(arms="reach", facing=1).face(**F(A.CONTENT, ly=-10)).wait(0.6)
+
+# ---- try 1: jumping
+JUMP = beats["try 1: jumping"] = bowly.t
+lamp_shot(JUMP, cut=False)
+for k in range(3):                                                  # boing... boing... BOING (nowhere near)
+    ep.cue(bowly.t, C.boing(0.25, 340 + 50 * k), 0.4)
+    bowly.face(**F(A.DETERMINED, ly=-10)).pose(0.22, "out", lift=45 + 15 * k, arms="up")
+    bowly.pose(0.22, "in", lift=0).pose(0.1, arms="reach")
+    bowly.wait(0.25)
+bowly.face(**F(A.ANNOYED, ly=-10)).wait(0.4)
+pidge_laughs(bowly.t, 1.6, back=lamp_shot)
+
+# ---- try 2: the sofa as a trampoline (and the cord is stretchy)
+SOFA = beats["try 2: the sofa trampoline"] = later(bowly, pidge.t).t
+bowly.face(**F(A.CONTENT, lx=-6, ly=4)).wait(0.3)                   # (the sofa... it's springy)
+hop_up(bowly, LAMP_CX, SEAT_Y - 2.0, 0.4, -50, arms="reach")
+for k in range(2):                                                  # boing... boing...
+    ep.cue(bowly.t, C.boing(0.3, 260 + 40 * k), 0.45)
+    bowly.pose(0.18, "in", sy=0.9).pose(0.26, "out", lift=40 + 30 * k, sy=1.06, arms="up")
+    bowly.pose(0.26, "in", lift=0, sy=1.0)
+ep.cue(bowly.t, C.boing(0.5, 220), 0.6)
+bowly.pose(0.18, "in", sy=0.86)
+GRAB = beats["...he catches the lampshade"] = bowly.t + 0.32
+bowly.pose(0.32, "out", lift=103.0, sy=1.06, arms="up")             # BOING - right up to the shade: GOT IT
+ep.cue(GRAB, "impact-soft-2.wav", 0.5)
+HANG0 = SEAT_Y - 2.0 - 103.0                                        # (his feet, hanging: hands on the rim at 200)
+bowly.set(lift=0.0, y=HANG0, sy=1.0).face(**F(A.SMUG))
+marks["hold"].append([GRAB, None])
+bowly.wait(0.5)
+YOYO = beats["...it's stretchy"] = bowly.t
+ep.cue(YOYO, C.creak(0.8), 0.4)
+for k in range(3):                                                  # ...the cord stretches: down... and UP (a yo-yo)
+    ep.cue(bowly.t, C.slide_whistle(900, 400, 0.55), 0.3)
+    bowly.face(**F(A.ALARM, eye=1.2)).pose(0.55, "inout", y=SEAT_Y - 30.0)
+    ep.cue(bowly.t, C.slide_whistle(400, 900, 0.45), 0.3)
+    bowly.pose(0.45, "out", y=HANG0 + 20 * k)
+bowly.pose(0.6, "inout", y=SEAT_Y - 2.0)                            # (...down - feet on the sofa again)
+LETGO = bowly.t
+marks["hold"][-1][1] = LETGO
+marks["spring"].append((LETGO, LETGO + 1.6, SEAT_Y - 2.0 - 285.0))  # ...lets go: the lamp shoots back up
+ep.cue(LETGO, C.boing(0.6, 180), 0.6)
+bowly.pose(0.2, arms="down").face(**F(A.CONTENT, ly=-10))
+OUT_BULB = LETGO + 0.3                                              # ...and the dead bulb pops out of it
+bulb(OUT_BULB, "none")
+s_ = bowly.state_at(OUT_BULB + 0.7)
+hx_, hy_, hr_ = head(s_)
+fly(OUT_BULB, 0.7, (LAMP_CX, SOCKET_Y + 26.0), (hx_, hy_ - hr_ - 46.0), "bulb_dead", h=-80, spin=540)
+ep.cue(OUT_BULB + 0.7, C.boing(0.3, 600), 0.5)                      # ...BOING, off the tea cosy...
+fly(OUT_BULB + 0.7, 0.5, (hx_, hy_ - hr_ - 46.0), (hx_ + 70.0, hy_ + 40.0), "bulb_dead", h=-90, spin=360)
+later(bowly, OUT_BULB + 1.0).pose(0.2, arms="reach")
+bowly.set(prop="bulb_dead")                                         # ...and into his hand. (The old one's out!)
+ep.cue(bowly.t, "tick-soft.wav", 0.4)
+bowly.face(**F(A.SMUG)).wait(0.6)
+A.into_pocket(ep, bowly)                                            # (into his pocket it goes)
+A.smug_to_camera(ep, bowly, 0.8)
+
+# ---- try 3: the ladder (in the garden, where Hat Thief left it)
+LADDER = beats["try 3: the ladder"] = bowly.t
+bowly.set(idea=1)                                                   # (a light-bulb idea. It's the only light there is)
+marks["idea_glow"].append((LADDER, LADDER + 0.9))
+ep.cue(LADDER, C.xylo_run(["C6", "E6", "G6"], step=0.08), 0.35)
+bowly.wait(0.9).set(idea=0)
+hop_up(bowly, LAMP_CX - 60.0, float(BASE), 0.35, -30)
+follow(bowly.t, cut=False, zoom=1.15, ease_s=0.6)
+A.go_in(ep, bowly, LIVING_DOOR, speed=160)                          # out through the hall...
+OUTSIDE = bowly.t + 0.2
+loc(OUTSIDE, "home")
+wide(OUTSIDE, cx=640.0, cy=440.0, zoom=1.1)
+later(pidge, OUTSIDE).set(x=SILL_OUT[0], y=SILL_OUT[1], facing=1)    # (Pidge and the chick, on the same window sill,
+chick_at(OUTSIDE, "out")                                            #  seen from the garden)
+A.come_out(ep, bowly, HOME_DOOR, t=OUTSIDE + 0.4)
+bowly.face(**F(A.DEADPAN, lid_l=0.45, lid_r=0.45))
+for k in range(3):                                                  # (brr - night, and a tea cosy)
+    ep.cue(bowly.t, C.sniff(1), 0.2)
+    bowly.pose(0.08, sx=0.95).pose(0.08, sx=1.0)
+follow(bowly.t, cut=False, zoom=1.2, ease_s=0.8)
+bowly.walk(LADDER_DOWN[0] - 210.0, speed=150)
+bowly.set(facing=1).face(**F(A.CONTENT, ly=6))
+A.pick_up(ep, bowly)                                                # grip... HEAVE
+for k in range(3):
+    ep.cue(bowly.t, C.creak(0.4), 0.4)
+    bowly.face(**F(A.DETERMINED, eye=1.3, smile=-0.5)).pose(0.35, "inout", bend=40.0, sy=0.97)
+    bowly.pose(0.3, "inout", bend=50.0, sy=1.0)
+bowly.face(**F(A.ANNOYED, ly=6)).wait(0.4)                          # (frozen solid, into the ice)
+A.straighten(ep, bowly)
+SLIP = beats["...and the ice"] = bowly.t + 0.2
+bowly.wait(0.2).face(**F(A.ALARM, eye=1.3))
+A.slip_fall(ep, bowly, slide_by=-90.0, scramble=1.0)               # (...the ice is everywhere)
+pidge_laughs(bowly.t + 0.2, 1.8, back=lambda tt: follow(tt, cut=True, zoom=1.2))
+later(bowly, pidge.t - 0.4)
+A.stand_up(ep, bowly)
+bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.8)
+bowly.face(**F(A.CONTENT, lx=8, ly=-2)).wait(0.4)                   # (...the broom! On the fence)
+BROOM = beats["...the broom"] = bowly.t
+ep.cue(BROOM, "bell-ding.wav", 0.4)
+bowly.walk(BROOM_X + 70.0, speed=120)
+bowly.set(facing=-1)
+A.pick_up(ep, bowly)
+marks["broom_lean"][0][1] = bowly.t
+ep.cue(bowly.t, "impact-wood-light.wav", 0.3)
+bowly.set(prop="broom_up", arms="hold").pose(0.3, "back", bend=0.0, sy=1.0)
+bowly.walk(HOME_DOOR.cx + 160.0, speed=170, arms="hold")
+bowly.set(arms="hold")
+A.go_in(ep, bowly, HOME_DOOR, speed=150)                            # (in again - with the broom)
+INSIDE = bowly.t + 0.2
+loc(INSIDE, "living")
+room_wide(INSIDE)
+later(pidge, INSIDE).set(x=SILL_IN[0], y=SILL_IN[1], facing=-1)
+chick_at(INSIDE, "window")
+
+# ---- try 4: the broom as a bulb-changer
+A.come_out(ep, bowly, LIVING_DOOR, t=INSIDE + 0.3, prop="broom_up", arms="hold")
+hold_walk(bowly, LAMP_CX - 10.0, speed=130, arms="hold")
+BRM = beats["try 4: the broom as a bulb-changer"] = bowly.t
+bowly.set(facing=1)
+A.from_pocket(ep, bowly, "broom_bulb", arms="hold")                 # (the new bulb, from his pocket, on the bristles)
+bowly.face(**F(A.SMUG, ly=-8)).wait(0.4)
+lamp_shot(bowly.t, cut=False)
+bowly.pose(0.9, "inout", arms="up")                                 # up it goes... (wobble... wobble...)
+ep.cue(bowly.t - 0.5, C.slide_whistle(500, 800, 0.6), 0.25)
+bowly.face(**F(A.DETERMINED, ly=-10)).wait(0.3)
+TWIST = bowly.t
+for k in range(4):                                                  # ...twist, twist, twist (squeak, squeak)
+    ep.cue(bowly.t, C.squeak(), 0.3)
+    bowly.pose(0.18, x=bowly.st["x"] + 6.0).pose(0.18, x=bowly.st["x"] - 6.0)
+SPIN = beats["...the whole lamp spins"] = bowly.t
+marks["spin"].append((TWIST, SPIN + 2.4))                           # (he's turning the whole lamp, not the bulb)
+bowly.face(**F(A.ALARM, ly=-10)).wait(0.5)
+bowly.set(prop="broom_up").pose(0.4, "in", arms="hold")             # he pulls the broom away... the bulb stays up -
+ep.cue(bowly.t, C.slide_whistle(400, 1400, 1.2, vibrato=False), 0.3)   # the lamp UNWINDS...
+FLING = bowly.t + 1.0
+bowly.wait(1.0)
+fly(FLING, 0.8, (LAMP_CX, SOCKET_Y + 10.0), (SOFA0 + 40.0, SEAT_Y - 70.0), "bulb", h=-120, spin=720)   # ...and FLINGS it
+ep.cue(FLING, "whoosh-short.wav", 0.5)
+bowly.face(**F(A.ALARM, eye=1.4, lx=-8))
+DIVE = bowly.t + 0.1
+ep.cue(DIVE, C.slide_whistle(600, 1200, 0.4, vibrato=False), 0.35)
+bowly.set(prop="").arc(0.6, SOFA0 + 110.0, SEAT_Y - 30.0, -60, rot=-80.0, arms="dive")   # DIVE...
+CAUGHT = beats["...caught!"] = bowly.t
+ep.cue(CAUGHT, C.boing(0.4, 300), 0.5)
+ep.cue(CAUGHT, "impact-soft-3.wav", 0.4)
+bowly.set(prop="bulb", arms="reach")                                # ...onto the sofa - and caught
+bowly.face(**F(A.BLISS, smile=0.8)).wait(0.6)
+marks["broom_in"] = (CAUGHT, LAMP_CX - 90.0)                        # (the broom dropped where he stood)
+ep.cue(CAUGHT - 0.4, "impact-wood-light.wav", 0.3)
+bowly.pose(0.35, "out", rot=0.0, arms="reach", y=float(BASE), x=SOFA0 + 160.0)   # (up off the sofa)
+A.smug_to_camera(ep, bowly, 0.7)
+pidge.set(laugh=0)
+later(pidge, bowly.t - 0.5)
+A.pidge_clap(ep, pidge, 3)                                          # (a round of applause from the window)
+
+# ---- try 5: the tower
+TOWER = beats["try 5: the tower"] = later(bowly, pidge.t).t + 0.2
+room_wide(TOWER, cut=False)
+bowly.face(**F(A.CONTENT, lx=8, ly=4)).wait(0.4)                    # (...the side table)
+A.into_pocket(ep, bowly)                                            # (the bulb goes back in his pocket)
+bowly.walk(TABLE_HOME - 60.0, speed=120)
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.4)                                           # (the mug comes off it first)
+marks["mug"] = (bowly.t, TABLE_HOME - 6.0, TABLE_TOP, bowly.t + 0.6, TABLE_HOME + 60.0)
+ep.cue(bowly.t + 0.6, "tick-soft.wav", 0.4)
+bowly.wait(0.6)
+bowly.set(arms="push").pose(0.3, "back", bend=0.0, sy=1.0)
+backpedal(bowly, LAMP_CX - 60.0, speed=90, arms="push")             # ...and he drags the table under the lamp
+d_ = bowly.state_at(bowly.t)
+marks["table"].append((TOWER + 2.9, TABLE_HOME, (TABLE_HOME - LAMP_CX) / 90.0))
+ep.cue(TOWER + 2.9, C.scrape(1.5), 0.4)
+bowly.set(arms="down")
+STACK_TOP = [TABLE_TOP]
+
+
+def climb_on(a, top, dur=0.45):
+    """Up onto the stack (from the floor), arms out for balance."""
+    ep.cue(a.t, C.boing(0.2, 460), 0.3)
+    a.arc(dur, LAMP_CX, top, -50, arms="balance")
+    return a.set(arms="balance")
+
+
+def climb_off(a, x):
+    ep.cue(a.t + 0.35, "dry-thud.wav", 0.3)
+    return a.arc(0.4, x, float(BASE), -30, arms="balance").set(arms="down")
+
+
+def reach_up(a, short):
+    """Arms up, tiptoe... and the gap between his fingers and the socket."""
+    a.face(**F(A.DETERMINED, ly=-10)).pose(0.35, "out", arms="up", sy=1.04)
+    a.wait(0.6)
+    if short:
+        a.face(**F(A.ANNOYED, ly=-10)).wait(0.4)
+    return a.pose(0.25, arms="balance", sy=1.0)
+
+
+lamp_shot(bowly.t, cut=False)
+climb_on(bowly, TABLE_TOP)                                          # 1: the table. ...no.
+reach_up(bowly, True)
+climb_off(bowly, LAMP_CX - 120.0)
+for i, cx_ in enumerate((SOFA0 + 110.0, SOFA1 - 110.0)):            # 2, 3: a cushion... and another
+    bowly.walk(cx_ - 40.0 if i == 0 else cx_ + 70.0, speed=130)
+    bowly.set(facing=1 if i == 0 else -1)
+    bowly.pose(0.3, arms="reach")
+    marks["cushions_sofa"][i][1] = bowly.t
+    ep.cue(bowly.t, "paper-handle-1.wav", 0.3)
+    bowly.set(prop="cushion", arms="carry")
+    bowly.walk(LAMP_CX - 90.0, speed=130, arms="carry")
+    bowly.set(facing=1, arms="carry")
+    STACK_TOP.append(STACK_TOP[-1] - CUSHION_T)
+    bowly.pose(0.3, arms="up")
+    marks["stack"].append((bowly.t, "cushion"))                     # (plop: on the stack)
+    ep.cue(bowly.t, "impact-soft-1.wav", 0.4)
+    bowly.set(prop="").pose(0.2, arms="down")
+    climb_on(bowly, STACK_TOP[-1])
+    reach_up(bowly, True)
+    if i == 1:                                                      # (SO close. Fingertips. Tiptoe...)
+        bowly.face(**F(A.DETERMINED, eye=1.3, ly=-10)).pose(0.4, arms="up", sy=1.08)
+        ep.cue(bowly.t, C.creak(0.5), 0.3)
+        bowly.wait(0.5).face(**F(A.ANNOYED, ly=-10)).pose(0.25, arms="balance", sy=1.0)
+        react(bowly.t - 1.0, bowly, 1.2, zoom=1.9, dy=-200.0, back=lamp_shot)
+    climb_off(bowly, LAMP_CX - 120.0)
+PAPERS = beats["...the old newspapers"] = bowly.t
+bowly.face(**F(A.CONTENT, lx=8, ly=4)).wait(0.4)                    # (...the papers under the TV)
+follow(bowly.t, cut=False, zoom=1.15, ease_s=0.8)
+bowly.walk(PAPERS_X - 110.0, speed=150)
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.45)
+marks["papers_home"][1] = bowly.t
+ep.cue(bowly.t, "paper-shuffle.wav", 0.45)
+bowly.set(prop="papers", arms="carry").pose(0.3, "back", bend=0.0, sy=1.0)
+bowly.walk(LAMP_CX - 90.0, speed=150, arms="carry")
+bowly.set(facing=1, arms="carry")
+lamp_shot(bowly.t, cut=False)
+STACK_TOP.append(STACK_TOP[-1] - PAPERS_T)
+bowly.pose(0.3, arms="up")
+marks["stack"].append((bowly.t, "papers"))
+ep.cue(bowly.t, "paper-handle-2.wav", 0.4)
+bowly.set(prop="").pose(0.2, arms="down")
+TOP = beats["...at the top"] = bowly.t
+climb_on(bowly, STACK_TOP[-1], 0.5)
+WOBS = bowly.t
+for k in range(3):                                                  # (wobble... wobble...)
+    ep.cue(bowly.t, C.creak(0.3), 0.3)
+    bowly.pose(0.3, "inout", lean=6.0).pose(0.3, "inout", lean=-6.0)
+bowly.pose(0.2, lean=0.0)
+marks["wobble"] = [(WOBS, bowly.t)]
+bowly.face(**F(A.SMUG, ly=-10)).pose(0.35, arms="up")              # ...he can reach. He CAN REACH.
+A.from_pocket(ep, bowly, "bulb", arms="up")                         # (the new bulb, from his pocket)
+OFF2 = beats["...the torch goes off"] = bowly.t + 0.3               # (and the torch picks NOW to go off)
+marks["torch_off"].append((OFF2, OFF2 + 2.6))
+ep.cue(OFF2, C.zip_up(0.1), 0.35)
+marks["blackout"].append((OFF2, OFF2 + 2.6))
+silences.append((OFF2, OFF2 + 2.6))
+bowly.wait(0.5).face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(1.0)   # (just his eyes. Blink.)
+later(pidge, OFF2 + 1.3)
+for k in range(3):                                                  # (Pidge taps on the glass...)
+    ep.cue(pidge.t + 0.12, "tap.wav", 0.4)
+    pidge.pose(0.12, "in", peck=1.0).pose(0.14, "out", peck=0.0)
+ep.cue(OFF2 + 2.6, "click-sharp.wav", 0.35)                         # ...and back it comes. (Thank you, Pidge.)
+later(bowly, OFF2 + 2.6).face(**F(A.CONTENT, ly=-10)).wait(0.4)
+SCREW = beats["...screwing it in"] = bowly.t
+for k in range(4):                                                  # twist... twist... (squeak)
+    ep.cue(bowly.t, C.squeak(), 0.35)
+    bowly.pose(0.2, sx=0.96).pose(0.2, sx=1.0)
+bowly.set(prop="")
+bulb(bowly.t, "new")
+LIGHT = beats["LIGHT!"] = bowly.t + 0.4
+bulb(LIGHT, "on")
+dark(LIGHT, 0.0, 0.15)
+marks["torch"][-1][1] = LIGHT
+ep.cue(LIGHT, "bell-ding.wav", 0.6)
+ep.cue(LIGHT + 0.05, C.ta_da(), 0.45)
+bowly.wait(0.4).face(**F(A.BLISS, smile=1.0)).pose(0.3, arms="up", sy=1.06)   # LIGHT!
+later(pidge, LIGHT + 0.3)
+A.pidge_clap(ep, pidge, 4)
+chick_laughs(LIGHT + 0.3, 1.6)
+bowly.wait(0.6)
+A.smug_to_camera(ep, bowly, 0.7)
+
+# ---- ...and down comes the tower (the stretchy cord again)
+FALL = beats["...and down comes the tower"] = bowly.t + 0.2
+ep.cue(FALL, C.creak(0.6), 0.45)
+marks["wobble"].append((FALL, FALL + 1.0))
+for k in range(2):
+    bowly.pose(0.25, "inout", lean=10.0, arms="balance").pose(0.25, "inout", lean=-10.0)
+bowly.face(**F(A.ALARM, eye=1.4)).pose(0.15, lean=0.0, arms="up")  # ...he grabs the lampshade...
+GO = bowly.t
+marks["collapse"] = GO
+ep.cue(GO, C.clank(), 0.5)
+ep.cue(GO + 0.1, "impact-wood-light.wav", 0.6)
+ep.cue(GO + 0.35, "paper-crumple.wav", 0.4)
+ep.shake(GO + 0.3, 10, 0.35)
+marks["table_tip"] = GO + 0.1
+stk = STACK_TOP
+fly(GO, 0.6, (LAMP_CX + 10.0, stk[3] + 15.0), (LAMP_CX + 260.0, BASE - 10.0), "papers", h=-60, spin=200)
+for k, (dx, h) in enumerate(((-210, -90), (170, -70))):             # (cushions this way and that)
+    fly(GO + 0.05 * k, 0.55, (LAMP_CX, stk[1 + k] + 17.0), (LAMP_CX + dx, BASE - 16.0), "cushion", h=h, spin=90 * (k * 2 - 1))
+    marks["cushions_floor"].append((GO + 0.6, LAMP_CX + dx))
+for k in range(5):                                                  # (sheets of newspaper, everywhere)
+    sx_ = LAMP_CX + 120 + 70 * k
+    fly(GO + 0.1 + 0.05 * k, 0.8 + 0.1 * k, (LAMP_CX + 20.0, stk[3] + 12.0), (sx_, BASE - 6.0), "sheet", h=-90 - 20 * k,
+        spin=150 * (k % 2 * 2 - 1))
+    marks["sheets"].append((GO + 0.9 + 0.1 * k, sx_))
+marks["papers_floor"] = (GO + 0.6, LAMP_CX + 260.0)
+marks["hold"].append([GO, None])                                    # (...and hangs there, from the lamp)
+LOWER = beats["...lowered gently to the floor"] = GO + 1.2
+bowly.wait(1.2)
+ep.cue(LOWER, C.creak(1.2), 0.4)
+ep.cue(LOWER, C.slide_whistle(1000, 400, 2.4), 0.3)
+bowly.face(**F(A.ALARM, eye=1.2, ly=8)).pose(2.4, "inout", y=float(BASE))   # ...the cord stretches, all the way down
+LANDED = bowly.t
+bowly.face(**F(A.CONTENT, lx=4)).wait(0.5)
+marks["hold"][-1][1] = LANDED + 0.4
+marks["spring"].append((LANDED + 0.4, LANDED + 2.2, float(BASE) - 285.0))
+ep.cue(LANDED + 0.4, C.boing(0.7, 160), 0.6)                        # ...he lets go: BOING, back up it goes
+bowly.wait(0.4).pose(0.25, arms="down").face(**F(A.BLISS, smile=0.8)).wait(0.6)
+ep.cue(bowly.t, C.boing(0.3, 260), 0.35)
+cush_x = marks["cushions_floor"][0][1]
+bowly.walk(cush_x + 30.0, speed=90)
+bowly.set(facing=1)
+bowly.pose(0.4, "out", legs="sit", y=float(BASE) - 10.0, arms="down")   # ...and flops down on a cushion. Done.
+ep.cue(bowly.t, "impact-soft-3.wav", 0.4)
+A.deadpan(ep, bowly, 1.0)
+
+# ================================================================== ACT 3 - TOPPER: morning
+DAWN = beats["...it's morning"] = bowly.t + 0.4
+marks["sky"] = DAWN
+for k in range(3):
+    ep.cue(DAWN + 1.2 + 0.7 * k, C.tweet(2), 0.3)
+bowly.wait(1.5).face(**F(A.CONTENT, lx=8, ly=-4)).wait(0.6)         # (...the window. It's light.)
+bowly.face(**F(A.ALARM, lx=8, ly=-4)).wait(0.5)
+react(bowly.t - 0.5, bowly, 1.4, zoom=1.8, dy=-150.0, back=room_wide)
+bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.9)        # (it's MORNING.)
+MAIL = beats["...the morning paper"] = bowly.t + 0.2
+marks["morning_paper"] = (MAIL, None)
+ep.cue(MAIL, "drop-item.wav", 0.5)                                  # (THUMP: the paper, through the door)
+ep.cue(MAIL + 0.05, "paper-handle-1.wav", 0.4)
+bowly.wait(0.5).face(**F(A.CONTENT, lx=-8)).wait(0.4)
+A.stand_up(ep, bowly)
+bowly.walk(LIVING_DOOR.cx + 110.0, speed=120)                       # (to the door...)
+bowly.set(facing=-1)
+A.pick_up(ep, bowly, 0.4)
+marks["morning_paper"] = (MAIL, bowly.t)
+bowly.set(tuck="newspaper").pose(0.3, "back", bend=0.0, sy=1.0, arms="down")
+bowly.walk(SWITCH[0] + 70.0, speed=90)
+bowly.set(facing=-1).pose(0.2, arms="reach")
+CLICK = beats["...light off"] = bowly.t
+ep.cue(CLICK, "click-sharp.wav", 0.55)
+marks["switch"].append((CLICK, 0))
+bulb(CLICK, "new")                                                  # (the bulb goes off. It's daytime anyway.)
+bowly.pose(0.2, arms="down")
+A.smug_to_camera(ep, bowly, 0.8)
+bowly.walk(TABLE_HOME + 20.0, speed=120)                            # (his tea - on the floor by the sofa)
+bowly.set(facing=-1)
+A.pick_up(ep, bowly, 0.4)
+mug_t = marks["mug"]
+marks["mug"] = (mug_t[0], mug_t[1], mug_t[2], mug_t[3], mug_t[4], bowly.t)
+bowly.set(prop="mug").pose(0.3, "back", bend=0.0, sy=1.0, arms="hold")
+bowly.face(**F(A.BLISS, smile=0.7)).pose(0.3, arms="sip")          # a sip...
+COLD = beats["...cold tea"] = bowly.t + 0.3
+ep.cue(COLD, C.boop(500, 200, 0.2), 0.4)
+bowly.wait(0.3).face(**F(A.ANNOYED, eye=1.2, smile=-0.6)).wait(0.7)   # ...COLD.
+bowly.pose(0.3, arms="hold").face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.8)
+GLOW = beats["...the old bulb"] = bowly.t + 0.2                     # (...something in his pocket. Warm.)
+bowly.face(**F(A.CONTENT, ly=6)).wait(0.3)
+A.from_pocket(ep, bowly, "bulb_dead", arms="reach")                 # (the old, dead bulb...)
+bowly.face(**F(A.CONTENT, lx=8, ly=-2)).wait(0.5)
+LIT = bowly.t
+bowly.set(prop="bulb_lit")                                          # ...PING. It lights up. In his hand.
+ep.cue(LIT, "bell-ding.wav", 0.55)
+ep.cue(LIT + 0.1, C.xylo_run(["C6", "E6", "G6", "C7"], step=0.06), 0.35)
+react(LIT + 0.1, bowly, 2.2, zoom=1.8, dy=-160.0, back=room_wide)
+bowly.wait(0.5).face(**F(A.ALARM, eye=1.4, lx=8)).wait(0.8)
+bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(1.2)          # (to us.)
+later(pidge, bowly.t - 1.0)
+A.pidge_laugh(ep, pidge, 1.6)
+chick_laughs(pidge.t - 1.6, 1.6)
+END = beats["end card"] = max(bowly.t, pidge.t) + 0.4
+TOTAL = END + 6.0
+ep.cue(END, C.xylo_run(["C5", "E5", "G5", "C6"], step=0.08), 0.45)
+ep.cue(END + 0.45, C.ta_da(), 0.4)
+
+# ------------------------------------------------------------------ score
+cuts = []
+for a, b in sorted(silences + waltzes + galops):
+    if cuts and a - cuts[-1][1] < 1.5:
+        cuts[-1] = (cuts[-1][0], max(cuts[-1][1], b))
+    else:
+        cuts.append((a, b))
+t0 = INTRO
+for a, b in cuts:
+    ep.section("funk", t0, a)
+    t0 = max(t0, b)
+ep.section("funk", t0, TOTAL - 0.3)
+for a, b in waltzes:
+    ep.section("waltz", a, b)
+for a, b in galops:
+    ep.section("galop", a, b)
+
+
+# ------------------------------------------------------------------ the lamp, the light, the dark
+def dark_level(t):
+    """How dark it is (0 lit .. 1 black): the room's state, the flicker before PING, and the blackouts."""
+    w = where(t)
+    if w == "home":
+        return 0.55
+    lvl, prev_t, prev_l = 0.0, 0.0, 0.0
+    for tt, level, ramp in sorted(marks["dark"]):
+        if t < tt:
+            break
+        k = 1.0 if ramp <= 0 else min(1.0, (t - tt) / ramp)
+        lvl = lvl + (level - lvl) * k
+    for t0, t1 in marks["flicker"]:
+        if t0 <= t < t1:
+            lvl = 0.5 if int((t - t0) / 0.11) % 2 else 0.05
+    for t0, t1 in marks["blackout"]:
+        if t0 <= t < t1:
+            lvl = 0.95
+    return lvl
+
+
+def lamp_shade(t):
+    """(x, y of the shade's top) - hanging at rest, held (it follows his hands, the cord stretching), springing back
+    after he lets go, or wobbling round and round (the broom)."""
+    x, y = LAMP_CX, SHADE_TOP
+    for t0, t1 in marks["hold"]:
+        if t0 <= t < (t1 if t1 is not None else 1e9):
+            s = bowly.state_at(t)
+            hy = s["y"] - 285 * s["sy"] - s["lift"]
+            return LAMP_CX, min(hy - SHADE_H, 420.0)
+    for t0, t1, y_rel in marks["spring"]:
+        if t0 <= t < t1:
+            u = t - t0
+            y_from = y_rel - SHADE_H
+            y = SHADE_TOP + (y_from - SHADE_TOP) * math.exp(-6 * u) * math.cos(11 * u)
+            x = LAMP_CX + 14 * math.exp(-2.5 * u) * math.sin(7 * u)
+    return x, y
+
+
+def spin_amount(t):
+    for t0, t1 in marks["spin"]:
+        if t0 <= t < t1:
+            u = (t - t0) / (t1 - t0)
+            return math.sin(u * math.pi) * (6 + 18 * u)              # (angle speed: winds up, unwinds faster)
+    return 0.0
+
+
+def far_with_window(base, kind):
+    """The living room's back wall with the window at night (dark, a moon) or at dawn (pink and gold)."""
+    img = base.copy()
+    p = Pen(img)
+    mx, my = (WX0 + WX1) / 2, (WY0 + WY1) / 2
+    panes = [(WX0, WY0, mx - 5, my - 5), (mx + 5, WY0, WX1, my - 5), (WX0, my + 5, mx - 5, WY1),
+             (mx + 5, my + 5, WX1, WY1)]
+    for k, (x0, y0, x1, y1) in enumerate(panes):
+        if kind == "night":
+            p.rect((x0, y0, x1, y1), (28, 34, 70), r=2, w=0)
+            if k >= 2:
+                p.rect((x0, y1 - 40, x1, y1), (120, 130, 160), r=0, w=0)   # (snow, by moonlight)
+        else:
+            top, bot = (250, 170, 150), (255, 214, 150)
+            p.rect((x0, y0, x1, y1), top if k < 2 else bot, r=2, w=0)
+            if k >= 2:
+                p.rect((x0, y1 - 40, x1, y1), (250, 236, 226), r=0, w=0)
+    if kind == "night":
+        p.ell((WX0 + 30, WY0 + 22, WX0 + 66, WY0 + 58), (240, 240, 220), w=0)          # the moon
+        for sx_, sy_ in ((WX0 + 100, WY0 + 30), (WX1 - 40, WY0 + 60), (WX1 - 90, WY0 + 26)):
+            p.ell((sx_ - 2, sy_ - 2, sx_ + 2, sy_ + 2), (250, 250, 230), w=0)
+    else:
+        p.ell((WX0 + 40, my + 30, WX0 + 120, my + 110), (255, 236, 160), w=0)            # the sun, coming up
+    return img
+
+
+# ------------------------------------------------------------------ the scene (living room + the garden at night)
+class Scene:
+    def __init__(self):
+        day = S.paint_living_far()
+        self.far_day, self.far_night, self.far_dawn = day, far_with_window(day, "night"), far_with_window(day, "dawn")
+        self.living_near = S.paint_living_room(table=False, cushions=False)
+        self.home_far = S.paint_far(seed_sun=False)
+        Pen(self.home_far).ell((1260, 80, 1330, 150), (240, 240, 220), w=0)             # (a moon, outside)
+        self.home_near = S.paint_home(ice=False, tall_door=True)
+        LIVING_DOOR.plate, HOME_DOOR.plate = self.living_near, self.home_near
+        self.snow = S.Snowfall(50, seed=17)
+        self.font_big = ImageFont.truetype(T.TITLE_FONT, 92)
+        self.font_mid = ImageFont.truetype(T.TITLE_FONT, 40)
+        self._blend = {}
+        self.set_time(0.0)
+
+    def set_time(self, t):
+        w = where(t)
+        scene_loc[0] = w
+        if w == "home":
+            self.far, self.near = self.home_far, self.home_near
+            return
+        self.near = self.living_near
+        d = marks["sky"]
+        if d is None or t < d:
+            self.far = self.far_night
+        elif t < d + 2.5:
+            k = round(smooth01((t - d) / 2.5), 2)
+            self.far = self._blend.setdefault(("nd", k), Image.blend(self.far_night, self.far_dawn, k))
+        elif t < d + 5.0:
+            k = round(smooth01((t - d - 2.5) / 2.5), 2)
+            self.far = self._blend.setdefault(("dd", k), Image.blend(self.far_dawn, self.far_day, k))
+        else:
+            self.far = self.far_day
+        if len(self._blend) > 120:
+            self._blend.clear()
+
+    # ---- behind the characters
+    def draw_dynamic(self, p, t):
+        if scene_loc[0] == "home":
+            self.garden(p, t)
+            return
+        LIVING_DOOR.draw_back(p, t)
+        self.wall_poster(p)
+        on = state_at(marks["switch"], t, 1)                                         # the light switch
+        p.rect((SWITCH[0] - 14, SWITCH[1] - 20, SWITCH[0] + 14, SWITCH[1] + 20), (250, 248, 240), r=3, w=0)
+        p.rect((SWITCH[0] - 4, SWITCH[1] - (12 if on else -2), SWITCH[0] + 4, SWITCH[1] + (2 if on else 12)),
+               (150, 150, 160), r=2, w=0)
+        mp = marks["morning_paper"]
+        if mp and t >= mp[0] and (mp[1] is None or t < mp[1]):                       # the morning paper, on the mat
+            R.PROPS["newspaper"](p, LIVING_DOOR.cx + 40.0, BASE - 14.0, 1, t)
+        self.screen(p)
+        self.bike(p)
+        self.lamp(p, t)
+        self.furniture(p, t)
+
+    def wall_poster(self, p):
+        x0, y0, x1, y1 = WALL_POSTER
+        x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        p.rect((x - 34, y - 44, x + 34, y + 44), (252, 250, 240), r=3, w=0)
+        p.text((x, y - 28), "MY NEW YEAR", 9, (90, 90, 100), stroke=0)
+        p.text((x, y - 6), "GET FIT!", 15, (214, 48, 52), stroke=0)
+        p.ell((x - 10, y + 8, x + 10, y + 28), (250, 214, 176), w=0)
+        p.text((x, y + 40), "...NEXT YEAR", 10, (50, 90, 200), stroke=0)
+
+    def screen(self, p):
+        x0, y0, x1, y1 = SCREEN
+        p.rect((x0, y0, x1, y1), (26, 30, 36), r=4, w=0)                              # (the TV: off)
+
+    def bike(self, p):
+        """E5's exercise bike, still in the corner by the window."""
+        x, y = CX_BIKE, CY_BIKE
+        dark_, metal = (60, 64, 80), (150, 156, 170)
+        p.rect((x - 130, BASE - 20, x + 150, BASE - 8), dark_, r=6, w=0)
+        p.line([(x - 52, BASE - 14), (x - 52, y - 36)], w=12, fill=dark_)
+        p.ell((x - 86, y - 50, x - 18, y - 30), (40, 40, 48), w=0)
+        p.line([(x + 110, BASE - 14), (x + 62, y - 88)], w=12, fill=dark_)
+        p.line([(x - 6, y - 90), (x + 66, y - 94)], w=9, fill=metal)
+        fx, fy = x + 110, BASE - 76
+        p.ell((fx - 50, fy - 50, fx + 50, fy + 50), (200, 60, 60), w=0)
+        p.ell((fx - 40, fy - 40, fx + 40, fy + 40), (90, 94, 110), w=0)
+        p.line([(x, y), (fx, fy)], w=4, fill=(40, 40, 48))
+        p.ell((x - 9, y - 9, x + 9, y + 9), dark_, w=0)
+
+    def lamp(self, p, t):
+        """The ceiling lamp on its (stretchy) cord: shade, bulb (lit / dead / none / new / on), turning round when
+        he twists it with the broom."""
+        p.rect((-10, -10, 1610, 18), (226, 214, 196), r=0, w=0)                       # (the ceiling)
+        x, y = lamp_shade(t)
+        sp = spin_amount(t)
+        if sp:                                                                         # (a twisted cord)
+            pts = [(LAMP_CX + 6 * math.sin(k * 1.3 + sp), 18 + (y - 18) * k / 12) for k in range(13)]
+            p.line(pts, w=4, fill=(60, 60, 70))
+        else:
+            p.line([(LAMP_CX, 18), (x, y)], w=4, fill=(60, 60, 70))
+        p.ell((x - 10, 12, x + 10, 26) if False else (LAMP_CX - 14, 10, LAMP_CX + 14, 24), (200, 196, 186), w=0)
+        wf = abs(math.cos(sp)) if sp else 1.0                                          # (turning: the shade narrows)
+        p.poly([(x - 26 * wf, y), (x + 26 * wf, y), (x + 58 * wf, y + SHADE_H), (x - 58 * wf, y + SHADE_H)],
+               (196, 70, 64), w=0)
+        p.rect((x - 58 * wf, y + SHADE_H - 6, x + 58 * wf, y + SHADE_H), (160, 52, 48), r=2, w=0)
+        st = state_at(marks["bulb"], t, "lit")
+        by = y + SHADE_H + 8 + 26                                                      # (the bulb's cap, under it)
+        if st in ("lit", "on"):
+            _bulb_lit(p, x, by - 26, 1, t)
+        elif st in ("dead", "new"):
+            p.rect((x - 7, by - 34, x + 7, by - 22), (170, 172, 180), r=2, w=0)
+            p.ell((x - 15, by - 26, x + 15, by + 6), (176, 178, 186) if st == "dead" else (250, 250, 236), w=0)
+        else:
+            p.rect((x - 9, y + SHADE_H - 2, x + 9, y + SHADE_H + 10), (90, 90, 100), r=2, w=0)   # (empty socket)
+
+    def furniture(self, p, t):
+        """The side table (dragged under the lamp, tipped over at the end), the mug, the cushions (on the sofa, on
+        the stack, on the floor), the old papers (under the TV, on the stack, everywhere), the broom."""
+        s0, s1 = SOFA0, SOFA1
+        for i, (t0, t1) in enumerate(marks["cushions_sofa"]):                          # cushions on the sofa
+            if t1 is None or t < t1:
+                cx = (s0 + 110, s1 - 110)[i]
+                p.rect((cx - 60, SEAT_Y - 120, cx + 60, SEAT_Y - 40), CUSH, r=20, w=0)
+        ps = marks["paper_sofa"]
+        if ps and t >= ps[0]:
+            R.PROPS["newspaper"](p, ps[1], SEAT_Y - 14.0, 1, t)
+        ph = marks["papers_home"]
+        if ph[1] is None or t < ph[1]:                                                 # the papers, under the TV
+            _papers(p, PAPERS_X, BASE - 10.0, 1, t)
+        tx, tilt = self.table_x(t)
+        if marks["table_tip"] is not None and t >= marks["table_tip"]:                 # (on its side, after the fall)
+            k = smooth01((t - marks["table_tip"]) / 0.4)
+            p.rotate(tx + 40, BASE, -85 * k)
+            self.table_draw(p, tx, t)
+            p.rotate(0, 0, 0)
+        else:
+            self.table_draw(p, tx, t)
+        mg = marks["mug"]
+        if mg is not None and t >= mg[0]:                                              # the mug
+            if len(mg) >= 5 and t >= mg[3]:
+                if len(mg) < 6 or t < mg[5]:
+                    R.PROPS["mug"](p, mg[4], BASE - 6.0, 1, t)
+            else:
+                R.PROPS["mug"](p, tx - 6.0, TABLE_TOP - 4.0, 1, t)
+        cf = marks.get("collapse")
+        top = TABLE_TOP
+        for ts, kind in marks["stack"]:                                                # the stack on the table
+            if t >= ts and (cf is None or t < cf):
+                wob = 0.0
+                for w0, w1 in marks.get("wobble", []):
+                    if w0 <= t < w1:
+                        wob = 4 * math.sin((t - w0) * 18)
+                if kind == "cushion":
+                    p.rect((LAMP_CX - 58 + wob, top - CUSHION_T, LAMP_CX + 58 + wob, top), CUSH, r=14, w=0)
+                    top -= CUSHION_T
+                else:
+                    _papers(p, LAMP_CX + wob * 1.5, top - 2.0, 1, t)
+                    top -= PAPERS_T
+        for tl, x in marks["cushions_floor"]:
+            if t >= tl:
+                p.rect((x - 58, BASE - 34, x + 58, BASE), CUSH, r=14, w=0)
+        pf = marks.get("papers_floor")
+        if pf and t >= pf[0]:
+            _papers(p, pf[1], BASE - 6.0, 1, t)
+        for tl, x in marks["sheets"]:
+            if t >= tl:
+                _sheet(p, x, BASE - 4.0, 1, t)
+        bi = marks["broom_in"]
+        if bi and t >= bi[0]:                                                          # the broom, on the floor
+            p.line([(bi[1] - 100, BASE - 8), (bi[1] + 90, BASE - 8)], w=8, fill=(150, 110, 70))
+            p.poly([(bi[1] + 90, BASE - 16), (bi[1] + 130, BASE - 22), (bi[1] + 130, BASE), (bi[1] + 90, BASE - 2)],
+                   (222, 186, 96), w=0)
+
+    def table_x(self, t):
+        x = TABLE_HOME
+        for t0, x0, dur in marks["table"]:
+            if t >= t0:
+                x = LAMP_CX if dur <= 0 else x0 + (LAMP_CX - x0) * smooth01((t - t0) / dur)
+                if dur <= 0:
+                    x = x0
+        return x, 0.0
+
+    def table_draw(self, p, x, t):
+        p.rect((x - 40, BASE - 120, x + 40, BASE - 106), WOOD, r=4, w=0)
+        p.rect((x - 6, BASE - 106, x + 6, BASE), (120, 84, 54), r=2, w=0)
+        p.rect((x - 30, BASE - 106, x + 30, BASE - 92), (130, 90, 58), r=3, w=0)       # (the drawer)
+        p.ell((x - 4, BASE - 103, x + 4, BASE - 95), (220, 190, 120), w=0)
+
+    def garden(self, p, t):
+        """Outside, at night: the ladder frozen to the path (Hat Thief left it there), the broom on the fence, the
+        rod in the snow, the front window dark."""
+        S.draw_smoke(p, t)
+        HOME_DOOR.draw_back(p, t)
+        p.rect((40, 404, 175, 520), (34, 40, 74), r=6, w=0)                            # (the front window, dark)
+        p.rect((LADDER_DOWN[0] - 175, BASE - 14, LADDER_DOWN[0] + 175, BASE + 10), (176, 214, 240), r=10, w=0)   # ice
+        lx, ly = LADDER_DOWN
+        p.rect((lx - 150, ly - 12, lx + 150, ly), (176, 128, 74), r=3, w=0)            # the ladder, flat
+        for k in range(9):
+            rx = lx - 140 + k * 35
+            p.rect((rx, ly - 12, rx + 6, ly), (120, 84, 46), r=1, w=0)
+        for k in range(6):                                                              # (frost on it)
+            p.line([(lx - 130 + 50 * k, ly - 12), (lx - 110 + 50 * k, ly - 2)], w=3, fill=(236, 248, 255))
+        if marks["broom_lean"][0][1] is None or t < marks["broom_lean"][0][1]:
+            p.line([(BROOM_X + 22, BASE - 46), (BROOM_X - 22, BASE - 230)], w=8, fill=(150, 110, 70))
+            p.poly([(BROOM_X + 8, BASE - 50), (BROOM_X + 36, BASE - 42), (BROOM_X + 44, BASE), (BROOM_X + 2, BASE)],
+                   (222, 186, 96), w=0)
+        p.line([(ROD_REST - 120, BASE - 8), (ROD_REST + 120, BASE - 14)], w=7, fill=(110, 75, 50))   # the rod
+
+    # ---- in front of the characters
+    def draw_front(self, p, t):
+        w = scene_loc[0]
+        if w == "home":
+            HOME_DOOR.draw_front(p, t)
+            if state_at(marks["chick"], t, "hidden") == "out":
+                draw_chick(p, CHICK_OUT[0], CHICK_OUT[1], t, self.chick_laughing(t))
+        else:
+            LIVING_DOOR.draw_front(p, t)
+            place = state_at(marks["chick"], t, "hidden")
+            if place == "window":
+                draw_chick(p, CHICK_IN[0], CHICK_IN[1], t, self.chick_laughing(t))
+            elif place == "ride":                                                      # on Pidge's back, flying in
+                ps = pidge.state_at(t)
+                if ps["visible"]:
+                    draw_chick(p, ps["x"] - 6 * (1 if ps["facing"] >= 0 else -1), ps["y"] - 46, t)
+        for t0, t1, x0, y0, x1, y1, hh, spin, prop, wh in marks["flyers"]:              # things in the air
+            if t0 <= t < t1 and wh == w:
+                k = (t - t0) / (t1 - t0)
+                x = x0 + (x1 - x0) * k
+                y = y0 + (y1 - y0) * k + hh * 4 * k * (1 - k)
+                p.rotate(x, y, spin * k)
+                R.PROPS[prop](p, x, y, 1, t)
+                p.rotate(0, 0, 0)
+        for t0, dur, x, y, vx, vy, n, size, seed, grav, col, wh in marks["sprays"]:
+            if t0 <= t < t0 + dur and wh == w:
+                k = t - t0
+                rnd = random.Random(seed)
+                fade = 1 - (k / dur) ** 2
+                for _ in range(n):
+                    vx_, vy_ = rnd.uniform(*vx), rnd.uniform(*vy)
+                    px, py = x + vx_ * k, y + vy_ * k + grav * k * k
+                    rr = size * rnd.uniform(0.6, 1.2) * fade
+                    if rr > 1:
+                        p.ell((px - rr, py - rr, px + rr, py + rr), col, w=0)
+
+    def chick_laughing(self, t):
+        return any(t0 <= t < t1 for t0, t1 in marks["chick_laugh"])
+
+    # ---- on the output frame: the dark (with the light that gets through it), snow outside, cards
+    def to_screen(self, t, x, y):
+        cx, cy, z = ep.shot_at(t)
+        cw, ch = 1600.0 / z, 900.0 / z
+        x0 = min(max(cx - cw / 2, 0.0), 1600.0 - cw)
+        y0 = min(max(cy - ch / 2, 0.0), 900.0 - ch)
+        return (x - x0) * z * T.OUT_W / 1600.0, (y - y0) * z * T.OUT_H / 900.0, z * T.OUT_W / 1600.0
+
+    def darkness(self, out, t):
+        a = dark_level(t)
+        if a <= 0.01:
+            return
+        W, H = out.size
+        mask = Image.new("L", (W, H), int(255 * a))
+        md = ImageDraw.Draw(mask)
+        bs = bowly.state_at(t)
+        if any(t0 <= t < t1 for t0, t1 in marks["blackout"]):                          # just his eyes
+            if bs["visible"]:
+                for ex, ey in eyes(bs):
+                    sx, sy, sc = self.to_screen(t, ex, ey)
+                    r = 9 * sc
+                    md.ellipse((sx - r, sy - r * 1.2, sx + r, sy + r * 1.2), fill=0)
+        else:
+            for t0, t1 in marks["candle"]:                                             # the candle's glow
+                if t0 <= t < (t1 if t1 is not None else 1e9):
+                    hx_, hy_ = hand(bs, t)
+                    sx, sy, sc = self.to_screen(t, hx_, hy_ - 50)
+                    for r, v in ((150, int(255 * a * 0.6)), (100, int(255 * a * 0.3)), (60, 0)):
+                        md.ellipse((sx - r * sc, sy - r * sc, sx + r * sc, sy + r * sc), fill=v)
+            off = any(t0 <= t < t1 for t0, t1 in marks["torch_off"])
+            for t0, t1, how in marks["torch"]:                                         # the torch's beam
+                if off or not (t0 <= t < (t1 if t1 is not None else 1e9)):
+                    continue
+                if how == "hand":
+                    hx_, hy_ = hand(bs, t)
+                    fc = 1 if bs["facing"] >= 0 else -1
+                    src, aim = (hx_ + 30 * fc, hy_), (hx_ + 900 * fc, hy_ - 220)
+                else:
+                    src, aim = TORCH_REST, (LAMP_CX - 40.0, SOCKET_Y - 30.0)
+                (ax, ay), (bx, by) = src, aim
+                L = math.hypot(bx - ax, by - ay)
+                nx, ny = -(by - ay) / L, (bx - ax) / L
+                half = 230.0
+                poly = [(ax + nx * 10, ay + ny * 10), (ax - nx * 10, ay - ny * 10),
+                        (bx - nx * half, by - ny * half), (bx + nx * half, by + ny * half)]
+                md.polygon([self.to_screen(t, px, py)[:2] for px, py in poly], fill=int(255 * a * 0.25))
+            if where(t) == "home":                                                     # the street lamp
+                sx, sy, sc = self.to_screen(t, LAMP_X, PERCH_Y + 45)
+                for r, v in ((220, int(255 * a * 0.6)), (130, int(255 * a * 0.25))):
+                    md.ellipse((sx - r * sc, sy - r * sc, sx + r * sc, sy + r * sc), fill=v)
+            for t0, t1 in marks["idea_glow"]:                                          # (his light-bulb idea glows)
+                if t0 <= t < t1:
+                    hx_, hy_, _ = head(bs)
+                    sx, sy, sc = self.to_screen(t, hx_ + 20, hy_ - 150)
+                    r = 80 * sc
+                    md.ellipse((sx - r, sy - r, sx + r, sy + r), fill=int(255 * a * 0.2))
+        out.paste(Image.composite(Image.new("RGB", (W, H), NIGHT), out, mask))
+
+    def overlay(self, out, t):
+        self.darkness(out, t)
+        d = ImageDraw.Draw(out)
+        if scene_loc[0] == "home":
+            self.snow.draw(d, t)
+        if t < INTRO:
+            self.ident(d, t)
+        elif t < TITLE_END:
+            T.title_card(out, "MR. BOWLY", "The Lightbulb", (t - INTRO) / 0.5)
+        if t >= END:
+            T.title_card(out, "MR. BOWLY", "See you on Chuckle Street!", (t - END) / 0.5)
+
+    def ident(self, d, t):
+        W, H = T.OUT_W, T.OUT_H
+        d.rectangle((0, 0, W, H), fill=(255, 205, 70))
+        for k in range(12):
+            a0 = k * math.pi / 6 + t * 0.25
+            d.polygon([(W / 2, H + 40), (W / 2 + 1600 * math.cos(a0), H + 40 - 1600 * math.sin(a0)),
+                       (W / 2 + 1600 * math.cos(a0 + 0.26), H + 40 - 1600 * math.sin(a0 + 0.26))],
+                      fill=(255, 214, 96))
+        drop = -420 * (1 - ease(t / 0.7, "back"))
+        d.rectangle((W / 2 - 11, 380 + drop, W / 2 + 11, 600), fill=(80, 86, 100))
+        d.rounded_rectangle((W / 2 - 380, 230 + drop, W / 2 + 380, 400 + drop), radius=26, fill=(46, 130, 92))
+        d.rounded_rectangle((W / 2 - 364, 246 + drop, W / 2 + 364, 384 + drop), radius=18, outline=(255, 255, 255),
+                            width=6)
+        d.text((W / 2, 315 + drop), "CHUCKLE STREET", font=self.font_big, fill=(255, 255, 255), anchor="mm")
+        d.rectangle((0, 600, W, H), fill=(120, 170, 90))
+        if t > 0.9:
+            d.text((W / 2, 655), "a street full of stories", font=self.font_mid, fill=(255, 255, 255), anchor="mm")
+
+
+if __name__ == "__main__":
+    if "--beats" in sys.argv:
+        for k, v in sorted(beats.items(), key=lambda kv: kv[1]):
+            print(f"{v:7.1f}s  {k}")
+        print(f"{TOTAL:7.1f}s  total ({TOTAL / 60:.2f} min)")
+        sys.exit(0)
+    ep.main(Scene, NAME, OUT, length=TOTAL)
