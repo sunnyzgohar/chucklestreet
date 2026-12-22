@@ -224,6 +224,75 @@ EPISODES = {
                "tuyết, cùng một chiếc xe đạp tập mới tinh. Và một chú bồ câu theo dõi từng giây.\n\n"
                "Năm mới. Bowly mới. Vẫn là Bowly cũ."),
     },
+    6: {
+        "es": ("Una paloma le robó el sombrero | Mr. Bowly Ep 6 | Caricatura divertida",
+               "El mejor bombín de Mr. Bowly: un poco de vaho, bien pulido, levantado a la luz... y una paloma se lo "
+               "roba de la cabeza. Un salto de superhéroe, una escoba, un rastro de migas de pan, una caña de pescar "
+               "(lo recupera... durante dos segundos), una escalera, una persecución hasta el parque, bolas de nieve, "
+               "un par de zapatos, un perro salchicha y un árbol helado después, por fin llega a su sombrero. Y "
+               "descubre por qué Pidge lo quería tanto.\n\nHay cosas más importantes que un sombrero. (No muchas.)"),
+        "pt": ("Um pombo roubou o chapéu dele | Mr. Bowly Ep 6 | Desenho Engraçado",
+               "O melhor chapéu-coco do Mr. Bowly: um bafo, um polimento, erguido contra a luz... e um pombo o "
+               "arranca da cabeça dele. Um salto de super-herói, uma vassoura, uma trilha de migalhas de pão, uma "
+               "vara de pescar (ele recupera o chapéu - por dois segundos), uma escada, uma perseguição até o parque, "
+               "bolas de neve, um par de sapatos, um cachorro salsicha e uma árvore congelada depois, ele finalmente "
+               "alcança o chapéu. E descobre por que o Pidge queria tanto aquele chapéu.\n\n"
+               "Existem coisas mais importantes que um chapéu. (Não muitas.)"),
+        "hi": ("एक कबूतर ने उनकी टोपी चुरा ली | Mr. Bowly Ep 6 | मज़ेदार कार्टून",
+               "मिस्टर बोली की सबसे अच्छी बाउलर हैट: फूँक मारी, चमकाई, रोशनी में ऊपर उठाकर देखी... और एक कबूतर "
+               "उसे सीधे उनके सिर से उड़ा ले गया। सुपरहीरो जैसी छलांग, एक झाड़ू, ब्रेड के टुकड़ों की लकीर, मछली "
+               "पकड़ने वाली छड़ी (टोपी वापस मिलती है - बस दो सेकंड के लिए), एक सीढ़ी, पार्क तक पीछा, बर्फ़ के गोले, "
+               "जूतों की एक जोड़ी, एक सॉसेज कुत्ता और एक बर्फ़ीला पेड़ - आख़िरकार वे अपनी टोपी तक पहुँच जाते हैं। "
+               "और समझ जाते हैं कि पिज को वह टोपी इतनी क्यों चाहिए थी।\n\n"
+               "कुछ चीज़ें टोपी से भी ज़्यादा ज़रूरी होती हैं। (बहुत ज़्यादा नहीं।)"),
+        "id": ("Seekor Merpati Mencuri Topinya | Mr. Bowly Ep 6 | Kartun Lucu",
+               "Topi bowler terbaik Mr. Bowly: dihembus, digosok mengilap, diangkat ke arah cahaya... lalu disambar "
+               "dari kepalanya oleh seekor merpati. Lompatan ala superhero, sapu, jejak remah roti, joran pancing "
+               "(topinya kembali - selama dua detik), tangga, kejar-kejaran sampai ke taman, bola salju, sepasang "
+               "sepatu, seekor anjing dachshund, dan pohon yang licin karena es kemudian, akhirnya ia sampai ke "
+               "topinya. Dan tahu kenapa Pidge begitu menginginkannya.\n\n"
+               "Ada hal yang lebih penting daripada topi. (Tidak banyak.)"),
+        "ar": ("حمامة سرقت قبعته | Mr. Bowly Ep 6 | كرتون مضحك",
+               "أفضل قبعة بولر عند السيد بولي: نفخ عليها، ولمّعها، ورفعها نحو الضوء... ثم خطفتها حمامة من فوق "
+               "رأسه. قفزة كالأبطال الخارقين، ومكنسة، ودرب من فتات الخبز، وصنّارة صيد (يستعيد قبعته... لثانيتين)، "
+               "وسلّم، ومطاردة حتى الحديقة، وكرات ثلج، وزوج من الأحذية، وكلب نقانق، وشجرة مغطاة بالجليد... وأخيرًا "
+               "يصل إلى قبعته. ويكتشف لماذا أرادها بيدج إلى هذا الحد.\n\n"
+               "هناك أشياء أهم من القبعة. (ليست كثيرة.)"),
+        "fr": ("Un pigeon lui a volé son chapeau | Mr. Bowly Ep 6 | Dessin animé drôle",
+               "Le plus beau chapeau melon de Mr. Bowly : un peu de buée, un coup de chiffon, levé vers la lumière... "
+               "et un pigeon le lui arrache de la tête. Un saut de super-héros, un balai, une piste de miettes de "
+               "pain, une canne à pêche (il le récupère - pendant deux secondes), une échelle, une poursuite jusqu'au "
+               "parc, des boules de neige, une paire de chaussures, un teckel et un arbre verglacé plus tard, il "
+               "atteint enfin son chapeau. Et découvre pourquoi Pidge y tenait tant.\n\n"
+               "Il y a des choses plus importantes qu'un chapeau. (Pas beaucoup.)"),
+        "de": ("Eine Taube hat seinen Hut geklaut | Mr. Bowly Ep 6 | Lustiger Cartoon",
+               "Mr. Bowlys bester Bowler: angehaucht, poliert, ins Licht gehalten... und von einer Taube direkt vom "
+               "Kopf geschnappt. Ein Superhelden-Sprung, ein Besen, eine Spur aus Brotkrumen, eine Angel (er bekommt "
+               "den Hut zurück - für zwei Sekunden), eine Leiter, eine Verfolgungsjagd bis in den Park, Schneebälle, "
+               "ein Paar Schuhe, ein Dackel und ein vereister Baum später erreicht er endlich seinen Hut. Und findet "
+               "heraus, warum Pidge ihn so dringend wollte.\n\n"
+               "Manche Dinge sind wichtiger als ein Hut. (Nicht viele.)"),
+        "ru": ("Голубь украл его шляпу | Mr. Bowly Ep 6 | Смешной мультфильм",
+               "Лучший котелок мистера Боули: подышал на него, начистил, поднял к свету... и голубь сорвал его прямо "
+               "с головы. Прыжок как у супергероя, метла, дорожка из хлебных крошек, удочка (шляпа возвращается - на "
+               "две секунды), лестница, погоня до самого парка, снежки, пара ботинок, такса и обледенелое дерево - "
+               "и вот он наконец добрался до своей шляпы. И понял, почему Пиджу она была так нужна.\n\n"
+               "Есть вещи поважнее шляпы. (Их немного.)"),
+        "tr": ("Bir Güvercin Şapkasını Çaldı | Mr. Bowly Bölüm 6 | Komik Çizgi Film",
+               "Mr. Bowly'nin en güzel melon şapkası: hohlandı, parlatıldı, ışığa tutuldu... ve bir güvercin onu "
+               "başından kapıverdi. Bir süper kahraman zıplayışı, bir süpürge, ekmek kırıntılarından bir iz, bir olta "
+               "(şapkayı geri alıyor - iki saniyeliğine), bir merdiven, parka kadar bir kovalamaca, kartopları, bir "
+               "çift ayakkabı, bir sosis köpek ve buz tutmuş bir ağaç derken sonunda şapkasına ulaşıyor. Ve Pidge'in "
+               "onu neden bu kadar istediğini anlıyor.\n\n"
+               "Bazı şeyler bir şapkadan daha önemlidir. (Çok değil.)"),
+        "vi": ("Bồ Câu Trộm Mũ Của Ông | Mr. Bowly Tập 6 | Hoạt Hình Hài Hước",
+               "Chiếc mũ quả dưa đẹp nhất của Mr. Bowly: hà hơi, đánh bóng, giơ lên ánh sáng... rồi bị một chú bồ "
+               "câu giật phăng khỏi đầu. Một cú nhảy kiểu siêu anh hùng, một cây chổi, một vệt vụn bánh mì, một cần "
+               "câu (lấy lại được mũ - trong hai giây), một cái thang, một cuộc rượt đuổi tới công viên, những quả cầu "
+               "tuyết, một đôi giày, một chú chó xúc xích và một cái cây phủ băng... cuối cùng ông cũng với tới chiếc "
+               "mũ. Và hiểu ra vì sao Pidge muốn nó đến thế.\n\n"
+               "Có những thứ quan trọng hơn một chiếc mũ. (Không nhiều lắm.)"),
+    },
 }
 
 FOOTERS = {

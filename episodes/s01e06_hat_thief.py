@@ -1,15 +1,18 @@
 """Chuckle Street - MR. BOWLY  S01E06  "Hat Thief"
 Goal (first 20 s): his best bowler - breathed on, polished, held up to the light, put on - and Pidge swoops down and
-steals it, right off his head. He wants it BACK.
-Home: a superhero jump (he lands on top of the lamp... Pidge is down on the path); creeping up (Pidge turns round:
-FREEZE); a trail of bread crumbs to his open front door (and a dive); the ladder from the side of his house (up, down,
-up, down - and Pidge pecks its foot). Pidge flies off with the hat; he gives chase.
+steals it, right off his head. He wants it BACK. (He asks nicely first. Pidge says no.)
+Home: a superhero jump (he ends up dangling off the lamp; Pidge is down on the path); creeping up (Pidge turns round:
+FREEZE); the broom (Pidge rides it down like a fireman's pole - onto his head: a pigeon in his hat, on his head); a
+trail of bread crumbs to his open front door (and a dive); the fishing rod (he gets it back! ...for two seconds); the
+ladder from the side of his house (up, down, up, down - and Pidge pecks its foot). Pidge flies off with the hat.
 Park: the hat goes to the top of a big old tree. He shakes the tree (the snow comes down on HIM), throws snowballs
 (the third bounces off the bowler, into his face), throws a shoe (it stays up there) and the other one (Biscuit runs
-off with it - a snowball to fetch gets it back), tries the icy trunk (and slides down) - and then the low bough: the
-pull-up he couldn't do on New Year's Day... he can now. Up there, in his hat: twigs. A nest. An EGG. He puts it back.
-Topper: the bough snaps, his shoe drops on his head, a lump of snow lands on top (a snow bowler: he tips it - SPLAT)
-- and up in the nest the egg hatches: a chick, half its shell on its head like a little bowler... and it tips it.
+off with it, between his legs - a snowball to fetch gets it back), throws Biscuit's stick (into the tree), tries the
+icy trunk, stands on Biscuit (who trots off) - and then the low bough: the pull-up he couldn't do on New Year's Day...
+he can now. Up there, in his hat: twigs. A nest. An EGG. He puts it back.
+Topper: the bough snaps (down come the shoe - on his head - and the stick - Biscuit's best day ever), a lump of snow
+lands on his head (a snow bowler: he tips it - SPLAT), and the egg hatches: a chick, half its shell on its head like a
+little bowler... and it tips it to him. Home again: a tea cosy for a hat - and Pidge, out for twigs, has seen it.
 Attention to detail (owner's rule): doors really open and shut, every prop comes from somewhere we saw (the ladder
 still leans on the side of his house, where he left it in Snow Shovel), nobody teleports, and whatever is left
 somewhere stays there (the crumbs until they're eaten, the ladder on the path, a shoe in the tree, the broken bough).
@@ -460,32 +463,30 @@ bowly.pose(0.35, "out", sy=0.84)                                    # ...a DEEP 
 LAUNCH = bowly.t
 ep.cue(LAUNCH, C.boing(0.5, 220), 0.55)
 ep.cue(LAUNCH, C.slide_whistle(400, 1600, 0.55, vibrato=False), 0.35)
-bowly.set(sy=1.08, arms="up").arc(0.6, LAMP_X, PERCH_Y, -170, ease_kind="out")   # ...and UP he goes
+bowly.set(sy=1.08, arms="up").arc(0.6, LAMP_X - 52.0, BASE - 115.0, -260, ease_kind="out")   # ...UP he goes
 later(pidge, LAUNCH + 0.05)
 A.pidge_fly(ep, pidge, LAMP_X - 80.0, float(BASE), 0.6, -20)       # (Pidge simply steps off - down to the path)
 pidge.set(facing=1)
-ON_LAMP = beats["...on top of the lamp"] = bowly.t
+ON_LAMP = beats["...hanging off the lamp"] = bowly.t
 ep.cue(ON_LAMP, "impact-wood-light.wav", 0.5)
-bowly.set(sy=1.0).face(**A.SMUG).pose(0.3, arms="hips")            # ta-daa.
-bowly.wait(0.6).face(**F(A.SMUG, ly=8, lx=-4)).wait(0.3)            # ...where's the bird?
+bowly.set(sy=1.0, arms="climb", arm_phase=0.0).face(**A.SMUG).wait(0.5)   # GOT it! (...the lamp, that is)
+bowly.face(**F(A.SMUG, ly=8, lx=-4)).wait(0.3)                      # ...where's the bird?
 bowly.face(**F(A.ALARM, ly=8, lx=-6)).wait(0.5)                     # ...down THERE. In his hat.
 react(bowly.t - 0.3, pidge, 1.5, zoom=1.8, back=lamp_wide)
 later(pidge, bowly.t - 0.2)
 A.pidge_coo(ep, pidge, 0.6)
-bowly.wait(1.0)
-WOB = bowly.t                                                       # (the top of a lamp is not a big place)
-ep.cue(WOB, C.slide_whistle(700, 900, 0.8), 0.25)
-for k in range(2):
-    bowly.pose(0.3, "inout", arms="windmill", arm_phase=bowly.st["arm_phase"] + 2.0, lean=12.0)
-    bowly.pose(0.3, "inout", arms="windmill", arm_phase=bowly.st["arm_phase"] + 2.0, lean=-12.0)
+bowly.wait(0.7)
+WOB = bowly.t                                                       # (legs kicking: no way up, no way down)
+ep.cue(WOB, C.slide_whistle(700, 900, 1.2), 0.25)
+bowly.pose(1.2, "linear", legs="walk", phase=bowly.st["phase"] + 30).set(legs="stand", phase=0.0)
 FALL1 = bowly.t
-ep.cue(FALL1, C.slide_whistle(1300, 300, 0.5, vibrato=False), 0.4)
-bowly.set(lean=0.0).arc(0.5, LAMP_X - 160.0, float(BASE), -40, ease_kind="in", arms="up")   # ...and OFF
+ep.cue(FALL1, C.slide_whistle(1300, 300, 0.4, vibrato=False), 0.4)
+bowly.arc(0.4, LAMP_X - 130.0, float(BASE), -10, ease_kind="in", arms="up")   # ...and down he drops
 THUD1 = bowly.t
 ep.cue(THUD1, C.bonk(), 0.7)
 ep.cue(THUD1, "dry-thud.wav", 0.5)
 ep.shake(THUD1, 10, 0.35)
-spray(THUD1, 0.7, LAMP_X - 160.0, BASE - 10, (-200, 200), (-300, -100), n=16, size=9, seed=3)
+spray(THUD1, 0.7, LAMP_X - 130.0, BASE - 10, (-200, 200), (-300, -100), n=16, size=9, seed=3)
 bowly.pose(0.15, "in", legs="sit", sy=0.85, arms="down").pose(0.25, "back", sy=1.0)
 bowly.set(stars=1).face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(1.2)
 later(pidge, THUD1 + 0.3)
@@ -1148,6 +1149,7 @@ bowly.face(**F(A.DETERMINED, eye=1.3, smile=-0.5)).pose(0.9, "out", y=BOUGH_Y + 
 ep.cue(bowly.t, C.xylo_run(["C5", "E5", "G5", "C6", "E6"], step=0.07), 0.4)
 ep.cue(bowly.t + 0.3, C.ta_da(), 0.45)
 bowly.face(**F(A.BLISS, smile=0.9)).wait(0.7)                       # (HE DID ONE!)
+wide(bowly.t - 0.4, cut=False, cx=TREE_X + 60.0, cy=300.0, zoom=1.3, ease_s=0.9)   # (up with him)
 bowly.pose(0.5, "out", y=BOUGH_TOP, legs="kneel")                   # ...and up onto the bough
 bowly.pose(0.3, legs="stand", arms="balance", sy=1.0)
 bowly.pose(0.3, arms="up").face(**F(A.BLISS, smile=1.0))            # (arms up: THE CHAMPION)
