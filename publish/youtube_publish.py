@@ -9,6 +9,7 @@ What a run does, safely repeatable:
   - uploads at most --max-uploads episodes that are not on the channel yet (matched by title), in order:
     private (+ publishAt when the slot is 2+ hours away), not made for kids, Film & Animation, English,
     thumbnail, added to the playlist
+  - a still-private episode whose slot was moved in season1.py gets YouTube's schedule moved to match
   - SAFETY NET: every uploaded episode whose slot has passed must be public; if YouTube's schedule didn't do it,
     this run does (and re-checks). Anything it can't fix makes the run fail, so GitHub emails the owner.
 The daily API allowance is shared with the owner's other two channels, so a run uploads few videos and stops
@@ -319,6 +320,33 @@ def make_public(yt, vid, item):
     return False
 
 
+def reschedule(yt, uploaded, dry):
+    """Plans change (owner, 22 Dec: one episode a DAY instead of a week): a still-private episode whose YouTube
+    schedule no longer matches its slot in season1.py gets the slot as its new publishAt - only while the slot is
+    2+ hours away (closer than that, or already due, the safety net below publishes it itself)."""
+    info = statuses(yt, list(uploaded.values()))
+    for e in PLAN.EPISODES:
+        item = info.get(uploaded.get(e["ep"]))
+        if item is None or item["status"]["privacyStatus"] == "public" or e["publish_at"] == "soon":
+            continue
+        want = youtube_schedule(e)
+        have = item["status"].get("publishAt")
+        have_t = datetime.fromisoformat(have.replace("Z", "+00:00")) if have else None
+        if want is None or have_t == want:
+            continue
+        was = pkt(have_t) if have_t else "no YouTube schedule"
+        if dry:
+            print(f"  Ep {e['ep']}: would move YouTube's schedule ({was}) to {pkt(want)}")
+            continue
+        st = {k: item["status"][k] for k in WRITABLE_STATUS if k in item["status"]}
+        st.setdefault("selfDeclaredMadeForKids", False)
+        st["privacyStatus"] = "private"
+        st["publishAt"] = iso(want)
+        resp = call(yt.videos().update(part="status", body={"id": item["id"], "status": st}))
+        print(f"  Ep {e['ep']}: YouTube schedule moved ({was}) -> {pkt(want)}"
+              + ("" if resp.get("status", {}).get("publishAt") else " (not confirmed - the safety net still covers it)"))
+
+
 def safety_net(yt, uploaded, dry):
     """Every uploaded episode whose slot has passed must be public. Returns the list of problems (empty = all good)."""
     now = datetime.now(timezone.utc)
@@ -516,6 +544,7 @@ def main():
                 print(f"  Ep {e['ep']}: added to the playlist")
         problems += localize(yt, ch, uploaded, a.dry_run)
         sync_descriptions(yt, uploaded, f"https://www.youtube.com/playlist?list={pid}" if pid else None, a.dry_run)
+        reschedule(yt, uploaded, a.dry_run)
         problems += safety_net(yt, uploaded, a.dry_run)
         problems += shorts_stage(yt, on_channel, a.shorts, a.max_shorts, a.dry_run)
         if a.self_test and not a.dry_run and not self_test(yt, uploaded):

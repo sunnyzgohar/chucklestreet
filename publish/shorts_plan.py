@@ -2,10 +2,9 @@
 (2026-12-21, owner: "make sure that it reaches to people" -> daily Shorts; E2-E5 batch added 2026-12-22).
 
 The publisher uploads one Short a day, the FIRST one in this list that isn't on the channel yet and whose episode is
-already public - so the order below is the posting order. Episode 5's New Year Shorts sit near the top: they wait
-until Ep 5 is public (Sat 26 Dec, 9 pm PKT) and then go out daily 27 Dec - 1 Jan, while people are searching for New
-Year's resolutions; Episode 6's follow from 3 Jan (it airs Sat 2 Jan); until then, and after them, the other episodes
-take turns.
+already public - so the order below is the posting order. Episode 5's New Year Shorts sit near the top (Ep 5 went
+public on 22 Dec), then Episode 6's (it airs 22 Dec, 9 pm PKT - one episode a DAY since then); after them, the
+other episodes take turns.
 
 start/end = seconds in the episode; the square follows Bowly by itself (shorts.py) - "follow" names someone else to
 keep in the square too (an actor's name or a fixed x in the set, 0-1600), "cx" pins a fixed square instead (0 left ..
@@ -18,7 +17,7 @@ SHORTS = [
          hook="HOT WATER ON AN ICY PATH...\nWHAT COULD GO WRONG?",
          title="Hot water on an icy path... what could go wrong? #shorts #cartoon"),
 
-    # ---- Episode 5 (public from Sat 26 Dec): one a day, 27 Dec - 1 Jan
+    # ---- Episode 5 (public since 22 Dec)
     dict(id="e5_crack", ep=5, start=21.0, end=46.7,
          hook="NEW YEAR'S RESOLUTION:\nGET FIT!",
          title="New Year's resolution: GET FIT. Day 1, minute 1... #shorts #cartoon"),
@@ -38,7 +37,7 @@ SHORTS = [
          hook="ONE PULL-UP.\nJUST ONE.",
          title="Just one pull-up... #shorts #cartoon"),
 
-    # ---- Episode 6 (public from Sat 2 Jan): one a day from 3 Jan
+    # ---- Episode 6 (public from 22 Dec, 9 pm PKT)
     dict(id="e6_snatch", ep=6, start=9.0, end=27.0,
          hook="THE PIGEON STOLE\nHIS BEST HAT",
          title="The pigeon stole his best hat #shorts #cartoon"),
@@ -157,7 +156,7 @@ def description(short, episode_url):
     link = f"\nFull episode: {episode_url}" if episode_url else ""
     return (f"From Mr. Bowly, Episode {short['ep']} - {name}.{link}\n\n"
             "Mr. Bowly is a silent slapstick cartoon from Chuckle Street: no dialogue, just gags. "
-            "A new episode every Saturday.\n\n#shorts #cartoon #funnycartoon #slapstick")
+            "A new episode every day.\n\n#shorts #cartoon #funnycartoon #slapstick")
 
 
 TAGS = ["Mr. Bowly", "Chuckle Street", "shorts", "funny cartoon", "cartoon", "slapstick", "silent comedy",

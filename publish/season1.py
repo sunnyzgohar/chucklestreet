@@ -1,7 +1,8 @@
 """Mr. Bowly, Season 1 on YouTube: what goes up, with which words, and when.
 
 Read by youtube_publish.py (GitHub only). Episode 1 goes public about 20 minutes after its upload; the others are
-scheduled for Saturdays at 9:00 pm PKT (16:00 UTC = 11:00 am New York, 4:00 pm London). Videos come from the
+scheduled one a day at 9:00 pm PKT (16:00 UTC = 11:00 am New York, 4:00 pm London) - owner, 22 Dec: daily,
+not weekly (the channel is new: nobody is waiting for a Saturday). Videos come from the
 "Render episode" runs' artifacts (kept 14 days; 90 from E6 on), thumbnails from publish/thumbnails/ (picked 2026-12-21 from the
 "Thumbnails" run's candidates). Text matches the owner's launch kit (Desktop\\Youtube\\ChuckleStreet_launch).
 
@@ -14,21 +15,21 @@ CHANNEL_DESCRIPTION = (
     "Welcome to Chuckle Street: a street full of cartoon stories, and a few disasters. Every house on the street has "
     "its own show. At Number 1 lives Mr. Bowly, the man who never looks up, in silent slapstick with no dialogue, so "
     "anyone, anywhere can laugh along. New neighbours are moving in soon with series of their own. "
-    "New episodes every week.")
+    "New episodes every day.")
 CHANNEL_KEYWORDS = ('"Chuckle Street" cartoon "cartoon series" "animated series" "funny cartoon" animation comedy '
                     '"Mr. Bowly" slapstick "silent comedy"')
 
 TRAILER_EP = 1  # plays for people who visit the channel page and haven't subscribed yet
 PLAYLIST_TITLE = "Mr. Bowly - Season 1"
 PLAYLIST_DESCRIPTION = ("Silent slapstick from Chuckle Street. Mr. Bowly takes on ice, snow, snowmen and one very "
-                        "smug pigeon. A new episode every Saturday.")
+                        "smug pigeon. A new episode every day.")
 
 BASE_TAGS = ["Mr. Bowly", "Chuckle Street", "funny cartoon", "cartoon comedy", "slapstick", "slapstick comedy",
              "silent comedy", "animated comedy", "funny animation", "cartoon", "no dialogue cartoon",
              "winter cartoon", "pigeon cartoon"]
 
 FOOTER = ("Mr. Bowly is a silent slapstick cartoon from Chuckle Street. There's no dialogue, just gags, so anyone, "
-          "anywhere can watch. A new episode every Saturday.")
+          "anywhere can watch. A new episode every day.")
 HASHTAGS = "#cartoon #funnycartoon #slapstick"
 
 EPISODES = [
@@ -73,7 +74,7 @@ EPISODES = [
          tags=["new year", "new year's resolution", "new years resolution", "resolution fail", "get fit",
                "workout", "exercise bike", "jogging", "chocolate", "new year cartoon"]),
     dict(ep=6, file="S01E06_Hat_Thief.mp4", artifact=(50938290657, "s01e06_hat_thief.py-video"),
-         thumbnail="thumbnails/S01E06.jpg", publish_at="2027-01-02T16:00:00Z",   # Sat 2 Jan 9:00 pm PKT
+         thumbnail="thumbnails/S01E06.jpg", publish_at="2026-12-22T16:00:00Z",   # Tue 22 Dec 9:00 pm PKT (was Sat 2 Jan: daily now)
          title="A Pigeon Stole His Hat | Mr. Bowly Ep 6 | Funny Cartoon",
          story=("Mr. Bowly's best bowler hat: breathed on, polished, held up to the light... and snatched right off "
                 "his head by a pigeon. A superhero jump, a broom, a trail of bread crumbs, a fishing rod (he gets it "

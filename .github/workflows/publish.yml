@@ -8,7 +8,8 @@ name: Publish to YouTube
 #   daily 1:30 pm, 7:40 pm and 1:20 am PKT : upload at most one missing episode and the day's Short (a daily
 #                         limiter keeps it to one Short a day) + the public check. Three runs because GitHub's timer
 #                         can be hours late or skip a run (none fired at all on 21 Dec); every run is safe to repeat.
-#   Saturday 9:10 pm and 9:40 pm PKT : public check only, right after the 9:00 pm episode slot
+#   daily 9:10 pm and 9:40 pm PKT : public check only, right after the 9:00 pm episode slot (an episode a DAY since
+#                         22 Dec - it was Saturdays only)
 # Since 2026-12-21 10 pm PKT the channel uploads through its OWN Google Cloud project "chuckle-street" (its own
 # daily allowance), so nothing here can starve the Grandma or Kakarotz uploads.
 on:
@@ -38,8 +39,8 @@ on:
     - cron: "30 8 * * *"    # daily 1:30 pm PKT (uploads + check)
     - cron: "40 14 * * *"   # daily 7:40 pm PKT (uploads + check)
     - cron: "20 20 * * *"   # daily 1:20 am PKT (uploads + check)
-    - cron: "10 16 * * 6"   # Saturday 9:10 pm PKT (check only)
-    - cron: "40 16 * * 6"   # Saturday 9:40 pm PKT (check only)
+    - cron: "10 16 * * *"   # daily 9:10 pm PKT (check only)
+    - cron: "40 16 * * *"   # daily 9:40 pm PKT (check only)
 
 permissions:
   contents: read
@@ -96,7 +97,7 @@ jobs:
           MAX_SHORTS="${MAX_SHORTS_IN:-0}"
           if [ "$EVENT" = "schedule" ]; then
             case "$CRON" in
-              "10 16 * * 6"|"40 16 * * 6") MAX_UPLOADS=0; MAX_SHORTS=0 ;;   # Saturday checks
+              "10 16 * * *"|"40 16 * * *") MAX_UPLOADS=0; MAX_SHORTS=0 ;;   # checks after the 9 pm slot
               *) MAX_UPLOADS=1; MAX_SHORTS=1 ;;
             esac
           fi
