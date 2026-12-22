@@ -37,8 +37,8 @@ YELLOW, INK = (255, 214, 64), (30, 24, 32)
 
 FPS = 24                             # the episodes' frame rate
 HALF = 9 / 16 / 2                    # half the square's width, as a share of the aired 16:9 frame's width
-DEAD = 0.07                          # the subject may stray this far (frame widths) from the square's centre unpanned
-LIM = 0.6 * HALF                     # ...and never further than this (whatever the smoothing wants)
+DEAD = 0.05                          # the subject may stray this far (frame widths) from the square's centre unpanned
+LIM = 0.4 * HALF                     # ...and never further than this (Bowly bent double is 330 logical px wide)
 EASE = 0.3                           # seconds: the smoothing window either side of a frame
 _MODS = {}
 
@@ -98,10 +98,13 @@ def inserts(mod):
 
 
 def aired_view(ep, t):
-    """Left edge and width (logical 1600-wide units) of what the episode's camera showed at time t."""
+    """Left edge and width (logical 1600-wide units) of what the episode's camera showed at time t, and where in
+    that picture it was aiming (a close-up of Pidge on the lamp is pushed against the set's edge: Pidge, the aim, is
+    then near the picture's side, not in its middle)."""
     cx, _cy, z = ep.shot_at(t) if ep.shots else ep.cam_at(t)
     cw = 1600.0 / max(z, 1.0)
-    return min(max(cx - cw / 2, 0.0), 1600.0 - cw), cw
+    x0 = min(max(cx - cw / 2, 0.0), 1600.0 - cw)
+    return x0, cw, min(max((cx - x0) / cw, 0.0), 1.0)
 
 
 def cuts(ep, t0, t1):
@@ -155,7 +158,7 @@ def follow_track(short):
         if any(a <= t < b for a, b in spans):
             raw.append("insert")
             continue
-        x0, cw = aired_view(ep, t)
+        x0, cw, aim = aired_view(ep, t)
         pts = []
         for f in names:
             if isinstance(f, (int, float)):                # a fixed spot in the set (the neighbour's snowman)
@@ -165,8 +168,8 @@ def follow_track(short):
             pts.append((visual_x(f, s) - x0) / cw if s.get("visible", 1) else None)
         seen = [p for p in pts if p is not None and -0.02 <= p <= 1.02]
         if not seen:
-            raw.append(0.5)                # he isn't in this shot (a close-up of Pidge, indoors): frame what the
-        elif max(seen) - min(seen) <= 2 * HALF * 0.8:      # episode framed - the middle of its picture
+            raw.append(aim)                # he isn't in this shot (a close-up of Pidge, indoors): frame what the
+        elif max(seen) - min(seen) <= 2 * HALF * 0.8:      # episode's camera was aiming at
             raw.append((max(seen) + min(seen)) / 2)        # everyone fits: frame them together
         else:
             raw.append(pts[0] if pts[0] is not None and -0.02 <= pts[0] <= 1.02 else seen[0])
