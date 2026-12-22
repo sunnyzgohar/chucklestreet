@@ -41,7 +41,7 @@ PICKS = {
     5: [dict(t=261.8, cam=(1.45, 150, -220), text="DAY 1!", pos="top-left"),        # the smoking exercise bike
         dict(t=263.15, cam=None, text="TWANG!", pos="top-left"),                     # pedals off, so is he
         dict(t=30.8, cam=(1.8, -150, -170), text="CRACK!", pos="left")],             # stuck touching his toes
-    6: [dict(t=60.0, cam=(1.55, 30, -300), text="HAT THIEF!", pos="top-left"),      # a pigeon, in his hat, on his head
+    6: [dict(t=60.0, cam=(2.0, -150, -300), text="HAT THIEF!", pos="top-left"),     # a pigeon, in his hat, on his head
         dict(t=22.3, cam=None, text="MY HAT!", pos="top-left"),                      # Pidge in the bowler, him below
         dict(t=227.8, cam=(1.45, 60, -230), text="WHOA!", pos="top-left")],          # standing on Biscuit, who trots
 }
