@@ -167,7 +167,7 @@ beats = {}
 marks = dict(loc=[], inserts=[], sprays=[], flyers=[], twinkle=[], crumbs=[], eyes=None, nest_t=None, twigs=[],
              shakes=[], shaken=None, covered=[], face_snow=[], shoe_tree=None, shoes_ground=[], crack=None,
              bough_ground=None, capfall=None, snowhat=None, hat_lift=[], chick=None, chick_tip=None,
-             broom_lean=[[0.0, None]], rod_ground=None, cosy=None, cosy_tip=None, pidge_eye=[])
+             broom_lean=[[0.0, None]], rod_ground=None, cosy=None, cosy_tip=None, pidge_eye=[], peek=None)
 
 
 def loc(t, w):
@@ -419,9 +419,20 @@ for k in range(3):                                                  # strutting 
     ep.cue(pidge.t, C.xylo(C.hz("E6" if k % 2 == 0 else "G6"), 0.12), 0.3)
 pidge.set(facing=-1)
 A.pidge_coo(ep, pidge, 0.8)
-bowly.wait(2.4).face(**F(A.DETERMINED, ly=-8, lx=6))
+bowly.wait(2.4).face(**F(A.SHEEPISH, ly=-8, lx=6))                  # (ahem. May I...?)
+bowly.pose(0.3, arms="reach").wait(0.5)                             # (a hand held out, nicely...)
+bowly.pose(0.25, arms="tip").wait(0.4).pose(0.25, arms="reach")     # (...that's MY hat. Please?)
+ASK = beats["...asking nicely"] = bowly.t
+later(pidge, ASK - 0.2)
+for k in range(3):                                                  # (no. No. NO.)
+    ep.cue(pidge.t, C.boop(700, 500, 0.06), 0.3)
+    pidge.set(facing=1).wait(0.12).set(facing=-1).wait(0.12)
+pidge.set(facing=1)                                                 # (...and turns its back on him)
+A.pidge_coo(ep, pidge, 0.6)
+later(bowly, pidge.t - 0.3).pose(0.2, arms="down").face(**F(A.DETERMINED, ly=-8, lx=6))
 ep.cue(bowly.t, C.brass(C.hz("C3"), 0.45), 0.3)                     # (dun!)
 bowly.wait(0.6)
+later(pidge, bowly.t - 0.3).set(facing=-1)
 
 # ---- try 1: the superhero jump
 JUMP = beats["try 1: jump for it"] = bowly.t
@@ -817,6 +828,11 @@ jog(bowly, TREE_X - 170.0, speed=210, rate=20)
 bowly.pose(0.3, "out", bend=26.0, arms="hips")
 pant(bowly, 3)
 bowly.pose(0.3, bend=0.0, arms="down")
+bowly.face(**F(A.CONTENT, lx=-8)).wait(0.5).face(**F(A.CONTENT, lx=8)).wait(0.5)   # (where's it gone...?)
+bowly.set(facing=-1).wait(0.5).set(facing=1).face(**F(A.ANNOYED, lx=4)).wait(0.4)   # (behind him? no...)
+later(pidge, bowly.t - 0.2)
+A.pidge_coo(ep, pidge, 0.6)                                         # (coo. From up above.)
+bowly.face(**F(A.ALARM, ly=-6)).wait(0.3)
 LOOK = bowly.t
 bowly.face(**F(A.CONTENT, ly=-8, lx=4))
 ep.shot(LOOK, "move", cut=True, cx=TREE_X - 80.0, cy=560.0, zoom=1.5, to=(TREE_X - 20.0, 300.0, 1.5), dur=2.2)
@@ -1102,6 +1118,17 @@ ep.cue(bowly.t + 0.3, C.ta_da(), 0.45)
 bowly.face(**F(A.BLISS, smile=0.9)).wait(0.7)                       # (HE DID ONE!)
 bowly.pose(0.5, "out", y=BOUGH_TOP, legs="kneel")                   # ...and up onto the bough
 bowly.pose(0.3, legs="stand", arms="balance", sy=1.0)
+bowly.pose(0.3, arms="up").face(**F(A.BLISS, smile=1.0))            # (arms up: THE CHAMPION)
+ep.cue(bowly.t, C.cymbal(0.9), 0.2)
+later(biscuit, bowly.t)
+for k in range(2):                                                  # (Biscuit cheers)
+    ep.cue(biscuit.t, C.yip(1, 950.0), 0.3)
+    biscuit.pose(0.15, lift=14.0).pose(0.15, lift=0.0)
+bowly.wait(0.4).face(**F(A.ALARM, eye=1.3))
+ep.cue(bowly.t, C.slide_whistle(700, 900, 0.8), 0.25)
+for k in range(2):                                                  # (whoa... whoa...)
+    bowly.pose(0.22, lean=9.0, arms="balance").pose(0.22, lean=-9.0)
+bowly.pose(0.2, lean=0.0)
 A.smug_to_camera(ep, bowly, 0.9)
 
 # ---- face to face. And in the hat: a nest. An EGG.
@@ -1284,7 +1311,16 @@ ep.shake(SLAM + 0.18, 8, 0.3)
 bowly.wait(0.3).set(visible=0)
 HOME_DOOR.inside[-1][1] = bowly.t
 bowly.set(sx=1.0, sy=1.0, y=float(BASE))
-later(pidge, SLAM + 0.5).pose(0.2, peck=0.0)
+PEEK = SLAM + 1.6                                                   # (the door opens a crack: two eyes. Still there?)
+HOME_DOOR.set(PEEK, 0.22, 0.3)
+ep.cue(PEEK, C.creak(0.3), 0.35)
+marks["peek"] = (PEEK + 0.3, PEEK + 1.9)
+later(pidge, SLAM + 0.5).pose(0.2, peck=0.0).wait(0.6)
+later(pidge, PEEK + 0.5)
+A.pidge_coo(ep, pidge, 0.6)                                         # (still there.)
+HOME_DOOR.set(PEEK + 1.9, 0.0, 0.15)                                # ...SLAM
+ep.cue(PEEK + 2.03, "stamp-thud.wav", 0.6)
+later(pidge, PEEK + 2.3)
 A.pidge_coo(ep, pidge, 0.9)                                         # (...oh well)
 A.pidge_fly(ep, pidge, -120.0, 80.0, 1.6, -40)                      # (back to the nest, with its twig)
 pidge.set(visible=0)
@@ -1342,6 +1378,11 @@ class Scene:
                     else:
                         p.ell((ex - 8, ey_ - 10, ex + 8, ey_ + 10), (250, 250, 250), w=0)
                         p.ell((ex - 1, ey_ - 4, ex + 7, ey_ + 4), (20, 20, 26), w=0)
+            pk = marks["peek"]
+            if pk and pk[0] <= t < pk[1]:                                   # two eyes in the crack of the door
+                for ex in (HOME_DOOR.x1 - 13, HOME_DOOR.x1 - 4):
+                    p.ell((ex - 4, 514, ex + 4, 526), (250, 250, 250), w=0)
+                    p.ell((ex - 1, 518, ex + 3, 522), (20, 20, 26), w=0)
             for t_drop, x, t_eaten in marks["crumbs"]:                      # the bread trail
                 if t >= t_drop and (t_eaten is None or t < t_eaten):
                     for dx, dy in ((-7, 0), (3, -3), (8, 1)):
