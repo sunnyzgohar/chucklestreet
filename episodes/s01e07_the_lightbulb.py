@@ -3,11 +3,14 @@ Dusk: he comes home past the ladder (frozen to the path since Hat Thief) and the
 the sofa - and the light bulb goes PING (goal, first 20 s: change it; the lamp hangs way above his head). He still
 wears the tea cosy: Pidge's nest has his bowler (E6). Pidge and the chick watch it all from the window sill.
 In the dark: the switch (nothing), the TV for some light (TOUCH YOUR TOES! - no thank you), a candle (a face at the
-window: AAH), pitch black (just his eyes... CRASH, the bike), a torch (under his chin; it keeps going off), a new bulb.
-Tries: jumping; a kitchen stool (tiny); the sofa as a trampoline - he catches the lampshade and the cord turns out to
-be STRETCHY (a yo-yo; the dead bulb pops out onto his head); an idea (its bulb lights the room - he grabs for it:
-POP); the ladder outside (frozen in; whack the ice - the broom bounces back; and the ice is everywhere); the broom
-as a bulb-changer (he twists the whole lamp round, and it unwinds); the exercise bike (saddle, handlebars, floor);
+window: AAH), pitch black (just his eyes... CRASH, the bike), a torch (under his chin; it goes off - he looks right
+down it: FLASH, and he staggers back onto the sofa), the drawer of bulbs (a fairy light, a GIANT one... a bulb).
+Tries: jumping (and a run-up: still nowhere near); a kitchen stool (tiny) - then the stool ON the sofa (it wobbles out
+from under him and the sofa BOINGS him up); so: the sofa as a trampoline - he catches the lampshade and the cord turns
+out to be STRETCHY (a yo-yo, a swing; the dead bulb pops out onto his head); an idea (its bulb lights the room - he
+grabs for it: POP); the ladder outside (frozen in; whack the ice - the broom bounces back; and the ice is everywhere);
+the broom as a bulb-changer (the bulb bounces on the bristles; he twists the whole lamp round, and it unwinds); the
+exercise bike (saddle, handlebars, floor);
 then the tower: the side table, a cushion, another, the empty chocolate box, the old newspapers... and the torch goes
 off at the top. Light! - and the tower goes, the stretchy cord lowers him gently to the floor, and springs back
 down onto his head.
@@ -114,6 +117,26 @@ def _bulb(p, x, y, fc, t, col=(250, 250, 236), lit=False):
                     (x + 34 * math.cos(a), y - 18 + 34 * math.sin(a))], w=4, fill=(255, 226, 90))
 
 
+def _bulb_s(p, x, y, s, glass):
+    """A bulb of any size (s = 1 is the normal one), held by its screw cap at (x, y)."""
+    p.rect((x - 7 * s, y - 4 * s, x + 7 * s, y + 10 * s), (170, 172, 180), r=2, w=0)
+    for k in range(3):
+        p.line([(x - 7 * s, y + (4 * k - 2) * s), (x + 7 * s, y + 4 * k * s)], w=max(1, round(2 * s)),
+               fill=(130, 132, 140))
+    p.ell((x - 15 * s, y - 34 * s, x + 15 * s, y - 2 * s), glass, w=0)
+
+
+def _bulb_tiny(p, x, y, fc, t):
+    """Wrong bulb #1: a Christmas fairy light (with its bit of green wire)."""
+    p.line([(x, y + 4), (x + 12 * fc, y + 16)], w=2, fill=(40, 130, 60))
+    _bulb_s(p, x, y, 0.5, (232, 56, 64))
+
+
+def _bulb_big(p, x, y, fc, t):
+    """Wrong bulb #2: a GIANT one."""
+    _bulb_s(p, x, y, 2.5, (250, 250, 236))
+
+
 def _bulb_dead(p, x, y, fc, t):
     _bulb(p, x, y, fc, t, col=(176, 178, 186))
 
@@ -140,6 +163,13 @@ def _torch(p, x, y, fc, t):
     p.rect((x0, y - 8, x1, y + 8), (60, 64, 80), r=4, w=0)
     hx = x + 30 * fc
     p.rect((hx - 7, y - 12, hx + 7, y + 12), (210, 60, 60), r=3, w=0)
+
+
+def _torch_back(p, x, y, fc, t):
+    """The torch turned round and held up to his eye: he's looking right down it, for the fault."""
+    x0, x1 = (x + 8, x + 44) if fc > 0 else (x - 44, x - 8)
+    p.rect((x0, y - 8, x1, y + 8), (60, 64, 80), r=4, w=0)
+    p.rect((x + 2 * fc - 7, y - 12, x + 2 * fc + 7, y + 12), (210, 60, 60), r=3, w=0)
 
 
 def _remote(p, x, y, fc, t):
@@ -183,9 +213,14 @@ def _broom_up(p, x, y, fc, t):
 
 
 def _broom_bulb(p, x, y, fc, t):
-    """...with the new bulb balanced on top of the bristles."""
+    """...with the new bulb balanced on top of the bristles (bouncing on them, for a moment)."""
     _broom_up(p, x, y, fc, t)
-    _bulb(p, x, y - 196, fc, t)
+    up = 0.0
+    for t0, n, dur in marks["bulb_bounce"]:
+        if t0 <= t < t0 + n * dur:
+            u = ((t - t0) % dur) / dur
+            up = 70.0 * 4 * u * (1 - u)
+    _bulb(p, x, y - 196 - up, fc, t)
 
 
 def _sheet(p, x, y, fc, t):
@@ -193,6 +228,7 @@ def _sheet(p, x, y, fc, t):
 
 
 for _name, _fn in (("bulb", _bulb), ("bulb_dead", _bulb_dead), ("bulb_lit", _bulb_lit), ("candle", _candle),
+                   ("bulb_tiny", _bulb_tiny), ("bulb_big", _bulb_big), ("torch_back", _torch_back),
                    ("candle_out", _candle_out), ("torch", _torch), ("remote", _remote), ("cushion", _cushion),
                    ("papers", _papers), ("chocbox", _chocbox), ("stool", _stool), ("broom_up", _broom_up),
                    ("broom_bulb", _broom_bulb), ("sheet", _sheet)):
@@ -235,7 +271,8 @@ marks = dict(loc=[], sprays=[], flyers=[], dark=[(0.0, 0.0, 0.0)], flicker=[], b
              cushions_sofa=[[0.0, None], [0.0, None]], cushions_floor=[], papers_home=[0.0, None], sheets=[],
              mug=None, paper_sofa=None, broom_lean=[[0.0, None]], broom_in=None, chick=[(0.0, "lamp")],
              chick_laugh=[], sky=None, morning_paper=None, switch=[(0.0, 1)], idea_glow=[], tv=[(0.0, "off")],
-             inserts=[], stool=None, bike=[], chocbox=[0.0, None], wobble=[], collapse=None, papers_floor=None)
+             inserts=[], stool=[], bike=[], chocbox=[0.0, None], wobble=[], collapse=None, papers_floor=None,
+             dazzle=[], stool_wobble=[], torch_rest=None, bulb_bounce=[])
 
 
 def loc(t, w):
@@ -578,22 +615,80 @@ bowly.set(facing=-1).wait(0.6).set(facing=1)                        # (sweep... 
 ep.cue(bowly.t, C.xylo(C.hz("E6"), 0.2), 0.3)
 bowly.wait(0.6)
 FLICK = bowly.t                                                     # (...and off it goes)
-marks["torch_off"].append((FLICK, FLICK + 1.0))
+marks["torch_off"].append([FLICK, None])
 ep.cue(FLICK, C.zip_up(0.1), 0.3)
 bowly.face(**F(A.ANNOYED)).wait(0.5)
-bang(bowly)
-ep.cue(bowly.t, "click-sharp.wav", 0.4)                             # ...on again
-bowly.face(**F(A.SMUG)).wait(0.4)
-A.pick_up(ep, bowly, 0.4)                                           # ...and in the drawer: a box of bulbs
+bang(bowly)                                                         # (bang, bang... nothing)
+bowly.wait(0.2)
+for k in range(2):                                                  # (shake, shake: rattle)
+    ep.cue(bowly.t, C.shaker(1), 0.35)
+    bowly.pose(0.12, arms="shake").pose(0.12, arms="reach")
+PEEK = beats["...he looks right down it"] = bowly.t
+bowly.set(prop="torch_back").pose(0.3, arms="tip")                  # (turns it round, up to his eye...)
+bowly.face(**F(A.CONTENT, lid_l=0.75, lx=6)).wait(1.0)              # (...and squints right down it. Hmm.)
+FLASH = bowly.t
+ep.cue(FLASH, "click-sharp.wav", 0.5)                               # CLICK. It works. Right in his eye.
+ep.cue(FLASH + 0.02, C.cymbal(0.9, 4.0), 0.35)
+marks["torch_off"][-1][1] = FLASH
+marks["dazzle"].append((FLASH, FLASH + 1.0))
+react(FLASH, bowly, 1.1, zoom=1.85, dy=-170.0, back=lamp_shot)
+bowly.set(spiral=1).face(**F(A.ALARM, eye=1.3))
+bowly.pose(0.12, "out", lift=12.0, sy=1.05).pose(0.15, "in", lift=0.0, sy=1.0)
+bowly.set(prop="torch").pose(0.2, arms="balance")
+ep.cue(bowly.t, C.tweet(3), 0.3)
+backpedal(bowly, 742.0, speed=55, rate=7.0, arms="balance")         # (stagger... stagger... back to the sofa)
+ep.cue(bowly.t, C.boing(0.4, 240), 0.5)
+bowly.arc(0.3, 742.0, SEAT_Y - 2.0, -16, legs="sit")                # ...flop. BOING. (A springy sofa.)
+bowly.pose(0.1, sy=0.88).pose(0.2, "back", sy=1.0)
+bowly.pose(0.18, "out", lift=26.0).pose(0.18, "in", lift=0.0)
+ep.cue(bowly.t, C.boing(0.25, 330), 0.35)
+bowly.wait(0.7).set(spiral=0)
+bowly.face(**F(A.DEADPAN, lid_l=0.5, lid_r=0.5)).wait(0.6)          # (blink. Blink.)
+chick_laughs(bowly.t - 1.2, 1.4)
+for k in range(2):                                                  # (a shake of the head: brrr)
+    bowly.pose(0.07, sx=0.94).pose(0.07, sx=1.0)
+bowly.pose(0.3, "out", legs="stand", y=float(BASE), x=742.0, arms="down")   # up off the sofa
+bowly.set(facing=1).pose(0.3, arms="hold")                          # (the torch, propped on the sofa arm, at the lamp)
+REST = bowly.t
+marks["torch"][-1][1] = REST
+marks["torch"].append([REST, None, "rest"])
+marks["torch_rest"] = REST
+ep.cue(REST, "impact-wood-light.wav", 0.3)
+bowly.set(prop="").pose(0.2, arms="down")
+bowly.face(**F(A.SMUG, ly=-8)).wait(0.4)                            # (a beam on the lamp. Good.)
+bowly.walk(806.0, speed=100)
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.4)                                           # ...and in the drawer: the bulbs
 ep.cue(bowly.t, "paper-shuffle.wav", 0.35)
+A.straighten(ep, bowly)
+WRONG = beats["...the wrong bulbs"] = bowly.t
+bowly.set(prop="bulb_tiny").pose(0.2, arms="reach")                 # (a bulb! ...a Christmas fairy light)
+ep.cue(WRONG + 0.1, C.xylo(C.hz("C7"), 0.25), 0.35)
+react(WRONG + 0.1, bowly, 1.6, zoom=1.9, dy=-160.0, back=lamp_shot)
+bowly.face(**F(A.CONTENT, lx=8)).wait(0.7)
+bowly.face(**F(A.DEADPAN, lid_l=0.5, lid_r=0.5)).wait(0.7)
+A.pick_up(ep, bowly, 0.35)                                          # (back it goes. Rummage...)
+bowly.set(prop="")
+ep.cue(bowly.t, "drop-item.wav", 0.3)
+ep.cue(bowly.t + 0.15, "paper-shuffle.wav", 0.35)
+bowly.wait(0.35).set(prop="bulb_big")
+A.straighten(ep, bowly)
+GIANT = bowly.t
+bowly.pose(0.25, arms="reach")                                      # (...a GIANT one)
+ep.cue(GIANT, C.brass(C.hz("C3"), 0.5), 0.3)
+react(GIANT + 0.1, bowly, 1.5, zoom=1.6, dy=-180.0, back=lamp_shot)
+bowly.face(**F(A.ALARM, eye=1.25, lx=8)).wait(0.7)
+bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.6)
+A.pick_up(ep, bowly, 0.35)                                          # (back it goes - squeeze - rummage...)
+bowly.set(prop="")
+ep.cue(bowly.t, C.squeak(), 0.35)
+ep.cue(bowly.t + 0.2, "paper-shuffle.wav", 0.35)
+bowly.wait(0.4)
 A.straighten(ep, bowly)
 NEWB = beats["a new bulb"] = bowly.t
 bowly.set(prop="bulb", arms="reach")
 ep.cue(NEWB, "bell-ding.wav", 0.45)
-bowly.face(**F(A.BLISS, smile=0.8)).wait(0.7)                       # (he holds it up: a NEW BULB)
-marks["torch"][-1][1] = NEWB                                        # (the torch: propped on the sofa arm, at the lamp)
-marks["torch"].append([NEWB, None, "rest"])
-ep.cue(NEWB, "impact-wood-light.wav", 0.3)
+bowly.face(**F(A.BLISS, smile=0.8)).wait(0.7)                       # (he holds it up: the RIGHT one)
 
 # ================================================================== ACT 2 - UP THERE: ways to reach a lamp
 room_wide(NEWB + 0.6, cut=False)
@@ -610,7 +705,30 @@ for k in range(3):                                                  # boing... b
     bowly.wait(0.25)
 chick_laughs(JUMP + 0.3, 1.8)                                       # (on the sill: hop, hop, hop)
 bowly.face(**F(A.ANNOYED, ly=-10)).wait(0.4)
-pidge_laughs(bowly.t, 1.6, back=lamp_shot)
+A.into_pocket(ep, bowly)                                            # (the bulb goes in his pocket, for safety...)
+RUNUP = beats["...a run-up"] = bowly.t
+room_wide(RUNUP, cut=False)
+bowly.face(**F(A.DETERMINED)).wait(0.2)
+backpedal(bowly, 300.0, speed=230, rate=16.0)                       # (back... back... right back to the wall)
+bowly.face(**F(A.DETERMINED, eye=1.2, ly=-6)).pose(0.25, "out", sy=0.9, arms="up").wait(0.3)   # (crouch...)
+ep.cue(bowly.t, C.drumroll(0.6), 0.3)
+bowly.wait(0.5).pose(0.12, sy=1.0)
+bowly.walk(LAMP_CX - 170.0, speed=420, arms="up", rate=22.0)        # RUN...
+LEAP = bowly.t
+ep.cue(LEAP, C.slide_whistle(400, 1300, 0.5, vibrato=False), 0.4)
+bowly.arc(0.75, 790.0, float(BASE), -150, arms="up")                # ...and LEAP (right under it: still nowhere near)
+LAND = bowly.t
+ep.cue(LAND, C.bonk(), 0.6)
+ep.cue(LAND + 0.05, "dry-thud.wav", 0.5)
+ep.shake(LAND, 8, 0.3)
+bowly.face(**F(A.ALARM, eye=0.9)).pose(0.15, "in", legs="sit", sy=0.86, arms="down").pose(0.2, "back", sy=1.0)
+bowly.set(stars=1)                                                  # (bump. On the floor.)
+ep.cue(bowly.t, C.tweet(2), 0.3)
+bowly.wait(0.9).set(stars=0)
+pidge_laughs(bowly.t - 0.5, 1.6, back=room_wide)
+later(bowly, pidge.t - 0.4)
+A.stand_up(ep, bowly)
+A.deadpan(ep, bowly, 0.7)
 
 # ---- try 2: a stool (from the kitchen)
 STOOLT = beats["try 2: the kitchen stool"] = later(bowly, pidge.t).t
@@ -625,7 +743,7 @@ ep.cue(INK + 0.5, "drop-item.wav", 0.3)
 A.come_out(ep, bowly, LIVING_DOOR, t=INK + 1.3, prop="stool", arms="carry")   # ...back with the step stool
 hold_walk(bowly, LAMP_CX - 90.0, speed=150, arms="carry")
 bowly.set(facing=1).pose(0.3, arms="pick", bend=30.0)
-marks["stool"] = (bowly.t, LAMP_CX)                                 # (down it goes, under the lamp)
+marks["stool"].append((bowly.t, (LAMP_CX, BASE - STOOL_T + 6.0, 0.0)))   # (down it goes, under the lamp)
 ep.cue(bowly.t, "impact-wood-light.wav", 0.4)
 bowly.set(prop="").pose(0.25, bend=0.0, arms="down")
 hop_up(bowly, LAMP_CX, float(BASE) - STOOL_T, 0.35, -20, arms="balance")
@@ -636,10 +754,48 @@ bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).pose(0.25, arms="down", sy=1.
 react(bowly.t - 0.8, bowly, 1.2, zoom=1.8, dy=-170.0, back=lamp_shot)
 ep.cue(bowly.t - 0.6, C.sad_trombone(), 0.25)
 
+# ---- ...the stool ON the sofa (a soft seat, a wobbly stool) - and the sofa turns out to be springy
+STOOL2 = beats["...the stool on the sofa"] = bowly.t
+bowly.face(**F(A.CONTENT, lx=-6, ly=4)).wait(0.4)                   # (the sofa seat: higher than any stool...)
+ep.cue(bowly.t, "bell-ding.wav", 0.3)
+bowly.face(**A.SMUG).wait(0.3)
+bowly.arc(0.35, LAMP_CX - 90.0, float(BASE), -20, arms="balance")  # (hop down)
+bowly.set(arms="down", facing=1)
+A.pick_up(ep, bowly, 0.4)
+marks["stool"].append((bowly.t, None))                              # (up it comes...)
+bowly.set(prop="stool").pose(0.3, "back", bend=0.0, sy=1.0, arms="carry")
+bowly.pose(0.3, arms="push")
+marks["stool"].append((bowly.t, (LAMP_CX, SEAT_Y - 34.0, 0.0)))     # (...and onto the sofa seat)
+ep.cue(bowly.t, "impact-soft-1.wav", 0.35)
+bowly.set(prop="").pose(0.2, arms="down")
+hop_up(bowly, LAMP_CX, SEAT_Y - 40.0, 0.45, -60, arms="balance")    # (up onto it)
+bowly.set(arms="balance")
+WOB = bowly.t
+marks["stool_wobble"].append((WOB, WOB + 1.75))
+for k in range(2):                                                  # (squish... squish...)
+    ep.cue(bowly.t, C.squeak(), 0.3)
+    bowly.pose(0.2, "inout", lean=8.0).pose(0.2, "inout", lean=-8.0)
+bowly.pose(0.15, lean=0.0).face(**F(A.DETERMINED, ly=-10)).pose(0.35, "out", arms="up", sy=1.04)
+bowly.wait(0.4)                                                     # (fingertips... SO close)
+TOPPLE = bowly.t
+ep.cue(TOPPLE, C.slide_whistle(1100, 300, 0.5, vibrato=False), 0.4)
+marks["stool"].append((TOPPLE, None))                               # (the stool shoots out from under him...)
+fly(TOPPLE, 0.7, (LAMP_CX, SEAT_Y - 34.0), (770.0, SEAT_Y - 36.0), "stool", h=-150, spin=-450)
+marks["stool"].append((TOPPLE + 0.7, (770.0, SEAT_Y - 36.0, -90.0)))   # (...onto its side, at the end of the sofa)
+ep.cue(TOPPLE + 0.7, "impact-wood-light.wav", 0.4)
+bowly.face(**F(A.ALARM, eye=1.4)).pose(0.3, "in", y=SEAT_Y - 2.0, legs="sit", sy=1.0, arms="up")   # ...down he drops
+BOUNCE = beats["...BOING (the sofa is springy)"] = bowly.t
+ep.cue(BOUNCE, C.boing(0.7, 190), 0.6)
+bowly.pose(0.1, sy=0.86).pose(0.38, "out", lift=110.0, sy=1.06)    # BOING: higher than the stool ever got him
+bowly.pose(0.38, "in", lift=0.0, sy=1.0)
+ep.cue(bowly.t, C.boing(0.3, 320), 0.4)
+bowly.pose(0.1, sy=0.92).pose(0.2, "back", sy=1.0, arms="down")
+chick_laughs(BOUNCE + 0.2, 1.6)
+bowly.face(**F(A.CONTENT, eye=1.2, ly=-8)).wait(0.6)               # (...oh. OH.)
+
 # ---- try 3: the sofa as a trampoline (and the cord is stretchy)
 SOFA = beats["try 3: the sofa trampoline"] = bowly.t
-bowly.face(**F(A.CONTENT, lx=-6, ly=4)).wait(0.3)                   # (the sofa... it's springy)
-hop_up(bowly, LAMP_CX, SEAT_Y - 2.0, 0.4, -50, arms="reach")        # (from the stool, up onto the seat)
+bowly.face(**F(A.SMUG)).pose(0.35, "out", legs="stand", arms="reach")   # (up: standing on the seat)
 for k in range(2):                                                  # boing... boing...
     ep.cue(bowly.t, C.boing(0.3, 260 + 40 * k), 0.45)
     bowly.pose(0.18, "in", sy=0.9).pose(0.26, "out", lift=40 + 30 * k, sy=1.06, arms="up")
@@ -661,6 +817,22 @@ for k in range(3):                                                  # ...the cor
     bowly.face(**F(A.ALARM, eye=1.2)).pose(0.55, "inout", y=SEAT_Y - 30.0)
     ep.cue(bowly.t, C.slide_whistle(400, 900, 0.45), 0.3)
     bowly.pose(0.45, "out", y=HANG0 + 20 * k)
+SWING = beats["...and a swing"] = bowly.t                           # (...and since he's up here anyway: a swing)
+RR = bowly.st["y"] - 285.0 - 18.0 + 135.0                           # (ceiling rose -> the middle of him)
+ep.cue(SWING, C.creak(0.5), 0.35)
+bowly.face(**F(A.BLISS, smile=0.9))
+SW_T, SW_P, SW_A = 4.5, 1.5, 24.0
+waltzes.append((SWING, SWING + SW_T + 0.4))
+for i in range(1, int(SW_T / 0.075) + 1):                           # a pendulum: out over the sofa... and back
+    u = i * 0.075
+    th = SW_A * min(1.0, u / 1.0) * min(1.0, (SW_T - u) / 1.2) * math.sin(2 * math.pi * u / SW_P)
+    r_ = math.radians(th)
+    bowly.pose(0.075, "linear", x=LAMP_CX + RR * math.sin(r_), y=168.0 + RR * math.cos(r_), rot=-th)
+    if i % 10 == 0:
+        ep.cue(bowly.t, "whoosh-soft.wav", 0.25)
+bowly.set(x=LAMP_CX, rot=0.0)
+chick_laughs(SWING + 0.6, 3.6)
+bowly.face(**F(A.ALARM, eye=1.2))
 bowly.pose(0.6, "inout", y=SEAT_Y - 2.0)                            # (...down - feet on the sofa again)
 LETGO = bowly.t
 marks["hold"][-1][1] = LETGO
@@ -769,6 +941,12 @@ BRM = beats["try 5: the broom as a bulb-changer"] = bowly.t
 bowly.set(facing=1)
 A.from_pocket(ep, bowly, "broom_bulb", arms="hold")                 # (the new bulb, from his pocket, on the bristles)
 bowly.face(**F(A.SMUG, ly=-8)).wait(0.4)
+BOUNCEB = beats["...the bulb bounces on the bristles"] = bowly.t   # (boing... boing... BOING - and it stays)
+marks["bulb_bounce"].append((BOUNCEB, 3, 0.45))
+for k in range(3):
+    ep.cue(BOUNCEB + 0.45 * k, C.boing(0.2, 500 + 60 * k), 0.35)
+    bowly.face(**F(A.ALARM, eye=1.2, ly=-12)).pose(0.225, "out", sy=0.97).pose(0.225, "in", sy=1.0)
+bowly.face(**F(A.SMUG, ly=-8)).wait(0.3)
 lamp_shot(bowly.t, cut=False)
 bowly.pose(0.9, "inout", arms="up")                                 # up it goes... (wobble... wobble...)
 ep.cue(bowly.t - 0.5, C.slide_whistle(500, 800, 0.6), 0.25)
@@ -1158,9 +1336,8 @@ def lamp_shade(t):
     x, y = LAMP_CX, SHADE_TOP
     for t0, t1 in marks["hold"]:
         if t0 <= t < (t1 if t1 is not None else 1e9):
-            s = bowly.state_at(t)
-            hy = s["y"] - 285 * s["sy"] - s["lift"]
-            return LAMP_CX, min(hy - SHADE_H, 420.0)
+            hx, hy, _ = bowly_point(bowly.state_at(t), 0, -285)             # (between his hands, swinging or not)
+            return hx, min(hy - SHADE_H, 420.0)
     for t0, t1, y_rel, kind in marks["spring"]:
         if t0 <= t < t1:
             u = t - t0
@@ -1330,6 +1507,9 @@ class Scene:
         else:
             p.line([(LAMP_CX, 18), (x, y)], w=4, fill=(60, 60, 70))
         p.ell((LAMP_CX - 14, 10, LAMP_CX + 14, 24), (200, 196, 186), w=0)
+        tilt = math.degrees(math.atan2(x - LAMP_CX, max(1.0, y - 18.0)))               # (swinging: the shade tilts)
+        if abs(tilt) > 0.5:
+            p.rotate(x, y, -tilt)
         wf = max(0.15, abs(math.cos(sp))) if sp else 1.0                               # (turning: the shade narrows)
         p.poly([(x - 26 * wf, y), (x + 26 * wf, y), (x + 58 * wf, y + SHADE_H), (x - 58 * wf, y + SHADE_H)],
                (196, 70, 64), w=0)
@@ -1343,6 +1523,8 @@ class Scene:
             p.ell((x - 15, by - 26, x + 15, by + 6), (176, 178, 186) if st == "dead" else (250, 250, 236), w=0)
         else:
             p.rect((x - 9, y + SHADE_H - 2, x + 9, y + SHADE_H + 10), (90, 90, 100), r=2, w=0)   # (empty socket)
+        if abs(tilt) > 0.5:
+            p.rotate(0, 0, 0)
 
     def table_x(self, t):
         x = TABLE_HOME
@@ -1376,9 +1558,24 @@ class Scene:
         cf_ = marks.get("chocbox_floor")
         if cf_ and t >= cf_[0]:
             _chocbox(p, cf_[1], BASE - 14.0, 1, t)
-        st = marks["stool"]
-        if st and t >= st[0]:                                                          # the stool, under the lamp
-            _stool(p, st[1], BASE - STOOL_T + 6.0, 1, t)
+        st = state_at(marks["stool"], t, None)                                         # the stool: under the lamp,
+        if st is not None:                                                             # on the sofa (wobbling with
+            sx_, sy_, rot_ = st                                                        # him), on its side
+            wob = 0.0
+            for w0, w1 in marks["stool_wobble"]:
+                if w0 <= t < w1:
+                    wob = bowly.state_at(t)["lean"]
+            if abs(rot_) > 0.01:
+                p.rotate(sx_, sy_, rot_)
+            elif abs(wob) > 0.01:
+                p.rotate(sx_, sy_ + 30.0, wob)
+            _stool(p, sx_, sy_, 1, t)
+            p.rotate(0, 0, 0)
+        tr = marks["torch_rest"]
+        if tr is not None and t >= tr:                                                 # the torch, propped on the
+            p.rotate(TORCH_REST[0], TORCH_REST[1], 58.0)                               # sofa arm (aimed at the lamp)
+            _torch(p, TORCH_REST[0], TORCH_REST[1], -1, t)
+            p.rotate(0, 0, 0)
         tx = self.table_x(t)
         if marks["table_tip"] is not None and t >= marks["table_tip"]:                 # (on its side, after the fall)
             k = smooth01((t - marks["table_tip"]) / 0.4)
@@ -1532,8 +1729,9 @@ class Scene:
                     src, aim, half = (hx_ + 30 * fc, hy_), (hx_ + 900 * fc, hy_ - 220), 230.0
                 elif how == "up":                                                      # (under his chin)
                     src, aim, half = (hx_, hy_), (hx_, hy_ - 300), 70.0
-                else:
-                    src, aim, half = TORCH_REST, (LAMP_CX - 40.0, SOCKET_Y - 30.0), 230.0
+                else:                                                                  # (from its lens, on the arm)
+                    src = (TORCH_REST[0] - 16.0, TORCH_REST[1] - 26.0)
+                    aim, half = (LAMP_CX - 40.0, SOCKET_Y - 30.0), 230.0
                 (ax, ay), (bx, by) = src, aim
                 L = math.hypot(bx - ax, by - ay)
                 nx, ny = -(by - ay) / L, (bx - ax) / L
@@ -1572,6 +1770,10 @@ class Scene:
 
     def overlay(self, out, t):
         self.darkness(out, t)
+        for t0, t1 in marks["dazzle"]:                                                 # (the torch, right in his eye)
+            if t0 <= t < t1:
+                k = (t - t0) / (t1 - t0)
+                out.paste(Image.blend(out, Image.new("RGB", out.size, (255, 250, 226)), 0.95 * (1 - k) ** 2))
         d = ImageDraw.Draw(out)
         if scene_loc[0] == "home":
             self.snow.draw(d, t)
