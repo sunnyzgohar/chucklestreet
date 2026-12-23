@@ -513,7 +513,10 @@ def main():
     ap.add_argument("--shorts", default="", help="folder with the 'Make Shorts' artifact")
     ap.add_argument("--max-shorts", type=int, default=0, help="Shorts to upload in this run (daily run: 1)")
     ap.add_argument("--apply-banner", action="store_true", help="put publish/channel_banner.png on the channel now")
+    ap.add_argument("--set-thumbnails", default="", help="comma list of uploaded episodes whose thumbnail to replace "
+                    "now from publish/thumbnails/ (e.g. after adding the EPISODE badge)")
     a = ap.parse_args()
+    redo_thumbs = {int(x) for x in a.set_thumbnails.split(",") if x.strip()}
     from googleapiclient.http import MediaFileUpload
 
     yt = service()
@@ -556,6 +559,13 @@ def main():
                 call(yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(HERE / e["thumbnail"]),
                                                                                  mimetype="image/jpeg")))
                 print(f"  Ep {e['ep']}: thumbnail set")
+            elif e["ep"] in redo_thumbs:                 # an uploaded episode gets its (new) thumbnail again
+                if a.dry_run:
+                    print(f"  Ep {e['ep']}: would replace the thumbnail with {e['thumbnail']}")
+                else:
+                    call(yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(HERE / e["thumbnail"]),
+                                                                                     mimetype="image/jpeg")))
+                    print(f"  Ep {e['ep']}: thumbnail replaced ({e['thumbnail']})")
             uploaded[e["ep"]] = vid
             if pid and vid not in in_playlist and not a.dry_run:
                 call(yt.playlistItems().insert(part="snippet", body={"snippet": {

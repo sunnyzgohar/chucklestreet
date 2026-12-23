@@ -3,17 +3,18 @@ name: Thumbnails
 # YouTube thumbnails and channel art from the episode code, on GitHub's servers (never on the owner's PC).
 #   contact : one sheet per episode with a frame every 4 s (to choose the moments) + each episode's beat list
 #   make    : the chosen thumbnails (PICKS in design/thumbnails.py) + channel avatar and banner
+#   badge   : stamp the EPISODE n badge on thumbnails already in publish/thumbnails/ (episodes = which ones)
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "contact = sheets to choose moments, make = final thumbnails and channel art"
+        description: "contact = sheets to choose moments, make = final thumbnails and channel art, badge = add EPISODE n"
         required: true
         default: contact
         type: choice
-        options: [contact, make]
+        options: [contact, make, badge]
       episodes:
-        description: "make only: just these episodes' candidates, e.g. 5 (empty = all + channel art)"
+        description: "make: just these episodes' candidates, e.g. 5 (empty = all + channel art); badge: which ones"
         required: false
         default: ""
 
@@ -66,6 +67,28 @@ jobs:
           case "$EPISODES" in *[!0-9,]*) echo "episodes: digits and commas only"; exit 1;; esac
           if [ -n "$EPISODES" ]; then python design/thumbnails.py --make --only "$EPISODES"
           else python design/thumbnails.py --make; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thumbnails
+          path: out/thumbnails/*
+          retention-days: 14
+
+  badge:
+    if: ${{ inputs.mode == 'badge' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - name: Stamp the EPISODE badge
+        env:
+          EPISODES: ${{ inputs.episodes }}
+        run: |
+          case "$EPISODES" in ''|*[!0-9,]*) echo "episodes: digits and commas, e.g. 1,2,3"; exit 1;; esac
+          python design/thumbnails.py --badge "$EPISODES"
       - uses: actions/upload-artifact@v4
         with:
           name: thumbnails

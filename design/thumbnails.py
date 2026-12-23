@@ -2,6 +2,10 @@
 
   python thumbnails.py --contact 1   a frame every 4 s of episode 1 on one labelled sheet, plus its beat list
   python thumbnails.py --make        the thumbnails in PICKS (1280x720 JPG) + channel avatar and banner (BRAND)
+  python thumbnails.py --badge 1,2   stamp the EPISODE badge on publish/thumbnails/S01E0n.jpg (once; -> out/thumbnails)
+
+Every series thumbnail carries an "EPISODE n" badge (owner, 23 Dec 2026: viewers must see from the thumbnail alone
+that it's part of a series, and which episode) - make() adds it to every candidate.
 
 Frames come from the episode code itself, not from the MP4: the episode module is imported (its render only runs
 under __main__), its timeline is built, and single frames are drawn - optionally re-framed closer on Bowly.
@@ -133,6 +137,45 @@ def words(img, text, pos="top-left", scale=1.0, dy=0, colour=YELLOW):
         d.text((x, y), s, font=font, fill=colour, stroke_width=st, stroke_fill=INK)
 
 
+def badge(img, n):
+    """The series badge: EPISODE n, bottom-LEFT (YouTube puts the video's length on the bottom-right), a red label
+    with a thick dark edge, the number big and yellow so it still reads on a phone's small thumbnails."""
+    from PIL import ImageDraw, ImageFont
+
+    d = ImageDraw.Draw(img)
+    w, h = img.size
+    s = w / 1280
+    big, small = ImageFont.truetype(FONT, int(96 * s)), ImageFont.truetype(FONT, int(54 * s))
+    word, num = "EPISODE", str(n)
+    wb, nb = d.textbbox((0, 0), word, font=small), d.textbbox((0, 0), num, font=big)
+    gap, pad_x, pad_y, margin = 16 * s, 24 * s, 14 * s, 26 * s
+    inner_w = (wb[2] - wb[0]) + gap + (nb[2] - nb[0])
+    inner_h = nb[3] - nb[1]
+    x0, y1 = margin, h - margin
+    x1, y0 = x0 + inner_w + 2 * pad_x, y1 - inner_h - 2 * pad_y
+    sh = 7 * s
+    d.rounded_rectangle((x0 + sh, y0 + sh, x1 + sh, y1 + sh), radius=int(16 * s), fill=INK)       # drop shadow
+    d.rounded_rectangle((x0, y0, x1, y1), radius=int(16 * s), fill=(226, 56, 52), outline=INK, width=max(3, int(5 * s)))
+    bottom = y0 + pad_y + inner_h                                                                  # shared baseline
+    d.text((x0 + pad_x - wb[0], bottom - wb[3]), word, font=small, fill=(255, 255, 255))
+    d.text((x1 - pad_x - nb[2], y0 + pad_y - nb[1]), num, font=big, fill=YELLOW,
+           stroke_width=max(2, int(3 * s)), stroke_fill=INK)
+
+
+def stamp(episodes):
+    """Add the badge to the thumbnails already chosen (publish/thumbnails/S01E0n.jpg) -> out/thumbnails/S01E0n.jpg.
+    Run once per thumbnail (the output replaces the file in publish/thumbnails/)."""
+    from PIL import Image
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    for n in sorted(episodes):
+        src = ROOT / "publish" / "thumbnails" / f"S01E{n:02d}.jpg"
+        img = Image.open(src).convert("RGB")
+        badge(img, n)
+        img.save(OUT / src.name, quality=92)
+        print("badge:", OUT / src.name, flush=True)
+
+
 def make(only=None):
     """only = episode numbers: just their candidates (no channel art). None = everything."""
     os.environ["TOON_OUT"] = "2560x1440"  # before the engine is first imported (inside load)
@@ -151,6 +194,7 @@ def make(only=None):
                 img = frame(mod, scene, p["t"], p.get("cam")).resize((1280, 720), Image.LANCZOS)
                 img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.15)).enhance(1.06)
                 words(img, p["text"], p.get("pos", "top-left"))
+                badge(img, n)
                 name = OUT / f"S01E{n:02d}_thumb_{letter}.jpg"
                 img.save(name, quality=92)
                 made[(n, letter)] = img
@@ -199,10 +243,13 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--contact", type=int, choices=sorted(EPISODES), help="contact sheet + beat list of one episode")
     g.add_argument("--make", action="store_true", help="thumbnails from PICKS + avatar and banner from BRAND")
+    g.add_argument("--badge", default="", help="comma list: stamp the EPISODE badge on the chosen thumbnails (once)")
     ap.add_argument("--only", default="", help="with --make: comma list of episodes (e.g. 5) - no channel art")
     a = ap.parse_args()
     if a.contact:
         contact(a.contact)
+    elif a.badge:
+        stamp({int(x) for x in a.badge.split(",") if x.strip()})
     else:
         make({int(x) for x in a.only.split(",") if x.strip()} or None)
 
