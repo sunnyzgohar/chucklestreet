@@ -221,6 +221,14 @@ def sync_descriptions(yt, uploaded, playlist_url, dry):
             continue
         if dry:
             print(f"  Ep {e['ep']}: would update the " + ("TITLE, " if retitle else "") + "description and tags")
+            have, tg = sn.get("description", ""), sn.get("tags", [])
+            if have != want:                     # (why: the first difference, with a little context)
+                i = next((k for k, (x, y) in enumerate(zip(have, want)) if x != y), min(len(have), len(want)))
+                print(f"    description differs at {i}: YouTube {have[max(0, i - 30):i + 30]!r} | "
+                      f"ours {want[max(0, i - 30):i + 30]!r} (lengths {len(have)} / {len(want)})")
+            if tg != PLAN.tags(e):
+                print(f"    tags: YouTube-only {sorted(set(tg) - set(PLAN.tags(e)))} | ours-only "
+                      f"{sorted(set(PLAN.tags(e)) - set(tg))} | same set, other order: {set(tg) == set(PLAN.tags(e))}")
             continue
         snippet = {"title": e["title"], "description": want, "tags": PLAN.tags(e),
                    "categoryId": sn.get("categoryId", FILM_AND_ANIMATION), "defaultLanguage": sn.get("defaultLanguage", "en")}
