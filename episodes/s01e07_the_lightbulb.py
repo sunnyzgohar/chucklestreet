@@ -64,11 +64,16 @@ SWITCH = (196.0, 520.0)                                   # the light switch, by
 PAPERS_X = 1415.0                                         # old newspapers, under the TV stand
 CHOCBOX_X = 1252.0                                        # E5's chocolate box (empty), on the floor by the TV
 TORCH_REST = (SOFA1 + 16.0, SEAT_Y - 66.0)                # the torch, propped on the sofa arm, shining at the lamp
-CUSHION_T, BOX_T, PAPERS_T = 34.0, 24.0, 30.0             # stack layers: a cushion, the box, the pile of papers
+CUSHION_T, BOX_T, PAPERS_T = 26.0, 10.0, 30.0             # stack layers: a (squashed) cushion, the box, the papers
+# Staging: his "arms up" hands are at ear level and the tea cosy pokes ~100 px higher, so every reach-for-the-bulb
+# happens with him 85 px to the LEFT of the lamp: his front hand right under the socket, the bulb visible past the cosy.
+REACH_X = LAMP_CX - 85.0                                  # 555
+TOWER_X = REACH_X                                         # the tower stands here
+STOOL_SOFA = REACH_X                                      # ...and the stool on the sofa seat
 STOOL_T = 36.0                                            # the kitchen step stool (tiny)
 WALL_POSTER = (232.0, 338.0, 352.0, 440.0)                # E5's resolution, still on the wall (...NEXT YEAR)
 BIKE_HOME = 1110.0                                        # E5's exercise bike, in the corner by the window
-BIKE_LAMP = 700.0                                         # ...dragged under the lamp (its saddle at 648)
+BIKE_LAMP = 525.0                                         # ...dragged under the lamp (its handlebars at REACH_X)
 CY_BIKE = float(BASE - 70)
 SADDLE_Y = CY_BIKE - 42.0                                 # standing on the saddle
 BARS_Y = CY_BIKE - 96.0                                   # standing on the handlebars
@@ -428,7 +433,7 @@ def eyes(s):
     """His two eyes (scene coordinates) - for the blackout gag, when they're all there is to see."""
     fc = 1 if s["facing"] >= 0 else -1
     hx, hy, _ = head(s)
-    return [(hx - 24 + 4 * fc, hy - 12), (hx + 24 + 4 * fc, hy - 12)]
+    return [(hx - 24 + 4 * fc, hy + 4), (hx + 24 + 4 * fc, hy + 4)]      # (below the tea cosy's rim)
 
 
 def bang(a, n=2):
@@ -692,7 +697,7 @@ bowly.face(**F(A.BLISS, smile=0.8)).wait(0.7)                       # (he holds 
 
 # ================================================================== ACT 2 - UP THERE: ways to reach a lamp
 room_wide(NEWB + 0.6, cut=False)
-bowly.walk(LAMP_CX, speed=110, arms="reach")                        # under the lamp
+bowly.walk(REACH_X, speed=110, arms="reach")                        # under the lamp (his hand under the socket)
 bowly.set(arms="reach", facing=1).face(**F(A.CONTENT, ly=-10)).wait(0.6)
 
 # ---- try 1: jumping (the chick copies him)
@@ -716,7 +721,7 @@ bowly.wait(0.5).pose(0.12, sy=1.0)
 bowly.walk(LAMP_CX - 170.0, speed=420, arms="up", rate=22.0)        # RUN...
 LEAP = bowly.t
 ep.cue(LEAP, C.slide_whistle(400, 1300, 0.5, vibrato=False), 0.4)
-bowly.arc(0.75, 790.0, float(BASE), -150, arms="up")                # ...and LEAP (right under it: still nowhere near)
+bowly.arc(0.7, 700.0, float(BASE), -60, arms="up")                  # ...and LEAP (right under it: still nowhere near)
 LAND = bowly.t
 ep.cue(LAND, C.bonk(), 0.6)
 ep.cue(LAND + 0.05, "dry-thud.wav", 0.5)
@@ -764,11 +769,12 @@ bowly.set(arms="down", facing=1)
 A.pick_up(ep, bowly, 0.4)
 marks["stool"].append((bowly.t, None))                              # (up it comes...)
 bowly.set(prop="stool").pose(0.3, "back", bend=0.0, sy=1.0, arms="carry")
+backpedal(bowly, STOOL_SOFA - 88.0, speed=120, arms="carry")        # (a step back...)
 bowly.pose(0.3, arms="push")
-marks["stool"].append((bowly.t, (LAMP_CX, SEAT_Y - 34.0, 0.0)))     # (...and onto the sofa seat)
+marks["stool"].append((bowly.t, (STOOL_SOFA, SEAT_Y - 34.0, 0.0)))  # (...and onto the sofa seat)
 ep.cue(bowly.t, "impact-soft-1.wav", 0.35)
 bowly.set(prop="").pose(0.2, arms="down")
-hop_up(bowly, LAMP_CX, SEAT_Y - 40.0, 0.45, -60, arms="balance")    # (up onto it)
+hop_up(bowly, STOOL_SOFA, SEAT_Y - 40.0, 0.45, -60, arms="balance")  # (up onto it)
 bowly.set(arms="balance")
 WOB = bowly.t
 marks["stool_wobble"].append((WOB, WOB + 1.75))
@@ -780,7 +786,7 @@ bowly.wait(0.4)                                                     # (fingertip
 TOPPLE = bowly.t
 ep.cue(TOPPLE, C.slide_whistle(1100, 300, 0.5, vibrato=False), 0.4)
 marks["stool"].append((TOPPLE, None))                               # (the stool shoots out from under him...)
-fly(TOPPLE, 0.7, (LAMP_CX, SEAT_Y - 34.0), (770.0, SEAT_Y - 36.0), "stool", h=-150, spin=-450)
+fly(TOPPLE, 0.7, (STOOL_SOFA, SEAT_Y - 34.0), (770.0, SEAT_Y - 36.0), "stool", h=-150, spin=-450)
 marks["stool"].append((TOPPLE + 0.7, (770.0, SEAT_Y - 36.0, -90.0)))   # (...onto its side, at the end of the sofa)
 ep.cue(TOPPLE + 0.7, "impact-wood-light.wav", 0.4)
 bowly.face(**F(A.ALARM, eye=1.4)).pose(0.3, "in", y=SEAT_Y - 2.0, legs="sit", sy=1.0, arms="up")   # ...down he drops
@@ -796,6 +802,7 @@ bowly.face(**F(A.CONTENT, eye=1.2, ly=-8)).wait(0.6)               # (...oh. OH.
 # ---- try 3: the sofa as a trampoline (and the cord is stretchy)
 SOFA = beats["try 3: the sofa trampoline"] = bowly.t
 bowly.face(**F(A.SMUG)).pose(0.35, "out", legs="stand", arms="reach")   # (up: standing on the seat)
+bowly.pose(0.4, "linear", x=LAMP_CX, legs="walk", phase=bowly.st["phase"] + 5.0).set(legs="stand", phase=0.0)
 for k in range(2):                                                  # boing... boing...
     ep.cue(bowly.t, C.boing(0.3, 260 + 40 * k), 0.45)
     bowly.pose(0.18, "in", sy=0.9).pose(0.26, "out", lift=40 + 30 * k, sy=1.06, arms="up")
@@ -1037,7 +1044,7 @@ ep.cue(MUGDOWN, "tick-soft.wav", 0.4)
 bowly.wait(0.6)
 bowly.set(arms="push").pose(0.3, "back", bend=0.0, sy=1.0)
 DRAG2 = bowly.t
-backpedal(bowly, LAMP_CX - 60.0, speed=90, arms="push")             # ...and he drags the table under the lamp
+backpedal(bowly, TOWER_X - 60.0, speed=90, arms="push")             # ...and he drags the table under the lamp
 marks["table"].append((DRAG2, TABLE_HOME, bowly.t - DRAG2))
 ep.cue(DRAG2, C.scrape(bowly.t - DRAG2), 0.4)
 bowly.set(arms="down")
@@ -1047,7 +1054,7 @@ STACK_TOP = [TABLE_TOP]
 def climb_on(a, top, dur=0.45):
     """Up onto the stack (from the floor), arms out for balance."""
     ep.cue(a.t, C.boing(0.2, 460), 0.3)
-    a.arc(dur, LAMP_CX, top, -50, arms="balance")
+    a.arc(dur, TOWER_X, top, -50, arms="balance")
     return a.set(arms="balance")
 
 
@@ -1067,7 +1074,7 @@ def reach_up(a, short):
 
 def stack_on(a, prop, kind, thick, sound):
     """Carry it over and put it on top of the stack."""
-    a.walk(LAMP_CX - 90.0, speed=140, arms="carry")
+    a.walk(TOWER_X - 90.0, speed=140, arms="carry")
     a.set(facing=1, arms="carry")
     STACK_TOP.append(STACK_TOP[-1] - thick)
     a.pose(0.3, arms="up")
@@ -1079,7 +1086,7 @@ def stack_on(a, prop, kind, thick, sound):
 lamp_shot(bowly.t, cut=False)
 climb_on(bowly, TABLE_TOP)                                          # 1: the table. ...no.
 reach_up(bowly, True)
-climb_off(bowly, LAMP_CX - 120.0)
+climb_off(bowly, TOWER_X - 120.0)
 for i in range(2):                                                  # 2, 3: a cushion... and another
     cx_ = (SOFA0 + 110.0, SOFA1 - 110.0)[i]
     bowly.walk(cx_ - 40.0 if i == 0 else cx_ + 70.0, speed=140)
@@ -1091,7 +1098,7 @@ for i in range(2):                                                  # 2, 3: a cu
     stack_on(bowly, "cushion", "cushion", CUSHION_T, "impact-soft-1.wav")
     climb_on(bowly, STACK_TOP[-1])
     reach_up(bowly, True)
-    climb_off(bowly, LAMP_CX - 120.0)
+    climb_off(bowly, TOWER_X - 120.0)
 CHOC = beats["...the chocolate box (empty)"] = bowly.t
 bowly.face(**F(A.CONTENT, lx=8, ly=4)).wait(0.3)                    # (...the chocolate box, by the TV)
 room_wide(bowly.t, cut=False)
@@ -1120,7 +1127,7 @@ ep.cue(WOB1, C.creak(0.8), 0.5)
 for k in range(2):
     bowly.face(**F(A.ALARM, eye=1.4)).pose(0.25, "inout", lean=12.0, arms="balance").pose(0.25, "inout", lean=-12.0)
 bowly.pose(0.3, lean=0.0, sy=1.0).face(**F(A.DEADPAN, lid_l=0.5, lid_r=0.5)).wait(0.5)   # (...don't do that again)
-climb_off(bowly, LAMP_CX - 120.0)
+climb_off(bowly, TOWER_X - 120.0)
 PAPERS = beats["...the old newspapers"] = bowly.t
 bowly.face(**F(A.CONTENT, lx=8, ly=4)).wait(0.4)                    # (...the papers under the TV)
 follow(bowly.t, cut=False, zoom=1.15, ease_s=0.8)
@@ -1179,8 +1186,8 @@ ep.cue(FALL, C.creak(0.6), 0.45)
 marks["wobble"].append((FALL, FALL + 1.0))
 for k in range(2):
     bowly.pose(0.25, "inout", lean=10.0, arms="balance").pose(0.25, "inout", lean=-10.0)
-bowly.face(**F(A.ALARM, eye=1.4)).pose(0.15, lean=0.0, arms="up")  # ...he grabs the lampshade...
-GO = bowly.t
+bowly.face(**F(A.ALARM, eye=1.4)).pose(0.15, lean=0.0, arms="up")  # ...he leaps for the lampshade - and his
+GO = bowly.t                                                        #    push sends the tower flying
 marks["collapse"] = GO
 ep.cue(GO, C.clank(), 0.5)
 ep.cue(GO + 0.1, "impact-wood-light.wav", 0.6)
@@ -1188,22 +1195,23 @@ ep.cue(GO + 0.35, "paper-crumple.wav", 0.4)
 ep.shake(GO + 0.3, 10, 0.35)
 marks["table_tip"] = GO + 0.1
 stk = STACK_TOP                                                     # [table, cushion, cushion, box, papers] tops
-fly(GO, 0.6, (LAMP_CX + 10.0, stk[4] + 15.0), (LAMP_CX + 260.0, BASE - 10.0), "papers", h=-60, spin=200)
-fly(GO + 0.05, 0.6, (LAMP_CX, stk[3] + 12.0), (LAMP_CX - 300.0, BASE - 14.0), "chocbox", h=-80, spin=-260)
-marks["chocbox_floor"] = (GO + 0.65, LAMP_CX - 300.0)
-for k, (dx, h) in enumerate(((-210, -90), (170, -70))):             # (cushions this way and that)
-    fly(GO + 0.05 * k, 0.55, (LAMP_CX, stk[1 + k] + 17.0), (LAMP_CX + dx, BASE - 16.0), "cushion", h=h,
+fly(GO, 0.6, (TOWER_X + 10.0, stk[4] + 15.0), (TOWER_X + 260.0, BASE - 10.0), "papers", h=-60, spin=200)
+fly(GO + 0.05, 0.6, (TOWER_X, stk[3] + 6.0), (TOWER_X - 250.0, BASE - 14.0), "chocbox", h=-80, spin=-260)
+marks["chocbox_floor"] = (GO + 0.65, TOWER_X - 250.0)
+for k, (dx, h) in enumerate(((-150, -90), (170, -70))):             # (cushions this way and that)
+    fly(GO + 0.05 * k, 0.55, (TOWER_X, stk[1 + k] + 13.0), (TOWER_X + dx, BASE - 16.0), "cushion", h=h,
         spin=90 * (k * 2 - 1))
-    marks["cushions_floor"].append((GO + 0.6, LAMP_CX + dx))
+    marks["cushions_floor"].append((GO + 0.6, TOWER_X + dx))
 for k in range(5):                                                  # (sheets of newspaper, everywhere)
-    sx_ = LAMP_CX + 120 + 70 * k
-    fly(GO + 0.1 + 0.05 * k, 0.8 + 0.1 * k, (LAMP_CX + 20.0, stk[4] + 12.0), (sx_, BASE - 6.0), "sheet",
+    sx_ = TOWER_X + 120 + 70 * k
+    fly(GO + 0.1 + 0.05 * k, 0.8 + 0.1 * k, (TOWER_X + 20.0, stk[4] + 12.0), (sx_, BASE - 6.0), "sheet",
         h=-90 - 20 * k, spin=150 * (k % 2 * 2 - 1))
     marks["sheets"].append((GO + 0.9 + 0.1 * k, sx_))
-marks["papers_floor"] = (GO + 0.6, LAMP_CX + 260.0)
-marks["hold"].append([GO, None])                                    # (...and hangs there, from the lamp)
+marks["papers_floor"] = (GO + 0.6, TOWER_X + 260.0)
+bowly.arc(0.3, LAMP_CX, SHADE_TOP + SHADE_H + 285.0, -30, arms="up")   # (...catches the shade: hangs from the lamp)
+marks["hold"].append([bowly.t, None])
 LOWER = beats["...lowered gently to the floor"] = GO + 1.2
-bowly.wait(1.2)
+bowly.wait(0.9)
 ep.cue(LOWER, C.creak(1.2), 0.4)
 ep.cue(LOWER, C.slide_whistle(1000, 400, 2.4), 0.3)
 bowly.face(**F(A.ALARM, eye=1.2, ly=8)).pose(2.4, "inout", y=float(BASE))   # ...the cord stretches, all the way down
@@ -1530,7 +1538,7 @@ class Scene:
         x = TABLE_HOME
         for t0, x0, dur in marks["table"]:
             if t >= t0:
-                x = x0 + (LAMP_CX - x0) * smooth01((t - t0) / max(dur, 0.01))
+                x = x0 + (TOWER_X - x0) * smooth01((t - t0) / max(dur, 0.01))
         return x
 
     def table_draw(self, p, x):
@@ -1602,13 +1610,15 @@ class Scene:
                     if w0 <= t < w1:
                         wob = 4 * math.sin((t - w0) * 18)
                 if kind == "cushion":
-                    p.rect((LAMP_CX - 58 + wob, top - CUSHION_T, LAMP_CX + 58 + wob, top), CUSH, r=14, w=0)
+                    p.rect((TOWER_X - 58 + wob, top - CUSHION_T, TOWER_X + 58 + wob, top), CUSH, r=12, w=0)
                     top -= CUSHION_T
-                elif kind == "box":
-                    _chocbox(p, LAMP_CX + wob * 1.2, top - BOX_T / 2.0, 1, t)
+                elif kind == "box":                                                    # (the flat chocolate box)
+                    bx = TOWER_X + wob * 1.2
+                    p.rect((bx - 34, top - BOX_T, bx + 34, top), (190, 40, 60), r=3, w=0)
+                    p.rect((bx - 4, top - BOX_T, bx + 4, top), (250, 200, 60), r=0, w=0)
                     top -= BOX_T
                 else:
-                    _papers(p, LAMP_CX + wob * 1.5, top - 2.0, 1, t)
+                    _papers(p, TOWER_X + wob * 1.5, top - 2.0, 1, t)
                     top -= PAPERS_T
         for tl, x in marks["cushions_floor"]:
             if t >= tl:
@@ -1719,8 +1729,8 @@ class Scene:
                 a0 = self.to_screen(t, x0 - 120, y0 - 100)
                 a1 = self.to_screen(t, x1 + 120, BASE + 40)
                 md.ellipse((a0[0], a0[1], a1[0], a1[1]), fill=int(255 * a * 0.3))
-            off = any(t0 <= t < t1 for t0, t1 in marks["torch_off"])
-            for t0, t1, how in marks["torch"]:                                         # the torch's beam
+            off = any(t0 <= t < t1 for t0, t1 in marks["torch_off"]) or where(t) != "living"
+            for t0, t1, how in marks["torch"]:                                         # the torch's beam (indoors)
                 if off or not (t0 <= t < (t1 if t1 is not None else 1e9)):
                     continue
                 hx_, hy_ = hand(bs, t)

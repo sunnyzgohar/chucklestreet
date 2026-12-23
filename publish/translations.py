@@ -293,6 +293,84 @@ EPISODES = {
                "mũ. Và hiểu ra vì sao Pidge muốn nó đến thế.\n\n"
                "Có những thứ quan trọng hơn một chiếc mũ. (Không nhiều lắm.)"),
     },
+    7: {
+        "es": ("Cambiar un foco sale mal | Mr. Bowly Ep 7 | Caricatura divertida",
+               "Un té, el periódico de la tarde, un sofá cómodo... y ¡PING!: se funde el foco. Cambiar un foco debería "
+               "llevar un minuto. Pero la lámpara cuelga muy por encima de la cabeza de Mr. Bowly, la linterna no para "
+               "de apagarse y el cajón está lleno de focos equivocados. Saltos, carrerilla, un banquito de cocina, el "
+               "sofá como trampolín (el cable de la lámpara resulta ser elástico), la escalera (congelada en el camino "
+               "del jardín), una escoba, la bicicleta fija y una torre de muebles que se tambalea... mientras Pidge y "
+               "su polluelo no se pierden ni un segundo desde el alféizar.\n\n"
+               "¿Cuántos intentos necesita Mr. Bowly para cambiar un foco? Toda la noche."),
+        "pt": ("Trocar uma lâmpada dá errado | Mr. Bowly Ep 7 | Desenho Engraçado",
+               "Um chá, o jornal da noite, um sofá confortável... e PING: a lâmpada queima. Trocar uma lâmpada deveria "
+               "levar um minuto. Mas o lustre fica bem acima da cabeça do Mr. Bowly, a lanterna vive apagando e a "
+               "gaveta só tem as lâmpadas erradas. Pulos, uma corrida, um banquinho da cozinha, o sofá como cama "
+               "elástica (o fio do lustre é elástico!), a escada (congelada no caminho do jardim), uma vassoura, a "
+               "bicicleta ergométrica e uma torre bamba de móveis... enquanto o Pidge e o filhote assistem a cada "
+               "segundo do parapeito da janela.\n\n"
+               "Quantas tentativas o Mr. Bowly precisa para trocar uma lâmpada? A noite inteira."),
+        "hi": ("बल्ब बदलना पड़ गया भारी | Mr. Bowly Ep 7 | मज़ेदार कार्टून",
+               "चाय, शाम का अख़बार, आरामदायक सोफ़ा... और पिंग: बल्ब फ़्यूज़ हो गया। बल्ब बदलने में बस एक मिनट "
+               "लगना चाहिए। लेकिन लैंप मिस्टर बोली के सिर से बहुत ऊपर लटका है, टॉर्च बार-बार बंद हो जाती है, और "
+               "दराज़ में सब ग़लत बल्ब हैं। उछल-कूद, दौड़कर छलांग, रसोई का स्टूल, सोफ़ा बना ट्रैम्पोलिन (लैंप का "
+               "तार तो रबड़ जैसा निकला), सीढ़ी (बगीचे के रास्ते पर जमी हुई), झाड़ू, एक्सरसाइज़ बाइक और फ़र्नीचर "
+               "का डगमगाता टावर... और खिड़की की चौखट से पिज और उसका चूज़ा हर पल का मज़ा लेते हैं।\n\n"
+               "मिस्टर बोली को एक बल्ब बदलने में कितनी कोशिशें लगती हैं? पूरी रात।"),
+        "id": ("Ganti Bohlam Malah Kacau | Mr. Bowly Ep 7 | Kartun Lucu",
+               "Teh, koran sore, sofa yang empuk... lalu PING: bohlamnya putus. Mengganti bohlam seharusnya cuma "
+               "semenit. Tapi lampunya tergantung jauh di atas kepala Mr. Bowly, senternya terus mati, dan lacinya "
+               "penuh bohlam yang salah. Melompat, ancang-ancang, bangku dapur, sofa jadi trampolin (kabel lampunya "
+               "ternyata melar), tangga (membeku di jalan setapak taman), sapu, sepeda statis, dan menara perabot "
+               "yang goyah... sementara Pidge dan anaknya menonton setiap detiknya dari ambang jendela.\n\n"
+               "Berapa kali percobaan yang dibutuhkan Mr. Bowly untuk mengganti bohlam? Semalaman."),
+        "ar": ("تغيير مصباح ينتهي بكارثة | Mr. Bowly Ep 7 | كرتون مضحك",
+               "شاي، وجريدة المساء، وأريكة مريحة... ثم بينغ: احترق المصباح. تغيير مصباح يجب أن يستغرق دقيقة. لكن "
+               "المصباح معلّق عاليًا فوق رأس السيد بولي، والكشاف ينطفئ كل قليل، والدرج مليء بالمصابيح الخطأ. قفز، "
+               "وجري للاندفاع، وكرسي المطبخ الصغير، والأريكة كترامبولين (سلك المصباح مطّاط!)، والسلّم (متجمد على "
+               "ممر الحديقة)، ومكنسة، والدراجة الثابتة، وبرج متمايل من الأثاث... بينما يتابع بيدج وفرخه كل ثانية "
+               "من حافة النافذة.\n\n"
+               "كم محاولة يحتاج السيد بولي ليغيّر مصباحًا؟ الليل كله."),
+        "fr": ("Changer une ampoule tourne mal | Mr. Bowly Ep 7 | Dessin animé drôle",
+               "Un thé, le journal du soir, un canapé bien moelleux... et PING : l'ampoule grille. Changer une ampoule, "
+               "ça devrait prendre une minute. Mais la lampe pend bien au-dessus de la tête de Mr. Bowly, la lampe "
+               "torche n'arrête pas de s'éteindre et le tiroir est plein de mauvaises ampoules. Des sauts, de l'élan, "
+               "un tabouret de cuisine, le canapé en trampoline (le fil de la lampe est élastique !), l'échelle (gelée "
+               "sur l'allée du jardin), un balai, le vélo d'appartement et une tour de meubles bien bancale... pendant "
+               "que Pidge et son petit ne perdent pas une miette depuis le rebord de la fenêtre.\n\n"
+               "Combien d'essais faut-il à Mr. Bowly pour changer une ampoule ? Toute la nuit."),
+        "de": ("Glühbirne wechseln geht schief | Mr. Bowly Ep 7 | Lustiger Cartoon",
+               "Ein Tee, die Abendzeitung, ein gemütliches Sofa... und PING: Die Glühbirne ist durch. Eine Glühbirne "
+               "wechseln sollte eine Minute dauern. Aber die Lampe hängt weit über Mr. Bowlys Kopf, die Taschenlampe "
+               "geht ständig aus, und in der Schublade sind nur die falschen Birnen. Springen, Anlauf nehmen, ein "
+               "Küchenhocker, das Sofa als Trampolin (das Lampenkabel ist dehnbar!), die Leiter (am Gartenweg "
+               "festgefroren), ein Besen, der Heimtrainer und ein wackliger Turm aus Möbeln... während Pidge und das "
+               "Küken vom Fensterbrett aus jede Sekunde verfolgen.\n\n"
+               "Wie viele Versuche braucht Mr. Bowly, um eine Glühbirne zu wechseln? Die ganze Nacht."),
+        "ru": ("Замена лампочки пошла не так | Mr. Bowly Ep 7 | Смешной мультфильм",
+               "Чай, вечерняя газета, уютный диван... и ПИНГ: лампочка перегорела. Поменять лампочку - дело одной "
+               "минуты. Но люстра висит высоко над головой мистера Боули, фонарик то и дело гаснет, а в ящике одни не "
+               "те лампочки. Прыжки, разбег, кухонная табуретка, диван вместо батута (шнур у лампы оказался "
+               "резиновым!), лестница (примёрзшая к садовой дорожке), метла, велотренажёр и шаткая башня из мебели... "
+               "а Пидж с птенцом не пропускают ни секунды с подоконника.\n\n"
+               "Сколько попыток нужно мистеру Боули, чтобы поменять лампочку? Целая ночь."),
+        "tr": ("Ampul Değiştirmek Felakete Döndü | Mr. Bowly Bölüm 7 | Komik Çizgi Film",
+               "Bir çay, akşam gazetesi, rahat bir kanepe... ve PİNG: ampul patladı. Ampul değiştirmek bir dakika "
+               "sürmeli. Ama lamba Mr. Bowly'nin başının çok yukarısında asılı, el feneri sürekli sönüyor ve "
+               "çekmecede hep yanlış ampuller var. Zıplamak, hız almak, mutfak taburesi, trambolin olan kanepe "
+               "(lambanın kablosu meğer lastik gibiymiş!), merdiven (bahçe yolunda donmuş), bir süpürge, kondisyon "
+               "bisikleti ve sallanan bir mobilya kulesi... Pidge ve yavrusu ise pencere pervazından her saniyesini "
+               "izliyor.\n\n"
+               "Mr. Bowly bir ampulü kaç denemede değiştirir? Bütün gece."),
+        "vi": ("Thay Bóng Đèn Mà Hỏng Bét | Mr. Bowly Tập 7 | Hoạt Hình Hài Hước",
+               "Một tách trà, tờ báo buổi tối, chiếc ghế sofa êm ái... và PING: bóng đèn cháy. Thay bóng đèn lẽ ra "
+               "chỉ mất một phút. Nhưng chiếc đèn treo tít trên đầu Mr. Bowly, cây đèn pin cứ tắt suốt, còn ngăn kéo "
+               "thì toàn bóng không đúng loại. Nhảy lên, lấy đà, chiếc ghế đẩu trong bếp, ghế sofa thành bạt nhún "
+               "(dây đèn hóa ra co giãn được!), cái thang (bị đóng băng dính trên lối đi trong vườn), cây chổi, xe "
+               "đạp tập và một tòa tháp đồ đạc lung lay... trong khi Pidge và chú chim non theo dõi từng giây từ bậu "
+               "cửa sổ.\n\n"
+               "Mr. Bowly cần bao nhiêu lần thử để thay một bóng đèn? Cả một đêm."),
+    },
 }
 
 FOOTERS = {
