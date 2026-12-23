@@ -217,7 +217,8 @@ def sync_descriptions(yt, uploaded, playlist_url, dry):
             continue
         want = PLAN.description(e, urls, playlist_url)
         retitle = sn.get("title") != e["title"]
-        if sn.get("description") == want and not retitle and sn.get("tags", []) == PLAN.tags(e):
+        same_tags = {t.lower() for t in sn.get("tags", [])} == {t.lower() for t in PLAN.tags(e)}   # (YouTube
+        if sn.get("description") == want and not retitle and same_tags:                           # reorders them)
             continue
         if dry:
             print(f"  Ep {e['ep']}: would update the " + ("TITLE, " if retitle else "") + "description and tags")
@@ -226,7 +227,7 @@ def sync_descriptions(yt, uploaded, playlist_url, dry):
                 i = next((k for k, (x, y) in enumerate(zip(have, want)) if x != y), min(len(have), len(want)))
                 print(f"    description differs at {i}: YouTube {have[max(0, i - 30):i + 30]!r} | "
                       f"ours {want[max(0, i - 30):i + 30]!r} (lengths {len(have)} / {len(want)})")
-            if tg != PLAN.tags(e):
+            if not same_tags:
                 print(f"    tags: YouTube-only {sorted(set(tg) - set(PLAN.tags(e)))} | ours-only "
                       f"{sorted(set(PLAN.tags(e)) - set(tg))} | same set, other order: {set(tg) == set(PLAN.tags(e))}")
             continue
