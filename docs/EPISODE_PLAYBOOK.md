@@ -1,8 +1,8 @@
 # Chuckle Street - episode playbook (handoff, 2026-12-22)
 
-How a new **Mr. Bowly** episode gets made and published - written so the work can continue in the cloud (owner's PC
-off). Everything heavy already runs on GitHub Actions in this repo; this file is the brain that used to live in a
-local session. Times for the owner: **Pakistan time (PKT = UTC+5), with am/pm**.
+How a new **Mr. Bowly** episode gets made and published - written so any session can pick the work up. Everything
+heavy runs on GitHub Actions in this repo, never on the owner's PC (no local renders, no GPU). This file is the brain
+that used to live in a single session. Times for the owner: **Pakistan time (PKT = UTC+5), with am/pm**.
 
 ## The owner's standing rules (do not break)
 - **Daily publishing** (owner, 22 Dec): one episode a day at **9:00 pm PKT = 16:00 UTC**. Uploads go up PRIVATE with
@@ -11,6 +11,9 @@ local session. Times for the owner: **Pakistan time (PKT = UTC+5), with am/pm**.
 - **Episodes 5-10 minutes** (aim 5:05-5:30). The goal must be obvious in the first 20 s.
 - Acting: closed eyes drawn (lids), nobody floats (feet on something), laughs read as laughs (`A.pidge_laugh`),
   don't over-zoom (`--camera` avg zoom ~1.2-1.3), faces inside heads.
+- **Reaching up (learned in E7):** Bowly's `arms="up"` hands are at ear level and his tea cosy pokes ~100 px higher.
+  Stage every reach for something overhead with him ~85 px to the SIDE of it (front hand under it), or his head
+  hides it and the "so close" reads as "already there".
 - **Full detailing:** doors really open/shut (`A.go_in`/`A.come_out`), every prop has an origin we saw, nobody
   teleports, whatever is left somewhere stays there (draw it in the scene from `marks`).
 - **SEO ground rule (every video, every channel):** research what people search (YouTube autocomplete:
@@ -69,13 +72,12 @@ local session. Times for the owner: **Pakistan time (PKT = UTC+5), with am/pm**.
 9. Commit + push to `main` (end commit messages with the Co-Authored-By line used in this repo), dispatch
    `publish.yml` (`max_uploads=1`), check the log: "uploaded ... YouTube publishes it <date> 09:00 PM PKT".
 
-## Queue (as of 2026-12-22, ~3 pm PKT)
-- **E6 "Hat Thief"** - uploaded, YouTube-scheduled Tue 22 Dec 9:00 pm PKT (https://youtu.be/wDxbOVE3iKE). Done.
-- **E7 "The Lightbulb"** (`episodes/s01e07_the_lightbulb.py`) - draft complete, runs clean, **4.55 min**: add ~35 s
-  of real gags (ideas: the chick copies more; a second candle; the stool slides; a longer yo-yo; the bike's pedals),
-  then stills QA -> render -> thumbnails -> SEO + translations -> Shorts -> publish for **Wed 23 Dec 9 pm PKT**
-  (`publish_at="2026-12-23T16:00:00Z"`). SEO keywords to use: "changing a light bulb", "light bulb", "power cut",
-  "funny cartoon". Title idea: "Changing a Light Bulb Goes Wrong | Funny Cartoon | Mr. Bowly Ep 7".
+## Queue (as of 2026-12-23, ~6:45 am PKT)
+- **E6 "Hat Thief"** - public since Tue 22 Dec 9:00 pm PKT (https://youtu.be/wDxbOVE3iKE). Done.
+- **E7 "The Lightbulb"** (`episodes/s01e07_the_lightbulb.py`) - 5:14, stills-checked, rendered on 23 Dec; SEO
+  title "Changing a Light Bulb Goes Wrong | Funny Cartoon | Mr. Bowly Ep 7" (searched: "changing a light bulb",
+  "changing a lightbulb on a tower", "light bulb cartoon", "power outage cartoon"), 10 translations, 7 Shorts;
+  publishes **Wed 23 Dec 9 pm PKT**.
 - **E8 "Painting the Fence"** - Thu 24 Dec 9 pm PKT (Christmas Eve: a festive touch is fine). Paint everywhere, Pidge
   footprints, Biscuit's tail as a brush, the fence finally painted... snow falls on it.
 - **E9 "Moving Day"** - Fri 25 Dec 9 pm PKT. Moving a sofa/piano through the door, stairs, the bus.

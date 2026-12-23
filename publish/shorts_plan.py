@@ -60,6 +60,29 @@ SHORTS = [
          hook="HIS NEW HAT",
          title="His new hat. The pigeon has noticed. #shorts #funnycartoon"),
 
+    # ---- Episode 7 (public from 23 Dec, 9 pm PKT)
+    dict(id="e7_tower", ep=7, start=259.5, end=279.5,
+         hook="CHANGING A LIGHT BULB\nTHE HARD WAY",
+         title="Changing a light bulb the hard way #shorts #funnycartoon"),
+    dict(id="e7_stool_sofa", ep=7, start=95.7, end=117.0,
+         hook="A STOOL ON THE SOFA...\nWHAT COULD GO WRONG?",
+         title="A stool on the sofa to change a light bulb... what could go wrong? #shorts #funnycartoon"),
+    dict(id="e7_torch", ep=7, start=63.0, end=76.5,
+         hook="NEVER LOOK INTO\nA TORCH",
+         title="Never look into a torch to see if it works #shorts #funnycartoon"),
+    dict(id="e7_swing", ep=7, start=116.9, end=131.5,
+         hook="THE LAMP CORD\nIS STRETCHY",
+         title="Turns out the lamp cord is stretchy #shorts #funnycartoon"),
+    dict(id="e7_bike", ep=7, start=183.2, end=205.5,
+         hook="STANDING ON AN\nEXERCISE BIKE",
+         title="Standing on an exercise bike to change a light bulb #shorts #funnycartoon"),
+    dict(id="e7_ladder", ep=7, start=134.9, end=162.0,
+         hook="THE LADDER IS FROZEN\nTO THE PATH",
+         title="The ladder is frozen to the garden path #shorts #funnycartoon"),
+    dict(id="e7_morning", ep=7, start=282.2, end=308.0,
+         hook="HE FINALLY CHANGED\nTHE LIGHT BULB...",
+         title="He finally changed the light bulb... then the morning paper came #shorts #funnycartoon"),
+
     # ---- Episodes 1-4 (public), taking turns
     dict(id="e2_vacuum", ep=2, start=202.1, end=228.2,
          hook="HE TRIED TO VACUUM\nTHE SNOW AWAY",
@@ -142,7 +165,7 @@ SHORTS = [
 ]
 
 EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel", 5: "New Year, New Bowly",
-                 6: "Hat Thief"}
+                 6: "Hat Thief", 7: "The Lightbulb"}
 
 # Uploading Shorts needs Chuckle Street's own Google Cloud project (its own daily upload allowance): on the shared
 # "grandma-pipeline" project, daily Shorts would starve the Grandma and Kakarotz uploads. Own project since 21 Dec.

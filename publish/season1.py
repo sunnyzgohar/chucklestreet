@@ -155,6 +155,27 @@ EPISODES = [
                    (257, "The bough snaps"), (267, "The egg hatches"), (277, "A new hat")],
          tags=["pigeon cartoon", "funny pigeon", "pigeon steals", "pigeon steals hat", "bowler hat", "bird nest",
                "funny pigeon cartoon"]),
+    dict(ep=7, file="S01E07_The_Lightbulb.mp4", artifact=(51220467477, "s01e07_the_lightbulb.py-video"),
+         thumbnail="thumbnails/S01E07.jpg", publish_at="2026-12-23T16:00:00Z",   # Wed 23 Dec 9:00 pm PKT
+         title="Changing a Light Bulb Goes Wrong | Funny Cartoon | Mr. Bowly Ep 7",
+         intro=("Funny cartoon: changing a light bulb goes wrong. The bulb goes PING, the lamp is out of reach, and "
+                "Mr. Bowly tries everything. No dialogue."),
+         story=("Tea, the evening paper, a comfy sofa... and PING: the light bulb goes. Changing a light bulb should "
+                "take a minute. But the lamp hangs way above Mr. Bowly's head, the torch keeps going off, and the "
+                "drawer is full of the wrong bulbs. Jumping, a run-up, a kitchen stool, the sofa as a trampoline (the "
+                "lamp cord turns out to be stretchy), the ladder (frozen to the garden path), a broom, the exercise "
+                "bike and a wobbly tower of furniture... while Pidge and the chick watch every second from the window "
+                "sill.\n\nHow many tries does it take Mr. Bowly to change a light bulb? All night."),
+         chapters=[(0, "Home for the evening"), (28, "PING: the light bulb goes"), (38, "The TV, for some light"),
+                   (50, "A candle (and a face at the window)"), (63, "The torch"), (76, "The wrong bulbs"),
+                   (86, "Jumping (and a run-up)"), (96, "A kitchen stool"), (110, "The stool on the sofa"),
+                   (120, "The stretchy lamp cord"), (135, "The frozen ladder"), (151, "Whacking the ice with a broom"),
+                   (173, "The broom as a bulb-changer"), (183, "The exercise bike"), (207, "A tower of furniture"),
+                   (229, "Higher and higher"), (260, "At the top of the tower"),
+                   (270, "Light! (and down comes the tower)"), (282, "The next morning"), (293, "Light off, cold tea"),
+                   (303, "The old bulb")],
+         tags=["changing a light bulb", "change a light bulb", "how to change a light bulb", "light bulb",
+               "light bulb cartoon", "power outage cartoon", "funny light bulb", "changing a light bulb on a tower"]),
 ]
 NAMES = {e["ep"]: e["file"].split("_", 1)[1].rsplit(".", 1)[0].replace("_", " ") for e in EPISODES}
 
