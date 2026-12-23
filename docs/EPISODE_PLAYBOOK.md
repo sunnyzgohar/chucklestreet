@@ -21,6 +21,10 @@ that used to live in a single session. Times for the owner: **Pakistan time (PKT
   a hook FIRST, then `| Funny Cartoon |`, `Mr. Bowly Ep N` LAST; description = keyword intro (~150 chars) + story +
   chapters (0:00 first, 3+, 10 s+ apart) + series blurb + links + 3 hashtags; tags topic-first (<500 chars). See
   `publish/season1.py` header. Renaming an uploaded video: keep the old title in `old_titles`.
+- **Every series thumbnail shows "EPISODE n"** (owner, 23 Dec): `design/thumbnails.py` `badge()` puts it bottom-left
+  on every candidate automatically (YouTube's length stamp is bottom-right). To re-badge thumbnails already chosen:
+  `thumbnails.yml mode=badge episodes=1,2`, commit the results to `publish/thumbnails/`, then
+  `publish.yml set_thumbnails=1,2` re-uploads them.
 - General audience, **not Made for Kids**: never "for kids" wording. Silent comedy: no dialogue, no text gags that
   need English (short signs are fine).
 - Never print/commit secrets. Never touch other repositories. Original work only (no copied characters).
