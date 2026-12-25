@@ -76,16 +76,17 @@ that used to live in a single session. Times for the owner: **Pakistan time (PKT
 9. Commit + push to `main` (end commit messages with the Co-Authored-By line used in this repo), dispatch
    `publish.yml` (`max_uploads=1`), check the log: "uploaded ... YouTube publishes it <date> 09:00 PM PKT".
 
-## Queue (as of 2026-12-23, ~6:45 am PKT)
+## Queue (as of 2026-12-26, ~5:30 am PKT)
+- (A pause on 23-26 Dec moved the daily slots: E8 26 Dec, E9 27 Dec, E10 28 Dec - 9:00 pm PKT each.)
+- **E8 "Painting the Fence"** - 5:02, scheduled Sat 26 Dec 9:00 pm PKT (https://youtu.be/A3J5NF0J4RQ), 7 Shorts.
+  Engine bits it added: `paint_home(fence=False)` + `S.FENCE_*`, Pidge `robin=1`, Biscuit `redtail=1`.
 - **E6 "Hat Thief"** - public since Tue 22 Dec 9:00 pm PKT (https://youtu.be/wDxbOVE3iKE). Done.
 - **E7 "The Lightbulb"** (`episodes/s01e07_the_lightbulb.py`) - 5:14, stills-checked, rendered on 23 Dec; SEO
   title "Changing a Light Bulb Goes Wrong | Funny Cartoon | Mr. Bowly Ep 7" (searched: "changing a light bulb",
   "changing a lightbulb on a tower", "light bulb cartoon", "power outage cartoon"), 10 translations, 7 Shorts;
   publishes **Wed 23 Dec 9 pm PKT**.
-- **E8 "Painting the Fence"** - Thu 24 Dec 9 pm PKT (Christmas Eve: a festive touch is fine). Paint everywhere, Pidge
-  footprints, Biscuit's tail as a brush, the fence finally painted... snow falls on it.
-- **E9 "Moving Day"** - Fri 25 Dec 9 pm PKT. Moving a sofa/piano through the door, stairs, the bus.
-- **E10 "Bowly's Birthday" (finale)** - Sat 26 Dec 9 pm PKT. Everything goes wrong at his party; topper: Pidge (and
+- **E9 "Moving Day"** - Sun 27 Dec 9 pm PKT. Moving a sofa/piano through the door, stairs, the bus.
+- **E10 "Bowly's Birthday" (finale)** - Mon 28 Dec 9 pm PKT. Everything goes wrong at his party; topper: Pidge (and
   the chick, now flying) give him back his BOWLER from the nest - the tea cosy goes to the chick. Season compilation
   later (render all 10 into one long video).
 - After E10: ask the owner (one question, with a recommendation) what the daily video should be next (more Bowly from
