@@ -295,7 +295,7 @@ def react(t, who, dur, zoom=1.9, dy=-70.0, back=None):
 
 def fence_shot(tt, cut=True):
     """The fence and the gate, the street lamp (Pidge) over it."""
-    wide(tt, cut=cut, cx=1300.0, cy=470.0, zoom=1.45)
+    wide(tt, cut=cut, cx=1300.0, cy=470.0, zoom=1.3)
 
 
 def garden_wide(tt, cut=True):
@@ -939,10 +939,31 @@ bowly.wait(0.5).pose(0.3, arms="hold").face(**F(A.CONTENT, lx=4, ly=8)).wait(0.5
 bowly.face(**F(A.ALARM, eye=1.3)).wait(0.5)
 react(bowly.t - 0.3, bowly, 1.6, zoom=2.0, dy=-170.0, back=fence_shot)
 bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.9)
-pidge_laughs(bowly.t - 0.3, 1.6, back=garden_wide)
+pidge_laughs(bowly.t - 0.3, 1.6, back=fence_shot)
+
+# ---- the sign, back where it belongs (and a robin on it)
+SIGN2 = beats["...the sign, back (a robin on it)"] = later(bowly, pidge.t).t + 0.2
+hold_walk(bowly, LAMP_X - 70.0 - 100.0, speed=150)                  # (to the sign, flat in the snow by the lamp)
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.35)
+marks["sign"].append((bowly.t, None))
+bowly.set(prop="sign").pose(0.3, "back", bend=0.0, sy=1.0, arms="hold")
+hold_walk(bowly, SIGN_X - 96.0, speed=150, arms="hold")
+bowly.set(facing=1).pose(0.3, "out", bend=26.0, arms="pick")
+marks["sign"].append((bowly.t, (SIGN_X, float(BASE - 30), 0.0)))
+ep.cue(bowly.t, "impact-wood-light.wav", 0.4)
+bowly.set(prop="").pose(0.3, "back", bend=0.0, arms="down")
+later(pidge, bowly.t - 0.6)
+A.pidge_fly(ep, pidge, SIGN_X, float(BASE - 30 - 98), 1.0, -60)     # (...and down onto it: a robin on a sign)
+pidge.set(facing=-1)
+later(bowly, pidge.t).face(**F(A.BLISS, smile=0.8, lx=8, ly=-4)).wait(1.2)
+ep.cue(bowly.t - 1.0, C.xylo_run(["G5", "C6", "E6"], step=0.09), 0.3)
+later(pidge, bowly.t - 0.2)
+A.pidge_fly(ep, pidge, LAMP_X, PERCH_Y, 1.0, -80)
+pidge.set(facing=-1)
 
 # ================================================================== ACT 7 - evening: fairy lights
-EVE = beats["evening: fairy lights"] = later(bowly, pidge.t).t + 0.3
+EVE = beats["evening: fairy lights"] = later(bowly, pidge.t - 0.6).t + 0.3
 marks["dark"].append((EVE, 0.62, 3.0))
 follow(EVE, cut=False, zoom=1.15, ease_s=1.0)
 hold_walk(bowly, HOME_DOOR.cx + 150.0, speed=150)
@@ -1090,8 +1111,11 @@ CANE = beats["...a candy-cane fence (he likes it)"] = biscuit.t - 1.0
 react(CANE, bowly, 2.6, zoom=1.9, dy=-160.0, back=garden_wide)
 later(bowly, CANE).face(**F(A.CONTENT, lx=8)).wait(0.6)            # (from the step: ...stripes.)
 bowly.pose(0.4, rot=-8.0).face(**F(A.CONTENT, lx=8, smile=0.4)).wait(0.6)   # (head on one side...)
-bowly.pose(0.3, rot=0.0).face(**F(A.BLISS, smile=1.0)).wait(1.0)   # (...festive. He likes it.)
+bowly.pose(0.3, rot=0.0).face(**F(A.BLISS, smile=1.0)).wait(0.6)   # (...festive. He likes it.)
 ep.cue(CANE + 1.4, C.xylo_run(["C6", "E6", "G6", "C7"], step=0.08), 0.35)
+A.tip_hat(ep, bowly)                                                # (and a tip of the tea cosy, to Biscuit)
+later(biscuit, bowly.t - 0.4).pose(0.15, "out", lift=10.0).pose(0.15, "in", lift=0.0)   # (wag-wag-hop)
+bowly.wait(0.5)
 later(pidge, CANE + 2.4)
 A.pidge_laugh(ep, pidge, 1.6)
 chick_laughs(CANE + 2.4, 1.6)
