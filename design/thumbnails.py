@@ -23,7 +23,7 @@ OUT = ROOT / "out" / "thumbnails"
 FONT = str(ROOT / "assets" / "fonts" / "Anton-Regular.ttf")
 EPISODES = {1: "s01e01_icy_step.py", 2: "s01e02_snow_shovel.py", 3: "s01e03_the_snowman.py",
             4: "s01e04_the_peel.py", 5: "s01e05_new_year.py", 6: "s01e06_hat_thief.py",
-            7: "s01e07_the_lightbulb.py"}
+            7: "s01e07_the_lightbulb.py", 8: "s01e08_painting_the_fence.py"}
 STEP = 4.0
 YELLOW, INK = (255, 214, 64), (30, 24, 32)
 
@@ -52,6 +52,9 @@ PICKS = {
     7: [dict(t=272.0, cam=(1.25, 0, -200), text="WHOOPS!", pos="top-left"),         # hanging from the lamp, the tower flies
         dict(t=269.0, cam=(1.25, 60, -300), text="FINALLY!", pos="top-left"),        # LIGHT! on top of the wobbly tower
         dict(t=276.5, cam=(1.8, 0, -230), text="BONK!", pos="top-left")],            # the lampshade springs back onto him
+    8: [dict(t=202.0, cam=(1.7, 0, -240), text="WET PAINT!", pos="top-left"),       # red nose, red cheeks, red fence
+        dict(t=147.9, cam=(1.3, 130, -240), text="OOPS!", pos="top-left"),          # the hairdryer paints Pidge: a robin
+        dict(t=49.0, cam=(1.45, 40, -200), text="CLONK!", pos="top-left")],         # the paint tin on his foot
 }
 BRAND = {"avatar": dict(n=1, t=21.0, cam=(3.2, 0, -280)),        # his face, close
          "banner": dict(n=1, t=14.0, cam=("abs", 800, 450, 1.0))}  # the whole street
