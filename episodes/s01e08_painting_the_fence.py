@@ -835,6 +835,7 @@ bowly.wait(0.6).face(**F(A.ALARM, eye=1.3, lx=8)).wait(0.6)
 CARD = beats["...a Christmas card"] = bowly.t
 bowly.face(**F(A.BLISS, smile=0.9, lx=8)).pose(0.3, arms="watch")  # (fingers framing it: a Christmas card)
 marks["card"].append((CARD + 0.3, CARD + 3.3))
+marks["inserts"].append((CARD + 0.3, CARD + 3.3, "card"))           # (for the Shorts: a centred square, all the card)
 react(CARD + 0.3, pidge, 3.0, zoom=2.1, dy=-40.0, back=fence_shot)
 ep.cue(CARD + 0.35, C.xylo_run(["G5", "C6", "E6", "G6", "C7"], step=0.09), 0.4)
 waltzes.append((CARD + 0.3, CARD + 3.5))
@@ -1551,7 +1552,7 @@ class Scene:
         self.snow.draw(d, t)
         self.card(out, t)
         for i0, i1, kind in marks["inserts"]:
-            if i0 <= t < i1:
+            if i0 <= t < i1 and kind in ("lid", "bottom"):
                 self.lid_insert(d, kind)
         if t < INTRO:
             self.ident(d, t)
