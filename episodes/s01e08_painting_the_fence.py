@@ -95,6 +95,52 @@ def _tin_open(p, x, y, fc, t):
     _tin(p, x, y, fc, t, True)
 
 
+def _tin_held(p, x, y, fc, t):
+    """Held up in one hand (to read the lid)."""
+    _tin(p, x, y + 44, fc, t)
+
+
+def _tin_upside(p, x, y, fc, t):
+    """Turned over (to read the bottom) - drawn upside down without a rotation (the rig may be mid-rotation)."""
+    yb = y + 6
+    p.rect((x - 19, yb, x + 19, yb + 42), (170, 174, 184), r=4, w=0)
+    p.rect((x - 19, yb + 14, x + 19, yb + 32), RED, r=0, w=0)
+    p.ell((x - 19, yb - 6, x + 19, yb + 6), (156, 160, 170), w=0)
+
+
+def _tin_pour(p, x, y, fc, t):
+    """Tipped right over, pouring (the last drops)."""
+    p.rect((x - 4, y - 50, x + 38, y - 12), (170, 174, 184), r=4, w=0)
+    p.rect((x + 10, y - 50, x + 28, y - 12), RED, r=0, w=0)
+
+
+def _fairy(p, x, y, fc, t):
+    """E7's Christmas fairy light (the tiny red one from his drawer)."""
+    p.line([(x, y + 4), (x + 10 * fc, y + 14)], w=2, fill=(40, 130, 60))
+    p.rect((x - 3, y - 2, x + 3, y + 5), (170, 172, 180), r=1, w=0)
+    p.ell((x - 7, y - 17, x + 7, y - 1), (232, 56, 64), w=0)
+
+
+def _fairy_dead(p, x, y, fc, t):
+    """The dud fairy light (grey)."""
+    p.rect((x - 3, y - 2, x + 3, y + 5), (170, 172, 180), r=1, w=0)
+    p.ell((x - 7, y - 17, x + 7, y - 1), (120, 120, 128), w=0)
+
+
+def _block(p, x, y, fc, t):
+    """The paint, frozen solid in the night: a red cylinder, the tin's shape ((x, y) = its bottom)."""
+    p.rect((x - 17, y - 40, x + 17, y), (196, 34, 40), r=4, w=0)
+    p.ell((x - 17, y - 46, x + 17, y - 34), (236, 214, 220), w=0)                      # (frost on top)
+    p.rect((x - 11, y - 34, x - 6, y - 6), (236, 120, 126), r=2, w=0)                   # (an icy shine)
+
+
+def _lead(p, x, y, fc, t):
+    """A coiled extension lead."""
+    pts = [(x + 20 * math.cos(a / 9 * 2 * math.pi), y + 22 + 16 * math.sin(a / 9 * 2 * math.pi)) for a in range(10)]
+    p.line(pts, w=4, fill=(40, 40, 46))
+    p.rect((x - 8, y + 30, x + 8, y + 44), (236, 236, 240), r=3, w=0)
+
+
 def _kit(p, x, y, fc, t):
     """Carried by its handle: the tin of red paint, the brush sticking out of the handle."""
     _tin(p, x, y + 56, fc, t)
@@ -154,7 +200,9 @@ def _mug(p, x, y, fc, t):
 
 for _name, _fn in (("tin", _tin), ("tin_open", _tin_open), ("kit", _kit), ("brush", _brush),
                    ("brush_dry", _brush_dry), ("coin", _coin), ("lid", _lid), ("sign", _sign),
-                   ("sign_tuck", _sign_tuck), ("lights", _lights)):
+                   ("sign_tuck", _sign_tuck), ("lights", _lights), ("tin_held", _tin_held),
+                   ("tin_upside", _tin_upside), ("tin_pour", _tin_pour), ("fairy", _fairy), ("lead", _lead),
+                   ("fairy_dead", _fairy_dead), ("block", _block)):
     R.PROPS[_name] = _fn
 
 
@@ -191,7 +239,8 @@ silences, waltzes, galops = [], [], []
 beats = {}
 marks = dict(sprays=[], flyers=[], coats=[], stripes=[], prints=[], speck=None, tin=[], tin_foot=None, sign=[],
              lid_lamp=None, coin_ground=None, nose=None, cheeks=None, cosy_prints=None, clean=None, cords=[],
-             brush_ground=None,
+             brush_ground=None, swirl=None, ring=None, drips=[], drip_dot=None, smear=None, lights_dud=None,
+             frozen=None, tin_feet=[], joint=None, block_x=None, mug_step=None,
              lights_hang=None, lights_on=None, dark=[(0.0, 0.0, 0.0)], snow=[(0.0, 0.3, 0.0)], gusts=[], card=[],
              chick=[(0.0, "lamp")], chick_laugh=[], cover=None, umbrella=None, inserts=[])
 
@@ -388,10 +437,28 @@ ep.cue(bowly.t - 0.5, "bell-ding.wav", 0.35)
 # ================================================================== ACT 1 - the lid
 LID = beats["the lid won't come off"] = bowly.t + 0.1
 bowly.pose(0.25, arms="hold")
-A.pick_up(ep, bowly, 0.4)                                           # (the brush, down in the snow by the tin;
-bowly.set(prop="")                                                  #  fingers under the lid...)
+A.pick_up(ep, bowly, 0.4)                                           # (the brush, down in the snow by the tin...)
+bowly.set(prop="")
 marks["brush_ground"] = [bowly.t, None]
 ep.cue(bowly.t, "tick-soft.wav", 0.3)
+marks["tin"].append((bowly.t + 0.2, None))                          # (...and the tin, up)
+bowly.wait(0.2).set(prop="tin_held").pose(0.3, "back", bend=0.0, sy=1.0, arms="hold")
+bowly.face(**F(A.CONTENT, lx=8, ly=8)).wait(0.3)
+READ1 = beats["...OPEN OTHER END"] = bowly.t
+marks["inserts"].append((READ1, READ1 + 2.0, "lid"))                # the lid says: OPEN OTHER END
+ep.cue(READ1 + 0.1, "bell-ding.wav", 0.3)
+silences.append((READ1, READ1 + 5.6))
+bowly.wait(2.0)
+bowly.set(prop="tin_upside").pose(0.25, arms="reach")               # (so he turns it over...)
+ep.cue(bowly.t, "whoosh-short.wav", 0.3)
+READ2 = bowly.t + 0.2
+marks["inserts"].append((READ2, READ2 + 2.0, "bottom"))             # ...and the bottom says: OPEN OTHER END
+bowly.wait(2.2)
+bowly.set(prop="tin_held").face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.9)   # (to us.)
+ep.cue(bowly.t - 0.6, C.sad_trombone(), 0.25)
+A.pick_up(ep, bowly, 0.4)                                           # (down it goes. Fingers under the lid...)
+bowly.set(prop="")
+marks["tin"].append((bowly.t, (TIN_0, "shut")))
 for k in range(2):                                                  # pull... PULL. (Nothing.)
     ep.cue(bowly.t, C.creak(0.45), 0.35)
     bowly.face(**F(A.DETERMINED, eye=1.3, smile=-0.5)).pose(0.35, "inout", bend=30.0, sy=0.95)
@@ -449,20 +516,47 @@ A.pick_up(ep, bowly, 0.35)                                          # (the brush
 marks["brush_ground"][1] = bowly.t
 bowly.set(prop="brush_dry").wait(0.15)
 ep.cue(bowly.t, C.boop(300, 180, 0.12), 0.3)                        # (...and IN)
-bowly.set(prop="brush").wait(0.15)
+bowly.set(prop="brush")
+STIR = beats["...a stir (a whirlpool)"] = bowly.t
+marks["swirl"] = (STIR, STIR + 3.4)
+for k in range(7):                                                  # stir... stir... faster... FASTER
+    d_ = max(0.14, 0.4 - 0.05 * k)
+    ep.cue(bowly.t, C.boop(260 + 30 * k, 200 + 30 * k, 0.08), 0.2)
+    bowly.pose(d_ / 2, "inout", x=bowly.st["x"] + 4.0, sx=0.97).pose(d_ / 2, "inout", x=bowly.st["x"] - 4.0, sx=1.0)
+ep.cue(bowly.t, C.slide_whistle(500, 1400, 0.6), 0.3)
+react(bowly.t - 0.3, bowly, 1.6, zoom=1.8, dy=-90.0, back=fence_shot)
+bowly.set(spiral=1).face(**F(A.CONTENT)).wait(1.1)                 # (...round and round. Hypnotised.)
+marks["ring"] = bowly.t - 0.6                                       # (it slops over: a red ring in the snow)
+bowly.set(spiral=0)
+for k in range(2):                                                  # (a shake of the head: brrr)
+    bowly.pose(0.07, sx=0.94).pose(0.07, sx=1.0)
 bowly.pose(0.3, "back", bend=0.0, sy=1.0, arms="hold")
 hold_walk(bowly, picket_mid(0) - PAINT_DX, speed=90, arms="hold")
 bowly.set(facing=1, arms="hold").face(**F(A.DETERMINED, ly=4))
 paint(bowly, ("p", 0), dur=3.0, strokes=4)
 bowly.face(**F(A.BLISS, smile=0.9)).wait(0.6)                       # (perfect.)
 ep.cue(bowly.t - 0.3, C.xylo_run(["C6", "E6"], step=0.08), 0.3)
+DRIP = beats["...a drip (kicked under the snow)"] = bowly.t
+marks["drips"].append((DRIP, 1.6, 0))                               # (a drip runs down it...)
+bowly.face(**F(A.CONTENT, lx=8, ly=-2)).wait(0.5).face(**F(A.CONTENT, lx=8, ly=8)).wait(1.1)   # (...eyes follow it)
+ep.cue(DRIP + 1.6, C.boop(700, 300, 0.08), 0.35)                    # (plip. Into the snow.)
+marks["drip_dot"] = [DRIP + 1.6, None]
+bowly.face(**F(A.ALARM, lx=8, ly=8)).wait(0.3)
+bowly.pose(0.25, legs="kick", kick=0.9).pose(0.15, kick=-0.2)       # (a kick of snow over it...)
+ep.cue(bowly.t - 0.2, C.crunch(2), 0.35)
+spray(bowly.t - 0.25, 0.6, picket_mid(0) - 30.0, BASE - 6.0, (40, 200), (-260, -80), n=10, size=8, seed=15)
+marks["drip_dot"][1] = bowly.t + 0.2
+bowly.pose(0.2, legs="stand", kick=0.0)
+for k in range(3):                                                  # (...and a whistle. Nothing to see here.)
+    ep.cue(bowly.t + 0.25 * k, C.xylo(C.hz(["G6", "E6", "C6"][k]), 0.2), 0.25)
+bowly.face(**F(A.SMUG, lx=-8, ly=-6)).wait(0.9)
 bowly.pose(0.3, arms="reach").face(**F(A.SMUG, lx=8))               # (an artist's thumb, at arm's length...)
 backpedal(bowly, TIN_0 + 16.0, speed=60)                            # back... back... admiring...
 CLONK = beats["...into the tin"] = bowly.t
 ep.cue(CLONK, C.clank(), 0.6)
 ep.cue(CLONK + 0.1, C.boop(240, 150, 0.16), 0.45)
 marks["tin"].append((CLONK, None))
-marks["tin_foot"] = [CLONK, None]
+marks["tin_feet"].append([CLONK, None, -14.0])                      # (the back foot)
 bowly.pose(0.12, "in", sy=0.94).pose(0.2, "back", sy=1.0).face(**F(A.ALARM, eye=1.3, ly=10)).wait(0.7)
 react(CLONK + 0.3, bowly, 1.2, zoom=1.6, dy=-110.0, back=fence_shot)
 CLOMP = beats["...clomp, clomp (red footprints)"] = bowly.t
@@ -478,7 +572,7 @@ for k in range(3):                                                  # (shake it,
     bowly.pose(0.14, "out", lift=14.0, lean=-7.0).pose(0.14, "in", lift=0.0, lean=7.0)
 bowly.pose(0.1, lean=0.0)
 KICK = beats["...kicked off"] = bowly.t
-marks["tin_foot"][1] = KICK
+marks["tin_feet"][-1][1] = KICK
 s_ = bowly.state_at(KICK)
 fx_, fy_, _ = bowly_point(s_, -14, -14)
 fly(KICK, 0.95, (fx_, fy_ + 14.0), (TIN_B, float(BASE)), "tin_open", h=-170, spin=360)
@@ -497,10 +591,17 @@ s_ = bowly.state_at(bowly.t)
 tx_, ty_, _ = bowly_point(s_, 26, -132)
 bowly.set(tuck="").pose(0.3, "out", bend=26.0, arms="pick")
 fly(bowly.t - 0.3, 0.3, (tx_, ty_), (SIGN_X, float(BASE - 30)), "sign", h=-20)
-marks["sign"].append((bowly.t, (SIGN_X, float(BASE - 30), 0.0)))
+marks["sign"].append((bowly.t, (SIGN_X, float(BASE - 30), "back")))   # (...back to front: a blank board)
 ep.cue(bowly.t, "impact-wood-light.wav", 0.4)
 bowly.pose(0.3, "back", bend=0.0, arms="hold")
-A.smug_to_camera(ep, bowly, 0.8)
+A.smug_to_camera(ep, bowly, 0.6)
+bowly.face(**F(A.CONTENT, lx=8, ly=6)).pose(0.4, rot=10.0).wait(0.5)    # (a look at it... blank. Hm.)
+bowly.pose(0.3, rot=0.0).pose(0.3, "out", bend=26.0, arms="pick")
+FLIPS = bowly.t
+ep.cue(FLIPS, "whoosh-short.wav", 0.3)
+marks["sign"].append((FLIPS, (SIGN_X, float(BASE - 30), 0.0)))      # (...turned round: WET PAINT)
+bowly.pose(0.3, "back", bend=0.0, arms="hold")
+A.smug_to_camera(ep, bowly, 0.6)
 
 # ---- pickets two and three
 P12 = beats["two more"] = bowly.t
@@ -586,24 +687,62 @@ trot(biscuit, x_start - 400.0, speed=SPEEDB)                        # (left, wag
 LEGS = biscuit.t - 1.2
 later(bowly, LEGS).face(**F(A.ALARM, eye=1.3, ly=10)).pose(0.15, "out", lift=24.0).pose(0.25, "in", lift=0.0)
 ep.cue(LEGS, C.slide_whistle(500, 1300, 0.4, vibrato=False), 0.35)
-biscuit.set(facing=1, wag=0)
-d_ = 340.0 / 180.0
-trot(biscuit, FX - 20.0, speed=180)                                 # ...and back under the fence
-biscuit.pose(d_, "linear", x=FX + 320.0, shown=0.0, run=biscuit.st["run"] + d_ * 15)
-biscuit.set(visible=0)
-later(bowly, biscuit.t - 0.8).set(facing=1).face(**F(A.CONTENT, lx=8)).wait(0.5)
+biscuit.set(facing=1).wait(0.3)                                     # (...he turns: wag, wag - want to play?)
+later(bowly, biscuit.t - 0.3).set(facing=1).face(**F(A.CONTENT, lx=8)).wait(0.5)
 STRIPES = beats["...candy-cane stripes"] = bowly.t
 react(STRIPES, bowly, 1.6, zoom=1.7, dy=-150.0, back=fence_shot)
 bowly.face(**F(A.CONTENT, lx=8, ly=2, smile=0.3)).pose(0.4, rot=-8.0).wait(0.6)   # (head on one side: festive...?)
 bowly.pose(0.3, rot=0.0).face(**F(A.DEADPAN, lid_l=0.5, lid_r=0.5)).wait(0.7)    # (...no. RED.)
 ep.cue(bowly.t - 0.4, C.sad_trombone(), 0.25)
+CHASE = beats["...the chase (and the tin again)"] = bowly.t
+bowly.set(facing=-1).face(**F(A.ANNOYED, lx=-8))
+bowly.walk(1050.0, speed=240, arms="jog", rate=18.0)                # (he goes for the dog -)
+later(biscuit, CHASE + 0.3)
+ep.cue(biscuit.t, C.yip(2), 0.4)
+trot(biscuit, 1520.0, speed=300)                                    # (- who shoots off the other way, past him)
+galops.append((CHASE, CHASE + 5.0))
+bowly.set(facing=1).face(**F(A.DETERMINED))
+bowly.walk(TIN_B - 14.0, speed=260, arms="jog", rate=18.0)         # (after him -)
+CLONK2 = beats["...CLONK (the tin, again)"] = bowly.t
+ep.cue(CLONK2, C.clank(), 0.6)
+marks["tin"].append((CLONK2, None))
+marks["tin_feet"].append([CLONK2, None, 14.0])                      # (the front foot, this time)
+bowly.pose(0.12, "in", sy=0.94).pose(0.2, "back", sy=1.0).face(**F(A.DEADPAN, ly=10, lid_l=0.5, lid_r=0.5))
+bowly.wait(0.7)
+for k in range(2):                                                  # (shake... - he knows how this goes)
+    ep.cue(bowly.t, C.shaker(1), 0.3)
+    bowly.pose(0.13, "out", lift=14.0, lean=-6.0).pose(0.13, "in", lift=0.0, lean=6.0)
+bowly.pose(0.1, lean=0.0)
+KICK2 = bowly.t
+marks["tin_feet"][-1][1] = KICK2
+s_ = bowly.state_at(KICK2)
+fx_, fy_, _ = bowly_point(s_, 14, -14)
+fly(KICK2, 0.8, (fx_, fy_ + 14.0), (TIN_B, float(BASE)), "tin_open", h=-150, spin=-360)
+marks["tin"].append((KICK2 + 0.8, (TIN_B, "open")))                 # (...and up, and down: upright, again)
+ep.cue(KICK2 + 0.8, C.clank(), 0.45)
+later(biscuit, KICK2 - 0.6).set(facing=-1, wag=1)
+trot(biscuit, FX - 20.0, speed=240)                                 # (Biscuit, back past them both...)
+biscuit.set(facing=1, wag=0)
+d_ = 340.0 / 180.0
+biscuit.pose(d_, "linear", x=FX + 320.0, shown=0.0, run=biscuit.st["run"] + d_ * 15)   # ...and under the fence
+biscuit.set(visible=0)
+later(bowly, KICK2 + 1.0).face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.9)
 
 # ================================================================== ACT 5 - snow on the wet paint
 SNOWT = beats["snow on the wet paint"] = bowly.t + 0.2
 marks["snow"].append((SNOWT, 1.0, 2.5))
 marks["speck"] = [SNOWT + 1.5, None]
-later(bowly, SNOWT + 1.5).face(**F(A.ALARM, eye=1.3, lx=8)).wait(0.8)
+later(bowly, SNOWT + 1.5).face(**F(A.ALARM, eye=1.3, lx=-8)).wait(0.8)
 react(SNOWT + 1.6, bowly, 1.0, zoom=1.8, dy=-150.0, back=fence_shot)
+SMEAR = beats["...wiped off (a pink smear)"] = bowly.t
+hold_walk(bowly, picket_mid(1) - 112.0, speed=170)
+bowly.set(facing=1).pose(0.25, arms="reach")
+ep.cue(bowly.t, C.scrape(0.4), 0.35)
+bowly.pose(0.45, "inout", arms="sweep", x=bowly.st["x"] + 8.0)      # (a wipe with his hand...)
+marks["smear"] = [bowly.t - 0.25, None, 1]
+bowly.pose(0.2, arms="down").face(**F(A.ALARM, eye=1.3, lx=8)).wait(0.6)   # (...pink. Streaky pink.)
+react(bowly.t - 0.4, bowly, 1.2, zoom=1.8, dy=-150.0, back=fence_shot)
+bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.7)
 UMB = beats["...the umbrella"] = bowly.t
 follow(UMB, cut=False, zoom=1.15, ease_s=0.8)
 hold_walk(bowly, HOME_DOOR.cx + 150.0, speed=180, arms="hold")     # (in for the umbrella - the brush too)
@@ -643,6 +782,20 @@ IN2 = bowly.t
 ep.cue(IN2 + 0.4, "drop-item.wav", 0.3)
 A.come_out(ep, bowly, HOME_DOOR, t=IN2 + 1.3, prop="hairdryer", arms="hold")
 marks["cords"].append([bowly.t - 0.5, None, "hand"])                # (the cord trails back to the house)
+hold_walk(bowly, 820.0, speed=170, arms="hold")
+SHORT = beats["...the cord's too short"] = bowly.t
+ep.cue(SHORT, C.boing(0.3, 500), 0.5)                               # (TWANG: as far as it goes)
+bowly.pose(0.12, "in", lean=-10.0, x=bowly.st["x"] - 18.0).pose(0.25, "back", lean=0.0)
+bowly.face(**F(A.CONTENT, lx=-8, ly=8)).wait(0.6)                   # (a look back along it... to the house)
+bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.7)
+hold_walk(bowly, HOME_DOOR.cx + 150.0, speed=190, arms="hold")
+A.go_in(ep, bowly, HOME_DOOR, speed=170)
+marks["cords"][-1][1] = bowly.t
+IN2b = bowly.t
+ep.cue(IN2b + 0.4, "drop-item.wav", 0.3)
+A.come_out(ep, bowly, HOME_DOOR, t=IN2b + 1.2, prop="hairdryer", arms="hold")
+marks["joint"] = (bowly.t - 0.5, 800.0)                             # (+ an extension lead: two leads, joined)
+marks["cords"].append([bowly.t - 0.5, None, "hand"])
 hold_walk(bowly, picket_mid(0) - 118.0, speed=170, arms="hold")
 fence_shot(bowly.t)
 bowly.set(facing=1)
@@ -698,15 +851,42 @@ fence_shot(bowly.t)
 bowly.set(facing=1)
 GAL0 = bowly.t
 dip(bowly)
-order = [("q", 0), ("q", 1)] + [("p", i) for i in range(3, 8)]
-for key in order:
+for key in (("p", 1), ("q", 0), ("q", 1)):                          # (the smeared one again, the gate posts...)
     xm = 1325.0 if key == ("q", 0) else 1435.0 if key == ("q", 1) else picket_mid(key[1])
     bowly.walk(xm - PAINT_DX, speed=340, arms="hold", rate=20.0)
     bowly.set(facing=1, arms="hold")
     paint(bowly, key, dur=0.9, strokes=2)
-bowly.walk(1442.0 - PAINT_DX, speed=340, arms="hold", rate=20.0)
+    if key == ("p", 1):
+        marks["smear"][1] = bowly.t
+bowly.walk(1442.0 - PAINT_DX, speed=340, arms="hold", rate=20.0)    # (...the other rail...)
 bowly.set(facing=1)
 paint(bowly, ("r", 1), dur=1.6, strokes=4, to_x=1600.0 - PAINT_DX)
+for i in range(3, 7):                                               # (...the pickets...)
+    bowly.walk(picket_mid(i) - PAINT_DX, speed=340, arms="hold", rate=20.0)
+    bowly.set(facing=1, arms="hold")
+    paint(bowly, ("p", i), dur=0.9, strokes=2)
+EMPTY = beats["...out of paint (the last drops)"] = bowly.t
+bowly.walk(TIN_B - 100.0, speed=340, arms="hold", rate=20.0)        # (back to the tin for more -)
+bowly.set(facing=1, tuck="brush", prop="")
+A.pick_up(ep, bowly, 0.3)
+ep.cue(bowly.t, C.clank(), 0.4)                                     # (- a hollow clonk. Empty.)
+bowly.face(**F(A.ALARM, ly=10)).wait(0.5)
+marks["tin"].append((bowly.t, None))
+bowly.set(prop="tin_held").pose(0.3, "back", bend=0.0, sy=1.0, arms="hold")
+bowly.walk(picket_mid(7) - 120.0, speed=260, arms="hold", rate=18.0)
+bowly.set(facing=1, prop="tin_pour").pose(0.3, arms="reach")        # (tipped right up over the last picket...)
+POUR = bowly.t
+for k in range(3):                                                  # drip... drip... drip.
+    ep.cue(POUR + 0.35 * k, C.boop(700 - 90 * k, 600 - 90 * k, 0.08), 0.35)
+spray(POUR, 1.1, picket_mid(7), P_TOP - 24.0, (-8, 8), (40, 120), n=6, size=5, seed=31, grav=600.0, col=RED)
+marks["coats"].append((POUR + 0.1, POUR + 1.2, ("p", 7)))           # (...exactly enough. EXACTLY.)
+bowly.wait(1.3)
+bowly.set(prop="tin_held").pose(0.3, arms="hold").face(**F(A.SMUG)).wait(0.4)
+bowly.walk(TIN_B - 100.0, speed=260, arms="hold", rate=18.0)
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.3)                                           # (the empty tin, back down)
+marks["tin"].append((bowly.t, (TIN_B, "open")))
+bowly.set(prop="brush", tuck="").pose(0.25, "back", bend=0.0, sy=1.0, arms="hold")
 galops.append((GAL0, bowly.t + 0.2))
 DONE = beats["...done: a RED fence"] = bowly.t
 bowly.face(**F(A.BLISS, smile=0.9)).pose(0.3, arms="down").wait(0.4)
@@ -763,12 +943,31 @@ bowly.set(prop="", facing=-1)
 bowly.walk(1290.0, speed=150)
 bowly.set(facing=-1)
 A.pick_up(ep, bowly, 0.35)                                          # (the switch on the lead)
-ON = beats["...switched on"] = bowly.t + 0.1
-ep.cue(ON, "click-sharp.wav", 0.55)
-marks["lights_on"] = ON
-ep.cue(ON + 0.1, C.xylo_run(["C6", "E6", "G6", "C7", "E7"], step=0.07), 0.45)
+CLICK1 = beats["...switched on (nothing: a dud)"] = bowly.t + 0.1
+ep.cue(CLICK1, "click-sharp.wav", 0.55)
 A.straighten(ep, bowly)
-bowly.set(facing=1).face(**F(A.BLISS, smile=1.0, lx=8)).wait(0.8)
+bowly.set(facing=1).face(**F(A.CONTENT, lx=8)).wait(0.7)
+bowly.face(**F(A.ANNOYED, lx=8)).wait(0.5)                          # (...nothing. One dud: the whole string's off.)
+ep.cue(bowly.t - 0.3, C.sad_trombone(), 0.2)
+DUD = 8
+marks["lights_dud"] = [CLICK1, None]
+hold_walk(bowly, LIGHTS[DUD][0] - 112.0, speed=110)
+bowly.set(facing=1).pose(0.3, arms="reach").face(**F(A.CONTENT, lx=8, ly=2)).wait(0.5)   # (along the string: THIS one)
+ep.cue(bowly.t, C.squeak(), 0.3)
+bowly.set(prop="fairy_dead").pose(0.2, arms="hold")                 # (out it comes - grey. Dead.)
+A.into_pocket(ep, bowly)
+A.from_pocket(ep, bowly, "fairy", arms="reach")                     # (...and from his pocket: E7's fairy light)
+FIX = beats["...the fairy light from the drawer"] = bowly.t
+react(FIX - 0.2, bowly, 1.6, zoom=2.1, dy=-170.0, back=fence_shot)
+ep.cue(FIX, "bell-ding.wav", 0.45)
+bowly.face(**F(A.SMUG, lx=8)).wait(0.7)
+ep.cue(bowly.t, C.squeak(), 0.3)                                    # (screwed in)
+bowly.set(prop="").pose(0.2, arms="down")
+marks["lights_dud"][1] = bowly.t
+ON = beats["...lights ON"] = bowly.t + 0.15
+marks["lights_on"] = ON
+ep.cue(ON, C.xylo_run(["C6", "E6", "G6", "C7", "E7"], step=0.07), 0.45)
+bowly.face(**F(A.BLISS, smile=1.0, lx=8)).wait(0.8)
 waltzes.append((ON, ON + 9.0))
 wide(ON + 0.6, cut=False, cx=1180.0, cy=440.0, zoom=1.2, ease_s=3.0)
 bowly.pose(0.4, arms="hips").wait(2.2)                              # (lovely.)
@@ -800,6 +999,35 @@ react(WHITE_T, bowly, 2.2, zoom=1.8, dy=-160.0, back=garden_wide)
 bowly.face(**F(A.ALARM, eye=1.4, lx=8)).wait(0.8)
 bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(1.2)         # (to us.)
 silences.append((WHITE_T, WHITE_T + 2.4))
+FROZ = beats["...the paint: frozen solid"] = bowly.t + 0.2
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.35)                                          # (the tea, down on the step)
+marks["mug_step"] = bowly.t
+bowly.set(prop="").pose(0.25, "back", bend=0.0, sy=1.0, arms="down")
+follow(bowly.t, cut=False, zoom=1.15, ease_s=1.0)
+hold_walk(bowly, TIN_B - 100.0, speed=150)
+fence_shot(bowly.t)
+bowly.set(facing=1)
+A.pick_up(ep, bowly, 0.4)                                           # (the lump in the snow: the tin. Dig.)
+for k in range(2):
+    ep.cue(bowly.t, C.crunch(2), 0.35)
+    bowly.pose(0.18, "inout", sy=0.95).pose(0.18, "inout", sy=0.97)
+marks["tin"].append((bowly.t, None))
+bowly.set(prop="tin_held").pose(0.3, "back", bend=0.0, sy=1.0, arms="hold")
+bowly.set(prop="tin_pour").pose(0.3, arms="reach")                  # (tip it up...)
+BLOCK = bowly.t + 0.4
+hx_, hy_ = hand(bowly.state_at(BLOCK), BLOCK)
+fly(BLOCK, 0.45, (hx_ + 30.0, hy_ - 4.0), (hx_ + 30.0, float(BASE)), "block", h=-10)   # ...THUNK: in one piece
+marks["block_x"] = hx_ + 30.0
+marks["frozen"] = BLOCK + 0.45
+ep.cue(BLOCK + 0.45, "dry-thud.wav", 0.55)
+bowly.wait(0.9).set(prop="tin_held").pose(0.25, arms="hold")
+A.pick_up(ep, bowly, 0.3)
+for k in range(2):                                                  # (tock. tock.)
+    ep.cue(bowly.t + 0.1, "tap.wav", 0.45)
+    bowly.pose(0.12, "in", sy=0.96).pose(0.12, "out", sy=0.97)
+A.straighten(ep, bowly)
+bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(0.9)
 BIS2 = beats["...Biscuit: one red stripe"] = bowly.t + 0.2
 fence_shot(BIS2)
 later(biscuit, BIS2).set(visible=1, x=FX + 46.0, facing=-1, shown=0.0, run=0.0, wag=1, redtail=1)
@@ -879,7 +1107,8 @@ class Scene:
         self.snow = Snow(160, seed=11)
         self.font_big = ImageFont.truetype(T.TITLE_FONT, 92)
         self.font_mid = ImageFont.truetype(T.TITLE_FONT, 40)
-        self.font_card = ImageFont.truetype(T.TITLE_FONT, 66)
+        self.font_card = ImageFont.truetype(T.TITLE_FONT, int(66 * T.OUT_W / 1280))
+        self.font_lid = ImageFont.truetype(T.TITLE_FONT, int(84 * T.OUT_W / 1280))
 
     # ---- behind the characters
     def draw_dynamic(self, p, t):
@@ -933,6 +1162,9 @@ class Scene:
             if kind == "hand":
                 hx_, hy_ = hand(bowly.state_at(t), t)
                 pts = [(dx0, dy0), (dx0 + 30, BASE + 2), (hx_ - 40, BASE + 2), (hx_, hy_ + 30)]
+                j = marks["joint"]
+                if j and t0 >= j[0] and hx_ > j[1] + 50:                # (where the two leads are joined)
+                    p.rect((j[1] - 12, BASE - 6, j[1] + 12, BASE + 8), (236, 236, 240), r=3, w=0)
             else:
                 if marks["cover"] is not None and t >= marks["cover"]:
                     continue
@@ -970,6 +1202,16 @@ class Scene:
                     for _ in range(6):
                         sx_, sy_ = x0 + rnd.uniform(3, PW - 3), rnd.uniform(P_SH + 4, BASE - 6)
                         p.ell((sx_ - 3, sy_ - 3, sx_ + 3, sy_ + 3), (250, 236, 236), w=0)
+            for t0, dur, j in marks["drips"]:                       # (a drip, running down)
+                if j == i and t0 <= t < t0 + dur:
+                    k = (t - t0) / dur
+                    y = P_SH + 12 + k * (BASE - P_SH - 18)
+                    p.line([(x0 + 16, P_SH + 12), (x0 + 16, y)], w=2, fill=RED_WET)
+                    p.ell((x0 + 12, y - 6, x0 + 20, y + 6), RED_WET, w=0)
+            sm = marks["smear"]                                     # (wiped with a hand: streaky pink)
+            if sm and sm[2] == i and t >= sm[0] and (sm[1] is None or t < sm[1]):
+                p.poly([(x0, P_SH + 12), (x0 + PW, P_SH + 30), (x0 + PW, P_SH + 74), (x0, P_SH + 56)],
+                       (240, 160, 172), w=0)
         for j, (r0, r1) in enumerate(S.FENCE_RAILS):                # the rails
             p.rect((r0, RAIL_Y0, r1, RAIL_Y1), WHITE, r=2, w=0)
             if covered:
@@ -1007,8 +1249,11 @@ class Scene:
         pts = LIGHTS[:n]
         if len(pts) > 1:
             p.line([(x, y + 4 * math.sin(x * 0.2)) for x, y in pts], w=2, fill=(40, 80, 46))
+        dud = marks["lights_dud"]
         for i, (x, y) in enumerate(pts):
             col = BULBS[i % 4]
+            if dud and i == DUD and t >= dud[0]:                     # (the dud - then E7's red fairy light)
+                col = (232, 56, 64) if (dud[1] is not None and t >= dud[1]) else (120, 120, 128)
             if on and (int(t * 3) + i) % 5 == 0:                     # (a gentle twinkle)
                 col = tuple(min(255, c_ + 40) for c_ in col)
             elif not on:
@@ -1026,10 +1271,34 @@ class Scene:
                 p.ell((x - 26, BASE - 54, x + 26, BASE + 4), SNOWY, w=0)
             else:
                 _tin(p, x, float(BASE), 1, t, open_=(kind == "open"))
+                sw = marks["swirl"]
+                if sw and sw[0] <= t < sw[1] and kind == "open":             # (the stir: a whirlpool in it)
+                    for k in range(3):
+                        a0 = t * 9.0 + k * 2.1
+                        pts = [(x + (3 + 4.0 * j) * math.cos(a0 + j * 0.7),
+                                BASE - 42 + (1 + 1.4 * j) * math.sin(a0 + j * 0.7)) for j in range(5)]
+                        p.line(pts, w=2, fill=(140, 18, 24))
+        if marks["ring"] is not None and t >= marks["ring"] and not covered:   # (slopped over: a red ring)
+            rnd = random.Random(5)
+            for k in range(9):
+                a = k / 9 * 2 * math.pi + rnd.uniform(-0.2, 0.2)
+                rx, ry = TIN_0 + 40 * math.cos(a), BASE + 4 + 8 * math.sin(a)
+                p.ell((rx - 5, ry - 3, rx + 5, ry + 3), RED, w=0)
+        dd = marks["drip_dot"]
+        if dd and t >= dd[0] and (dd[1] is None or t < dd[1]):              # (the drip, in the snow)
+            x = picket_mid(0) + 6.0
+            p.ell((x - 7, BASE + 1, x + 7, BASE + 8), RED, w=0)
+        if marks["frozen"] is not None and t >= marks["frozen"]:            # (the frozen paint, in one piece)
+            _block(p, marks["block_x"], float(BASE), 1, t)
+        if marks["mug_step"] is not None and t >= marks["mug_step"]:        # (his tea, on the step)
+            R.PROPS["mug"](p, HOME_DOOR.cx + 144.0, float(BASE - 8), 1, t)
         sg = state_at(marks["sign"], t, None)
         if sg is not None:
             x, y, rot = sg
-            if covered and rot:
+            if rot == "back":                                        # (planted back to front: plain wood)
+                p.line([(x, y + 40), (x, y - 48)], w=5, fill=(150, 110, 70))
+                p.rect((x - 42, y - 98, x + 42, y - 44), (186, 146, 104), r=4, w=0)
+            elif covered and rot:
                 p.rect((x - 54, y - 20, x + 54, y + 4), SNOWY, r=8, w=0)
             else:
                 if rot:
@@ -1100,10 +1369,10 @@ class Scene:
                 x_, y_ = hx + dx * fc, top + dy
                 p.line([(x_, y_), (x_ - 4, y_ + 6)], w=2, fill=RED)
                 p.line([(x_, y_), (x_ + 4, y_ + 6)], w=2, fill=RED)
-        tf = marks["tin_foot"]
-        if tf and t >= tf[0] and (tf[1] is None or t < tf[1]):
-            fx_, fy_, _ = bowly_point(s, -14, -4)
-            _tin(p, fx_, fy_ + 6.0, 1, t, open_=True)
+        for t0, t1, foot in marks["tin_feet"]:                      # (the tin, on a foot)
+            if t >= t0 and (t1 is None or t < t1):
+                fx_, fy_, _ = bowly_point(s, foot, -4)
+                _tin(p, fx_, fy_ + 6.0, 1, t, open_=True)
 
     # ---- on the output frame: the dark (with its lights), the snow, the card, the titles
     def to_screen(self, t, x, y):
@@ -1152,11 +1421,31 @@ class Scene:
                     d.text((W / 2, H - b * 1.5), "MERRY CHRISTMAS!", font=self.font_card, fill=(200, 40, 44),
                            anchor="mm")
 
+    def lid_insert(self, d, kind):
+        """Close-up: the tin's lid (or its bottom) - OPEN OTHER END."""
+        W, H = T.OUT_W, T.OUT_H
+        s = W / 1280.0
+        d.rectangle((0, 0, W, H), fill=(60, 66, 90))
+        cx, cy, r = W / 2, H / 2, 290 * s
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(150, 154, 164))
+        d.ellipse((cx - r * 0.88, cy - r * 0.88, cx + r * 0.88, cy + r * 0.88),
+                  fill=(178, 182, 192) if kind == "lid" else (140, 144, 154))
+        d.text((cx, cy - 70 * s), "OPEN", font=self.font_lid, fill=(40, 40, 48), anchor="mm")
+        d.text((cx, cy + 20 * s), "OTHER END", font=self.font_lid, fill=(40, 40, 48), anchor="mm")
+        ay = cy + 140 * s
+        if kind == "lid":
+            d.polygon([(cx - 34 * s, ay - 24 * s), (cx + 34 * s, ay - 24 * s), (cx, ay + 34 * s)], fill=(200, 40, 44))
+        else:
+            d.polygon([(cx - 34 * s, ay + 24 * s), (cx + 34 * s, ay + 24 * s), (cx, ay - 34 * s)], fill=(200, 40, 44))
+
     def overlay(self, out, t):
         self.darkness(out, t)
         d = ImageDraw.Draw(out)
         self.snow.draw(d, t)
         self.card(out, t)
+        for i0, i1, kind in marks["inserts"]:
+            if i0 <= t < i1:
+                self.lid_insert(d, kind)
         if t < INTRO:
             self.ident(d, t)
         elif t < TITLE_END:
