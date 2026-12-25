@@ -371,6 +371,77 @@ EPISODES = {
                "cửa sổ.\n\n"
                "Mr. Bowly cần bao nhiêu lần thử để thay một bóng đèn? Cả một đêm."),
     },
+    8: {
+        "es": ("Pintando la cerca: pintura fresca | Mr. Bowly Ep 8 | Caricatura navideña divertida",
+               "Semana de Navidad y Mr. Bowly tiene un plan: su cerca blanca va a ser ROJA. Pero la lata dice ABRIR POR "
+               "EL OTRO LADO (por los dos lados), la tapa sale volando hasta el farol y la primera tabla queda perfecta... "
+               "hasta que da un paso atrás y mete el pie en la lata. Pidge camina sobre la pintura fresca, Biscuit moja la "
+               "cola en ella (¡rayas de bastón de caramelo!), la nieve se pega, el paraguas sale volando y el cable del "
+               "secador es demasiado corto. Luego las luces navideñas no encienden. Y por la noche, nieva...\n\n"
+               "Una cerca. Una lata de pintura. Una Navidad muy blanca."),
+        "pt": ("Pintando a cerca: tinta fresca | Mr. Bowly Ep 8 | Desenho de Natal Engraçado",
+               "Semana de Natal, e o Mr. Bowly tem um plano: a cerca branca dele vai ficar VERMELHA. Mas a lata diz ABRA "
+               "DO OUTRO LADO (dos dois lados), a tampa voa até o poste e a primeira ripa fica perfeita... até ele dar "
+               "um passo para trás e pisar na lata. O Pidge anda em cima da tinta fresca, o Biscuit molha o rabo nela "
+               "(listras de bengala doce!), a neve gruda, o guarda-chuva sai voando e o fio do secador é curto demais. "
+               "Depois, o pisca-pisca não acende. E à noite, neva...\n\n"
+               "Uma cerca. Uma lata de tinta. Um Natal bem branco."),
+        "hi": ("बाड़ की पुताई: गीला पेंट | Mr. Bowly Ep 8 | मज़ेदार क्रिसमस कार्टून",
+               "क्रिसमस का हफ़्ता, और मिस्टर बोली का एक प्लान है: उनकी सफ़ेद बाड़ अब लाल होगी। लेकिन डिब्बे पर लिखा "
+               "है दूसरी तरफ़ से खोलें (दोनों तरफ़!), ढक्कन उड़कर लैंप पोस्ट पर जा गिरता है, और पहली पट्टी एकदम "
+               "परफ़ेक्ट बनती है... जब तक वे पीछे हटकर डिब्बे में पैर नहीं डाल देते। पिज गीले पेंट पर चलता है, "
+               "बिस्किट अपनी पूँछ उसमें डुबो देता है (कैंडी-केन धारियाँ!), बर्फ़ उस पर चिपक जाती है, छाता उड़ जाता "
+               "है और हेयरड्रायर का तार छोटा पड़ जाता है। फिर क्रिसमस की लाइटें नहीं जलतीं। और रात भर बर्फ़ गिरती "
+               "है...\n\nएक बाड़। पेंट का एक डिब्बा। एक बहुत सफ़ेद क्रिसमस।"),
+        "id": ("Mengecat Pagar: Cat Basah | Mr. Bowly Ep 8 | Kartun Natal Lucu",
+               "Minggu Natal, dan Mr. Bowly punya rencana: pagar kayu putihnya akan jadi MERAH. Tapi kalengnya "
+               "bertulisan BUKA DARI SISI LAIN (di kedua sisinya), tutupnya terbang ke tiang lampu, dan papan pertama "
+               "sempurna... sampai ia mundur dan menginjak kaleng. Pidge berjalan di atas cat basah, Biscuit mencelupkan "
+               "ekornya (garis-garis permen tongkat!), salju menempel, payungnya terbang, dan kabel pengering rambutnya "
+               "terlalu pendek. Lalu lampu hiasnya tidak mau menyala. Dan semalaman, turun salju...\n\n"
+               "Satu pagar. Satu kaleng cat. Natal yang sangat putih."),
+        "ar": ("طلاء السياج: طلاء طازج | Mr. Bowly Ep 8 | كرتون عيد الميلاد المضحك",
+               "أسبوع عيد الميلاد، ولدى السيد بولي خطة: سياجه الأبيض سيصبح أحمر. لكن العلبة مكتوب عليها افتح من الطرف "
+               "الآخر (على الطرفين!)، والغطاء يطير إلى عمود الإنارة، وأول لوح يصبح مثاليًا... إلى أن يتراجع خطوة "
+               "فيدخل قدمه في العلبة. بيدج يمشي على الطلاء الطازج، وبسكويت يغمس ذيله فيه (خطوط مثل عصا الحلوى!)، "
+               "والثلج يلتصق به، والمظلة تطير، وسلك مجفف الشعر قصير جدًا. ثم لا تضيء أضواء الزينة. وطوال الليل، "
+               "يتساقط الثلج...\n\nسياج واحد. علبة طلاء واحدة. عيد ميلاد أبيض جدًا."),
+        "fr": ("Repeindre la clôture : peinture fraîche | Mr. Bowly Ep 8 | Dessin animé de Noël drôle",
+               "C'est la semaine de Noël, et Mr. Bowly a un plan : sa clôture blanche sera ROUGE. Mais le pot indique "
+               "OUVRIR DE L'AUTRE CÔTÉ (des deux côtés), le couvercle s'envole sur le lampadaire et la première planche "
+               "est parfaite... jusqu'à ce qu'il recule et mette le pied dans le pot. Pidge marche sur la peinture "
+               "fraîche, Biscuit y trempe la queue (des rayures de sucre d'orge !), la neige colle dessus, le parapluie "
+               "s'envole et le fil du sèche-cheveux est trop court. Puis les guirlandes ne s'allument pas. Et toute la "
+               "nuit, il neige...\n\nUne clôture. Un pot de peinture. Un Noël très blanc."),
+        "de": ("Den Zaun streichen: Frisch gestrichen | Mr. Bowly Ep 8 | Lustiger Weihnachtscartoon",
+               "Weihnachtswoche, und Mr. Bowly hat einen Plan: Sein weißer Lattenzaun wird ROT. Aber auf der Dose steht "
+               "ANDERE SEITE ÖFFNEN (auf beiden Seiten), der Deckel fliegt auf die Straßenlaterne, und die erste Latte "
+               "wird perfekt... bis er einen Schritt zurück macht und in die Dose tritt. Pidge läuft durch die frische "
+               "Farbe, Biscuit taucht seinen Schwanz hinein (Zuckerstangen-Streifen!), der Schnee bleibt kleben, der "
+               "Regenschirm fliegt davon und das Kabel vom Föhn ist zu kurz. Dann geht die Lichterkette nicht an. Und "
+               "die ganze Nacht schneit es...\n\nEin Zaun. Eine Dose Farbe. Eine sehr weiße Weihnacht."),
+        "ru": ("Покраска забора: осторожно, окрашено | Mr. Bowly Ep 8 | Смешной рождественский мультфильм",
+               "Рождественская неделя, и у мистера Боули есть план: его белый забор станет КРАСНЫМ. Но на банке написано "
+               "ОТКРЫВАТЬ С ДРУГОЙ СТОРОНЫ (с обеих сторон), крышка улетает на фонарь, а первая доска получается "
+               "идеальной... пока он не отступает назад прямо в банку. Пидж ходит по свежей краске, Бисквит макает в неё "
+               "хвост (полоски как у леденца!), снег прилипает, зонт уносит ветром, а шнур фена слишком короткий. Потом "
+               "не загорается гирлянда. А ночью идёт снег...\n\n"
+               "Один забор. Одна банка краски. Очень белое Рождество."),
+        "tr": ("Çit Boyama: Dikkat Yaş Boya | Mr. Bowly Bölüm 8 | Komik Noel Çizgi Filmi",
+               "Noel haftası ve Mr. Bowly'nin bir planı var: beyaz çit KIRMIZI olacak. Ama kutunun üstünde DİĞER UÇTAN "
+               "AÇIN yazıyor (iki uçta da), kapak uçup sokak lambasına konuyor ve ilk tahta mükemmel oluyor... ta ki "
+               "geri çekilip ayağını kutuya sokana kadar. Pidge yaş boyanın üstünde yürüyor, Biscuit kuyruğunu boyaya "
+               "batırıyor (baston şeker çizgileri!), kar boyaya yapışıyor, şemsiye uçup gidiyor ve saç kurutma "
+               "makinesinin kablosu çok kısa. Sonra yılbaşı ışıkları yanmıyor. Ve bütün gece kar yağıyor...\n\n"
+               "Bir çit. Bir kutu boya. Bembeyaz bir Noel."),
+        "vi": ("Sơn Hàng Rào: Sơn Còn Ướt | Mr. Bowly Tập 8 | Hoạt Hình Giáng Sinh Hài Hước",
+               "Tuần lễ Giáng Sinh, và Mr. Bowly có một kế hoạch: hàng rào trắng của ông sẽ thành màu ĐỎ. Nhưng hộp sơn "
+               "ghi MỞ ĐẦU BÊN KIA (ở cả hai đầu), nắp hộp bay lên cột đèn, và thanh rào đầu tiên hoàn hảo... cho đến khi "
+               "ông lùi lại và giẫm chân vào hộp sơn. Pidge đi trên lớp sơn ướt, Biscuit nhúng đuôi vào sơn (sọc kẹo "
+               "gậy!), tuyết dính vào sơn, chiếc ô bị gió cuốn đi và dây máy sấy tóc quá ngắn. Rồi dây đèn trang trí "
+               "không chịu sáng. Và cả đêm, tuyết rơi...\n\n"
+               "Một hàng rào. Một hộp sơn. Một Giáng Sinh trắng xóa."),
+    },
 }
 
 FOOTERS = {

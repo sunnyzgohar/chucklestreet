@@ -41,7 +41,8 @@ PLAYLIST_TITLE = "Mr. Bowly - Funny Cartoon Series (Season 1)"
 PLAYLIST_OLD_TITLES = ["Mr. Bowly - Season 1"]          # (found by these, then renamed)
 PLAYLIST_DESCRIPTION = ("Mr. Bowly, the funny cartoon series from Chuckle Street: silent slapstick comedy with no "
                         "dialogue. Slipping on ice, a snow day, a snowman contest, the banana peel prank, a New "
-                        "Year's resolution, a pigeon who steals his hat and a light bulb that won't change. "
+                        "Year's resolution, a pigeon who steals his hat, a light bulb that won't change and a "
+                        "Christmas fence that won't stay painted. "
                         "A new episode every day - watch them all in order.")
 SUBSCRIBE_URL = "https://www.youtube.com/@ChuckleStreetz?sub_confirmation=1"
 
@@ -176,6 +177,27 @@ EPISODES = [
                    (303, "The old bulb")],
          tags=["changing a light bulb", "change a light bulb", "how to change a light bulb", "light bulb",
                "light bulb cartoon", "power outage cartoon", "funny light bulb", "changing a light bulb on a tower"]),
+    dict(ep=8, file="S01E08_Painting_the_Fence.mp4", artifact=(51861880565, "s01e08_painting_the_fence.py-video"),
+         thumbnail="thumbnails/S01E08.jpg", publish_at="2026-12-26T16:00:00Z",   # Sat 26 Dec 9:00 pm PKT
+         title="Painting the Fence: Wet Paint Fail | Funny Christmas Cartoon | Mr. Bowly Ep 8",
+         intro=("Funny Christmas cartoon: painting the fence red goes wrong. Wet paint, a sausage dog's tail, a pigeon "
+                "and a lot of snow. No dialogue."),
+         story=("Christmas week, and Mr. Bowly has a plan: his white picket fence is going to be RED. But the tin says "
+                "OPEN OTHER END (on both ends), the lid flies off onto the lamp post, and the first picket is "
+                "perfect... until he steps back into the tin. Pidge walks all over the wet paint, Biscuit dips his "
+                "tail in it (candy-cane stripes!), the snow sticks to it, the umbrella blows away and the hairdryer's "
+                "cord is too short. Then the fairy lights won't light. And overnight, it snows...\n\n"
+                "One fence. One tin of paint. A very white Christmas."),
+         chapters=[(0, "A tin of red paint for the fence"), (15, "OPEN OTHER END"), (27, "POP: the lid flies off"),
+                   (42, "A drip in the snow"), (52, "WET PAINT"), (65, "Pidge walks on the wet paint"),
+                   (75, "Biscuit's tail in the paint"), (94, "Snow on the wet paint"), (117, "A gust of wind"),
+                   (132, "The hairdryer's cord"), (147, "A Christmas robin"), (164, "The speed-paint"),
+                   (180, "A candy-cane lamp post"), (190, "Done: a red fence (still wet)"), (209, "Fairy lights"),
+                   (232, "One dud bulb"), (244, "It snows all night"), (261, "Christmas morning"),
+                   (278, "Frozen tea"), (288, "A candy-cane fence")],
+         tags=["painting the fence", "painting a fence", "wet paint", "wet paint fail", "painting fails",
+               "christmas cartoon", "funny christmas cartoon", "funny christmas animated short", "fairy lights",
+               "christmas robin"]),
 ]
 NAMES = {e["ep"]: e["file"].split("_", 1)[1].rsplit(".", 1)[0].replace("_", " ") for e in EPISODES}
 

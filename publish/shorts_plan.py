@@ -83,6 +83,29 @@ SHORTS = [
          hook="HE FINALLY CHANGED\nTHE LIGHT BULB...",
          title="He finally changed the light bulb... then the morning paper came #shorts #funnycartoon"),
 
+    # ---- Episode 8 (public from 26 Dec, 9 pm PKT)
+    dict(id="e8_lid", ep=8, start=13.5, end=34.0,
+         hook="OPENING A TIN\nOF PAINT...",
+         title="Opening a tin of paint... OPEN OTHER END #shorts #funnycartoon"),
+    dict(id="e8_dog", ep=8, start=75.0, end=94.5, follow=["bowly", "biscuit"],
+         hook="THE DOG'S TAIL WENT\nIN THE PAINT",
+         title="The dog's tail went in the paint #shorts #funnycartoon"),
+    dict(id="e8_tin", ep=8, start=40.0, end=53.0,
+         hook="STEPPING BACK TO ADMIRE\nTHE PAINT JOB...",
+         title="Stepping back to admire the paint job... #shorts #funnycartoon"),
+    dict(id="e8_robin", ep=8, start=143.0, end=156.0, follow=["bowly", "pidge"],
+         hook="HAIRDRYER vs.\nWET PAINT",
+         title="Hairdryer vs. wet paint (and a pigeon) #shorts #funnycartoon"),
+    dict(id="e8_speed", ep=8, start=164.5, end=190.5,
+         hook="SPEED-PAINTING\nTHE FENCE",
+         title="Speed-painting the fence #shorts #funnycartoon"),
+    dict(id="e8_lights", ep=8, start=225.0, end=244.0,
+         hook="CHRISTMAS LIGHTS:\nONE DUD BULB",
+         title="Christmas lights: one dud bulb and the whole string's out #shorts #funnycartoon"),
+    dict(id="e8_morning", ep=8, start=261.0, end=287.0,
+         hook="HE PAINTED THE FENCE\nRED FOR CHRISTMAS...",
+         title="He painted the fence red for Christmas... then it snowed #shorts #funnycartoon"),
+
     # ---- Episodes 1-4 (public), taking turns
     dict(id="e2_vacuum", ep=2, start=202.1, end=228.2,
          hook="HE TRIED TO VACUUM\nTHE SNOW AWAY",
@@ -165,7 +188,7 @@ SHORTS = [
 ]
 
 EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel", 5: "New Year, New Bowly",
-                 6: "Hat Thief", 7: "The Lightbulb"}
+                 6: "Hat Thief", 7: "The Lightbulb", 8: "Painting the Fence"}
 
 # Uploading Shorts needs Chuckle Street's own Google Cloud project (its own daily upload allowance): on the shared
 # "grandma-pipeline" project, daily Shorts would starve the Grandma and Kakarotz uploads. Own project since 21 Dec.
