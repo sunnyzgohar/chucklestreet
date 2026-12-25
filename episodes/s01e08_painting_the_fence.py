@@ -180,6 +180,13 @@ def _sign(p, x, y, fc, t):
     p.text((x, y - 58), "PAINT", 19, RED, stroke=0)
 
 
+def _sign_blank(p, x, y, fc, t):
+    """The sign in the air, spinning (no lettering: text can't turn with it)."""
+    p.line([(x, y + 40), (x, y - 48)], w=5, fill=(150, 110, 70))
+    p.rect((x - 42, y - 98, x + 42, y - 44), (252, 250, 240), r=4, w=0)
+    p.rect((x - 42, y - 98, x + 42, y - 92), RED, r=2, w=0)
+
+
 def _sign_tuck(p, x, y, fc, t):
     """The sign, flat under his arm."""
     p.rect((x - 34, y - 12, x + 34, y + 12), (252, 250, 240), r=3, w=0)
@@ -202,7 +209,7 @@ for _name, _fn in (("tin", _tin), ("tin_open", _tin_open), ("kit", _kit), ("brus
                    ("brush_dry", _brush_dry), ("coin", _coin), ("lid", _lid), ("sign", _sign),
                    ("sign_tuck", _sign_tuck), ("lights", _lights), ("tin_held", _tin_held),
                    ("tin_upside", _tin_upside), ("tin_pour", _tin_pour), ("fairy", _fairy), ("lead", _lead),
-                   ("fairy_dead", _fairy_dead), ("block", _block)):
+                   ("fairy_dead", _fairy_dead), ("block", _block), ("sign_blank", _sign_blank)):
     R.PROPS[_name] = _fn
 
 
@@ -772,7 +779,8 @@ ep.cue(GUST + 0.4, C.slide_whistle(400, 1500, 0.7, vibrato=False), 0.35)
 FLIP = GUST + 0.5
 marks["umbrella"][1] = FLIP                                         # (inside out - and away, over the fence)
 fly(FLIP, 1.4, (1250.0, BASE - 10.0), (1700.0, 180.0), "umbrella_flip", h=-140, spin=200)
-fly(GUST + 0.8, 1.2, (SIGN_X, float(BASE - 30)), (LAMP_X - 70.0, float(BASE - 6)), "sign", h=-180, spin=-450)
+fly(GUST + 0.8, 1.2, (SIGN_X, float(BASE - 30)), (LAMP_X - 70.0, float(BASE - 6)), "sign_blank", h=-180,
+    spin=-450)
 marks["sign"].append((GUST + 0.8, None))
 marks["sign"].append((GUST + 2.0, (LAMP_X - 70.0, float(BASE - 6), -90.0)))   # (...flat in the snow by the lamp)
 ep.cue(GUST + 2.0, "impact-wood-light.wav", 0.3)
@@ -873,8 +881,8 @@ for i in range(3, 7):                                               # (...the pi
     bowly.set(facing=1, arms="hold")
     paint(bowly, ("p", i), dur=0.9, strokes=2)
 LAMPP = beats["...and the lamp post (a candy cane)"] = bowly.t      # (carried away: Pidge's lamp post too)
-bowly.walk(LAMP_X + 112.0, speed=340, arms="hold", rate=20.0)       # (from the far side: the tin's in the gateway)
-bowly.set(facing=-1)
+bowly.walk(1335.0, speed=340, arms="hold", rate=20.0)               # (from the gateway, just short of the tin)
+bowly.set(facing=1)
 marks["post_paint"] = [bowly.t, bowly.t + 2.6]
 for k in range(4):                                                  # (red stripes, round and round, up and up)
     ep.cue(bowly.t, C.scrape(0.25), 0.32)
@@ -1386,13 +1394,14 @@ class Scene:
             if rot == "back":                                        # (planted back to front: plain wood)
                 p.line([(x, y + 40), (x, y - 48)], w=5, fill=(150, 110, 70))
                 p.rect((x - 42, y - 98, x + 42, y - 44), (186, 146, 104), r=4, w=0)
-            elif covered and rot:
-                p.rect((x - 54, y - 20, x + 54, y + 4), SNOWY, r=8, w=0)
+            elif rot:                                               # (blown flat into the snow: seen edge-on)
+                if covered:
+                    p.rect((x - 54, BASE - 14, x + 54, BASE + 2), SNOWY, r=8, w=0)
+                else:
+                    p.rect((x - 46, BASE - 9, x + 46, BASE - 2), (240, 236, 224), r=2, w=0)
+                    p.line([(x + 40, BASE - 5), (x + 88, BASE - 5)], w=5, fill=(150, 110, 70))
             else:
-                if rot:
-                    p.rotate(x, y, rot)
                 _sign(p, x, y, 1, t)
-                p.rotate(0, 0, 0)
         if marks["coin_ground"] is not None and t >= marks["coin_ground"] and not covered:
             _coin(p, LAMP_X - 40.0, float(BASE - 4), 1, t)
         bg = marks["brush_ground"]
