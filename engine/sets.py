@@ -452,9 +452,10 @@ def paint_living_far():
     return T.paint_background(img)
 
 
-def paint_living_room(table=True, cushions=True):
+def paint_living_room(table=True, cushions=True, sofa=True):
     """The furniture plate: floor, rug, the door frame, sofa, side table, lamp, TV on its stand (screen dynamic).
-    table / cushions = False leaves those out, for an episode that moves them about (E7 builds a tower of them)."""
+    table / cushions / sofa = False leaves those out, for an episode that moves them about (E7 builds a tower of them;
+    E9 carries the sofa out and a new one in)."""
     img = Image.new("RGBA", (T.RW, T.RH), (0, 0, 0, 0))
     p = Pen(img)
     p.rect((-10, BASE - 8, 1610, 910), (186, 140, 100), r=0, w=0)                  # wooden floor
@@ -466,13 +467,14 @@ def paint_living_room(table=True, cushions=True):
     p.rect((d0 - 10, dy0 - 10, d1 + 10, BASE - 4), (110, 78, 58), r=4, w=0)         # door frame
     s0, s1 = LIVING["sofa"]                                                         # the sofa (facing us)
     sy = LIVING["seat_y"]
-    p.rect((s0, sy - 150, s1, sy), (80, 120, 170), r=30, w=0)                       # back
-    p.rect((s0 - 10, sy - 10, s1 + 10, sy + 50), (70, 108, 156), r=18, w=0)         # seat
-    for ax in (s0 - 30, s1 - 10):
-        p.rect((ax, sy - 70, ax + 40, sy + 60), (64, 98, 146), r=16, w=0)          # arms
-    for lx in (s0 + 10, s1 - 26):
-        p.rect((lx, sy + 50, lx + 16, BASE), (90, 64, 46), r=3, w=0)
-    for cx in (s0 + 110, s1 - 110) if cushions else ():                              # cushions
+    if sofa:
+        p.rect((s0, sy - 150, s1, sy), (80, 120, 170), r=30, w=0)                   # back
+        p.rect((s0 - 10, sy - 10, s1 + 10, sy + 50), (70, 108, 156), r=18, w=0)     # seat
+        for ax in (s0 - 30, s1 - 10):
+            p.rect((ax, sy - 70, ax + 40, sy + 60), (64, 98, 146), r=16, w=0)      # arms
+        for lx in (s0 + 10, s1 - 26):
+            p.rect((lx, sy + 50, lx + 16, BASE), (90, 64, 46), r=3, w=0)
+    for cx in (s0 + 110, s1 - 110) if cushions and sofa else ():                     # cushions
         p.rect((cx - 60, sy - 120, cx + 60, sy - 40), (238, 198, 90), r=20, w=0)
     t0, t1 = LIVING["table"]                                                        # side table
     if table:
