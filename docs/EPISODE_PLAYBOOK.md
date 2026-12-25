@@ -76,7 +76,7 @@ that used to live in a single session. Times for the owner: **Pakistan time (PKT
 9. Commit + push to `main` (end commit messages with the Co-Authored-By line used in this repo), dispatch
    `publish.yml` (`max_uploads=1`), check the log: "uploaded ... YouTube publishes it <date> 09:00 PM PKT".
 
-## Queue (as of 2026-12-26, ~5:30 am PKT)
+## Queue (as of 2026-12-26, ~4:25 am PKT)
 - (A pause on 23-26 Dec moved the daily slots: E8 26 Dec, E9 27 Dec, E10 28 Dec - 9:00 pm PKT each.)
 - **E8 "Painting the Fence"** - 5:02, scheduled Sat 26 Dec 9:00 pm PKT (https://youtu.be/A3J5NF0J4RQ), 7 Shorts.
   Engine bits it added: `paint_home(fence=False)` + `S.FENCE_*`, Pidge `robin=1`, Biscuit `redtail=1`.
