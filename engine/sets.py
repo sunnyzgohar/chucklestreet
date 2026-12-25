@@ -54,8 +54,14 @@ def paint_road():
 HOME_DOOR_TALL = (232, 390, 328, BASE - 4)
 
 
-def paint_home(ice=True, bus_stop=False, mat=True, tall_door=False):
-    """The front plate: garden, path, house, door frame, lamp, fence, gate posts (+ bus stop sign)."""
+FENCE_PICKETS = [x for x in range(1235, 1600, 34) if not 1306 <= x <= 1436]   # each 22 wide, 120 tall + a point
+FENCE_RAILS = ((1230, 1318), (1442, 1610))                                     # y BASE-96 .. BASE-84
+FENCE_POSTS = ((1318, 1332), (1428, 1442))                                     # the gate posts, 150 tall
+
+
+def paint_home(ice=True, bus_stop=False, mat=True, tall_door=False, fence=True):
+    """The front plate: garden, path, house, door frame, lamp, fence, gate posts (+ bus stop sign).
+    fence=False leaves the picket fence out, for an episode that draws it itself (E8 paints it)."""
     img = Image.new("RGBA", (T.RW, T.RH), (0, 0, 0, 0))
     p = Pen(img)
     p.rect((-10, BASE - 8, 1610, 910), (236, 242, 250), r=0, w=0)                  # snowy garden
@@ -90,15 +96,15 @@ def paint_home(ice=True, bus_stop=False, mat=True, tall_door=False):
     p.rect((LAMP_X - 12, PERCH_Y + 30, LAMP_X + 12, BASE), (58, 62, 92), r=6, w=0)
     p.ell((LAMP_X - 28, PERCH_Y + 22, LAMP_X + 28, PERCH_Y + 64), (255, 226, 130), w=0)
     p.rect((LAMP_X - 42, PERCH_Y, LAMP_X + 42, PERCH_Y + 32), (48, 52, 80), r=8, w=0)
-    for x in range(1235, 1600, 34):
-        if 1306 <= x <= 1436:
-            continue
+    if not fence:
+        return img
+    for x in FENCE_PICKETS:
         p.poly([(x, BASE), (x + 22, BASE), (x + 22, BASE - 120), (x + 11, BASE - 134), (x, BASE - 120)],
                (252, 252, 248), w=0)
-    p.rect((1230, BASE - 96, 1318, BASE - 84), (252, 252, 248), r=2, w=0)
-    p.rect((1442, BASE - 96, 1610, BASE - 84), (252, 252, 248), r=2, w=0)
-    p.rect((1318, BASE - 150, 1332, BASE), (222, 222, 216), r=3, w=0)
-    p.rect((1428, BASE - 150, 1442, BASE), (222, 222, 216), r=3, w=0)
+    for r0, r1 in FENCE_RAILS:
+        p.rect((r0, BASE - 96, r1, BASE - 84), (252, 252, 248), r=2, w=0)
+    for q0, q1 in FENCE_POSTS:
+        p.rect((q0, BASE - 150, q1, BASE), (222, 222, 216), r=3, w=0)
     return img
 
 

@@ -312,7 +312,8 @@ PIDGE_COLORS = dict(body=(150, 160, 178), belly=(196, 202, 214), wing=(120, 130,
                     head=(132, 140, 160), beak=(70, 72, 84), cere=(235, 235, 240), leg=(232, 120, 128),
                     tail=(96, 104, 122))
 PIDGE_DEFAULT = dict(x=1500.0, y=230.0, facing=-1, flap=0.0, fly=0, peck=0.0, laugh=0, carry="", shadow=0,
-                     visible=1, sx=1.0, sy=1.0, hat=0)    # hat=1: wearing Bowly's bowler (E6 "Hat Thief")
+                     visible=1, sx=1.0, sy=1.0, hat=0,    # hat=1: wearing Bowly's bowler (E6 "Hat Thief")
+                     robin=0)                             # robin=1: a red breast (painted, E8) - a Christmas-card robin
 
 
 def draw_pidge(p, s, face, t, blink=0.0):
@@ -343,7 +344,7 @@ def draw_pidge(p, s, face, t, blink=0.0):
     p.ell((Q(-46, -58)[0] if fc > 0 else Q(34, -58)[0], Q(0, -58)[1],
            Q(34, -12)[0] if fc > 0 else Q(-46, -12)[0], Q(0, -12)[1]), c["body"], w=0)
     bl, br = Q(-20, -36), Q(22, -14)
-    p.ell((min(bl[0], br[0]), bl[1], max(bl[0], br[0]), br[1]), c["belly"], w=0)
+    p.ell((min(bl[0], br[0]), bl[1], max(bl[0], br[0]), br[1]), (226, 92, 58) if s.get("robin") else c["belly"], w=0)
     if not s["fly"]:
         wl, wr = Q(-36, -50), Q(10, -26)
         p.ell((min(wl[0], wr[0]), wl[1], max(wl[0], wr[0]), wr[1]), c["wing"], w=0)
@@ -383,7 +384,8 @@ def draw_pidge(p, s, face, t, blink=0.0):
 BISCUIT_COLORS = dict(body=(168, 98, 52), belly=(214, 158, 108), leg=(126, 70, 36), ear=(118, 62, 30),
                       collar=(214, 48, 52), tag=(250, 200, 70))
 BISCUIT_DEFAULT = dict(x=0.0, y=700.0, facing=-1, length=210.0, shown=9999.0, run=0.0, wag=0, lift=0.0, carry="",
-                       visible=1, sniff=0.0, hot=0, sx=1.0, sy=1.0, carry2="", carry3="")
+                       visible=1, sniff=0.0, hot=0, sx=1.0, sy=1.0, carry2="", carry3="",
+                       redtail=0)                         # redtail=1: dipped in red paint (E8)
 
 
 def draw_biscuit(p, s, face, t, blink=0.0):
@@ -409,7 +411,11 @@ def draw_biscuit(p, s, face, t, blink=0.0):
     if full:                                                          # tail (wags when he's happy)
         ang = 0.5 * math.sin(t * 18) if s["wag"] else 0.15
         tx, ty = Q(-L - 30 * math.cos(ang), -64 - 30 * math.sin(ang + 0.6))
-        p.line([Q(-L + 6, -54), (tx, ty)], w=7, fill=c["body"])
+        root = Q(-L + 6, -54)
+        p.line([root, (tx, ty)], w=7, fill=c["body"])
+        if s.get("redtail"):                                          # (the end half: dipped in red paint)
+            mid = ((root[0] + tx) / 2, (root[1] + ty) / 2)
+            p.line([mid, (tx, ty)], w=8, fill=(214, 40, 44))
     legs = [-16, -36] + ([-L + 30, -L + 10] if full else [])
     for k, lx in enumerate(legs):                                     # four little legs, scurrying
         sw = 6 * math.sin(run * 1.0 + k * 1.7) if run else 0.0
