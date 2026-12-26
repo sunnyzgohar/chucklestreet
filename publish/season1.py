@@ -41,8 +41,8 @@ PLAYLIST_TITLE = "Mr. Bowly - Funny Cartoon Series (Season 1)"
 PLAYLIST_OLD_TITLES = ["Mr. Bowly - Season 1"]          # (found by these, then renamed)
 PLAYLIST_DESCRIPTION = ("Mr. Bowly, the funny cartoon series from Chuckle Street: silent slapstick comedy with no "
                         "dialogue. Slipping on ice, a snow day, a snowman contest, the banana peel prank, a New "
-                        "Year's resolution, a pigeon who steals his hat, a light bulb that won't change and a "
-                        "Christmas fence that won't stay painted. "
+                        "Year's resolution, a pigeon who steals his hat, a light bulb that won't change, a "
+                        "Christmas fence that won't stay painted and a sofa that won't fit through the door. "
                         "A new episode every day - watch them all in order.")
 SUBSCRIBE_URL = "https://www.youtube.com/@ChuckleStreetz?sub_confirmation=1"
 
@@ -198,6 +198,29 @@ EPISODES = [
          tags=["painting the fence", "painting a fence", "wet paint", "wet paint fail", "painting fails",
                "christmas cartoon", "funny christmas cartoon", "funny christmas animated short", "fairy lights",
                "christmas robin"]),
+    dict(ep=9, file="S01E09_Moving_Day.mp4", artifact=(51871791302, "s01e09_moving_day.py-video"),
+         thumbnail="thumbnails/S01E09.jpg", publish_at="2026-12-27T16:00:00Z",   # Sun 27 Dec 9:00 pm PKT
+         title="Sofa Won't Fit Through the Door: Moving Day Fail | Funny Cartoon | Mr. Bowly Ep 9",
+         intro=("Funny cartoon: a new sofa that won't fit through the door. Push, pivot, butter, a saw... moving day "
+                "goes wrong for Mr. Bowly. No dialogue."),
+         story=("Boxing Day, and a spring goes BOING up through Mr. Bowly's old sofa. The paper says BOXING DAY SALE: "
+                "SOFAS HALF PRICE. Out goes the old one (easy), and over the fence comes the new one: a HUGE corner "
+                "sofa. It won't budge. Then it's SO comfy. Then Biscuit the sausage dog carries it like a trolley... "
+                "and at the front door: straight on, BONK. End first, BONK. Up on its end, BONK - and over on top of "
+                "him. Pivot... pivot... PIVOT! Butter on the door frame. And while Mr. Bowly sits and thinks, Biscuit "
+                "shows him how it's done. Meanwhile Pidge's chick is learning to fly.\n\n"
+                "One sofa. One door. One very long Boxing Day."),
+         chapters=[(0, "Boxing Day: the old sofa goes BOING"), (22, "Out goes the old sofa (easy)"),
+                   (52, "SOFA SALE: a huge corner sofa"), (62, "It won't budge (so comfy)"),
+                   (84, "Biscuit, the sofa trolley"), (99, "The tape measure (YANK)"),
+                   (118, "Sofa won't fit through the door"), (129, "Up on its end: TIMBER!"),
+                   (139, "PIVOT! (stuck in the doorway)"), (158, "The legs off"), (173, "Butter on the door frame"),
+                   (196, "Biscuit's stick, in two"), (209, "The saw"), (222, "End first: it fits!"),
+                   (240, "Inside: the new sofa"), (251, "Sticky tape"), (263, "Tea, at last (stone cold)"),
+                   (279, "BUY ONE GET ONE FREE"), (291, "The free one")],
+         tags=["sofa won't fit through door", "couch won't fit through door", "moving a sofa", "moving sofa fail",
+               "moving couch through door", "moving day cartoon", "funny moving day animation", "pivot",
+               "moving furniture fails", "boxing day sale", "corner sofa"]),
 ]
 NAMES = {e["ep"]: e["file"].split("_", 1)[1].rsplit(".", 1)[0].replace("_", " ") for e in EPISODES}
 

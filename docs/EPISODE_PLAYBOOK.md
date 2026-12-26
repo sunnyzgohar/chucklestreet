@@ -76,6 +76,20 @@ that used to live in a single session. Times for the owner: **Pakistan time (PKT
 9. Commit + push to `main` (end commit messages with the Co-Authored-By line used in this repo), dispatch
    `publish.yml` (`max_uploads=1`), check the log: "uploaded ... YouTube publishes it <date> 09:00 PM PKT".
 
+## Gotchas (learned the hard way, E8-E9)
+- **A doorway hides everything near it.** While anyone is IN a `Door` (`go_in`/`come_out`/an `inside` window),
+  `Door.draw_front` pastes the plate over x0-170 .. x1+170: props, other characters and scene details there vanish.
+  Keep big props 170 px+ clear during those windows (give a piece a last shove and let it slide into the doorway on
+  its own, the pusher staying back), and draw things lying on the ground in `draw_front` after the door.
+- **Characters are drawn in every location.** When the camera cuts outdoors while Bowly is indoors (or back), set him
+  `visible=0`/`1` at the cut; E9's sofas carry a `loc` field so props only draw where they are.
+- **lean:** positive = forward (into a push, nose to a window); negative = backward (pulling, knocked back).
+- **Biscuit under the fence:** draw him clipped at the first picket (E9 `draw_biscuit_clipped`), or his head (and
+  whatever he carries) shows past the fence while his body "goes under".
+- **Push staging:** hands reach ~112 px ahead of his feet (`GAP`): stand at the end of the thing + 112; a walking
+  push is `pose(..., legs="walk", phase=+...)` (phase grows when walking forwards).
+- `paint_living_room(table=False, sofa=False)` for an episode that moves them: draw your own (E7/E9 do).
+
 ## Queue (as of 2026-12-26, ~4:25 am PKT)
 - (A pause on 23-26 Dec moved the daily slots: E8 26 Dec, E9 27 Dec, E10 28 Dec - 9:00 pm PKT each.)
 - **E8 "Painting the Fence"** - 5:02, scheduled Sat 26 Dec 9:00 pm PKT (https://youtu.be/A3J5NF0J4RQ), 7 Shorts.

@@ -106,6 +106,29 @@ SHORTS = [
          hook="HE PAINTED THE FENCE\nRED FOR CHRISTMAS...",
          title="He painted the fence red for Christmas... then it snowed #shorts #funnycartoon"),
 
+    # ---- Episode 9 (public from 27 Dec, 9 pm PKT)
+    dict(id="e9_door", ep=9, start=118.0, end=139.4,
+         hook="NEW SOFA.\nSAME OLD DOOR.",
+         title="New sofa won't fit through the door #shorts #funnycartoon"),
+    dict(id="e9_pivot", ep=9, start=139.4, end=158.4,
+         hook="PIVOT!\nPIVOT! PIVOT!",
+         title="Pivot! Pivot! PIVOT! Getting a sofa through the door #shorts #funnycartoon"),
+    dict(id="e9_butter", ep=9, start=173.2, end=198.4,
+         hook="BUTTER ON THE DOOR FRAME\nSO THE SOFA SLIDES IN...",
+         title="Butter on the door frame so the sofa slides in... #shorts #funnycartoon"),
+    dict(id="e9_trolley", ep=9, start=84.4, end=99.4, follow=["bowly", "biscuit"],
+         hook="THE SAUSAGE DOG\nCARRIED HIS SOFA",
+         title="A sausage dog carried his sofa... until he saw a pigeon #shorts #funnycartoon"),
+    dict(id="e9_stick", ep=9, start=196.6, end=211.0, follow=["bowly", "biscuit"],
+         hook="THE DOG KNEW HOW\nTO GET IT THROUGH",
+         title="The sausage dog knew how to get it through #shorts #funnycartoon"),
+    dict(id="e9_tape", ep=9, start=99.4, end=118.0,
+         hook="NEVER HOOK A TAPE MEASURE\nON YOUR FRONT DOOR",
+         title="Never hook a tape measure on your front door #shorts #funnycartoon"),
+    dict(id="e9_free", ep=9, start=279.0, end=298.2,
+         hook="BUY ONE\nGET ONE FREE...",
+         title="Buy one, get one free... he didn't want the second sofa #shorts #funnycartoon"),
+
     # ---- Episodes 1-4 (public), taking turns
     dict(id="e2_vacuum", ep=2, start=202.1, end=228.2,
          hook="HE TRIED TO VACUUM\nTHE SNOW AWAY",
@@ -188,7 +211,7 @@ SHORTS = [
 ]
 
 EPISODE_NAMES = {1: "The Icy Step", 2: "Snow Shovel", 3: "The Snowman", 4: "The Peel", 5: "New Year, New Bowly",
-                 6: "Hat Thief", 7: "The Lightbulb", 8: "Painting the Fence"}
+                 6: "Hat Thief", 7: "The Lightbulb", 8: "Painting the Fence", 9: "Moving Day"}
 
 # Uploading Shorts needs Chuckle Street's own Google Cloud project (its own daily upload allowance): on the shared
 # "grandma-pipeline" project, daily Shorts would starve the Grandma and Kakarotz uploads. Own project since 21 Dec.

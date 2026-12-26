@@ -442,6 +442,91 @@ EPISODES = {
                "không chịu sáng. Và cả đêm, tuyết rơi...\n\n"
                "Một hàng rào. Một hộp sơn. Một Giáng Sinh trắng xóa."),
     },
+    9: {
+        "es": ("El sofá no cabe por la puerta: mudanza desastrosa | Mr. Bowly Ep 9 | Caricatura divertida",
+               "Es el día después de Navidad y un muelle sale disparado del viejo sofá de Mr. Bowly: ¡BOING! El "
+               "periódico dice: REBAJAS, SOFÁS A MITAD DE PRECIO. El viejo sale sin problema, y por encima de la cerca "
+               "llega el nuevo: un sofá esquinero ENORME. No se mueve. Luego es TAN cómodo. Luego Biscuit, el perro "
+               "salchicha, lo lleva como una carretilla... y en la puerta: de frente, ¡BONK! De punta, ¡BONK! De pie, "
+               "¡BONK!, y se le cae encima. Gira... gira... ¡GIRA! Mantequilla en el marco de la puerta. Y mientras "
+               "Mr. Bowly se sienta a pensar, Biscuit le enseña cómo se hace. Mientras tanto, el polluelo de Pidge "
+               "aprende a volar.\n\n"
+               "Un sofá. Una puerta. Un día muy largo."),
+        "pt": ("O sofá não passa pela porta: mudança que deu errado | Mr. Bowly Ep 9 | Desenho Engraçado",
+               "É o dia seguinte ao Natal e uma mola salta do sofá velho do Mr. Bowly: BOING! O jornal diz: "
+               "LIQUIDAÇÃO, SOFÁS PELA METADE DO PREÇO. O velho sai fácil, e por cima da cerca chega o novo: um sofá "
+               "de canto ENORME. Ele não se mexe. Depois é confortável DEMAIS. Depois o Biscuit, o salsicha, carrega o "
+               "sofá como um carrinho... e na porta: de frente, BONK! De ponta, BONK! Em pé, BONK, e ele cai em cima "
+               "do Mr. Bowly. Gira... gira... GIRA! Manteiga no batente da porta. E enquanto o Mr. Bowly senta para "
+               "pensar, o Biscuit mostra como se faz. Enquanto isso, o filhote da Pidge aprende a voar.\n\n"
+               "Um sofá. Uma porta. Um dia muito longo."),
+        "hi": ("सोफ़ा दरवाज़े से नहीं निकलता: शिफ़्टिंग फ़ेल | Mr. Bowly Ep 9 | मज़ेदार कार्टून",
+               "क्रिसमस के अगले दिन मिस्टर बोली के पुराने सोफ़े से एक स्प्रिंग उछलती है: बोइंग! अख़बार में लिखा "
+               "है: सेल, सोफ़े आधी क़ीमत पर। पुराना सोफ़ा आराम से बाहर चला जाता है, और बाड़ के ऊपर से नया आता है: "
+               "एक बहुत बड़ा कॉर्नर सोफ़ा। वह हिलता ही नहीं। फिर वह इतना आरामदायक है कि नींद आ जाए। फिर बिस्किट, "
+               "छोटी टाँगों वाला कुत्ता, उसे ट्रॉली की तरह उठा ले जाता है... और दरवाज़े पर: सीधा, धड़ाम! किनारे "
+               "से, धड़ाम! खड़ा करके, धड़ाम, और वह उन्हीं पर गिर जाता है। घुमाओ... घुमाओ... घुमाओ! दरवाज़े की "
+               "चौखट पर मक्खन। और जब मिस्टर बोली बैठकर सोचते हैं, तो बिस्किट उन्हें तरीक़ा दिखा देता है। इस बीच "
+               "पिज का चूज़ा उड़ना सीख रहा है।\n\n"
+               "एक सोफ़ा। एक दरवाज़ा। एक बहुत लंबा दिन।"),
+        "id": ("Sofa Tidak Muat Lewat Pintu: Pindahan Gagal | Mr. Bowly Ep 9 | Kartun Lucu",
+               "Sehari setelah Natal, sebuah per mencuat dari sofa lama Mr. Bowly: BOING! Koran bilang: OBRAL, SOFA "
+               "SETENGAH HARGA. Sofa lama keluar dengan mudah, dan dari balik pagar datang yang baru: sofa sudut yang "
+               "BESAR SEKALI. Sofanya tidak mau bergerak. Lalu ternyata nyaman SEKALI. Lalu Biscuit si anjing dachshund "
+               "mengangkatnya seperti troli... dan di pintu: lurus, BONK! Dari ujung, BONK! Berdiri, BONK, lalu "
+               "menimpanya. Putar... putar... PUTAR! Mentega di kusen pintu. Dan saat Mr. Bowly duduk berpikir, "
+               "Biscuit menunjukkan caranya. Sementara itu, anak Pidge sedang belajar terbang.\n\n"
+               "Satu sofa. Satu pintu. Satu hari yang sangat panjang."),
+        "ar": ("الكنبة لا تدخل من الباب: يوم انتقال فاشل | Mr. Bowly Ep 9 | كرتون مضحك",
+               "في اليوم التالي لعيد الميلاد، ينطلق نابض من كنبة السيد بولي القديمة: بوينغ! والجريدة تقول: تخفيضات، "
+               "الكنب بنصف السعر. تخرج الكنبة القديمة بسهولة، ومن فوق السياج تصل الجديدة: كنبة زاوية ضخمة جدًا. لا "
+               "تتحرك. ثم تصبح مريحة جدًا. ثم يحملها بسكويت، الكلب الصغير الطويل، كأنها عربة... وعند الباب: من "
+               "الأمام، بونك! من الطرف، بونك! واقفة، بونك، وتسقط فوقه. لفّ... لفّ... لفّ! زبدة على إطار الباب. "
+               "وبينما يجلس السيد بولي ليفكر، يريه بسكويت كيف يُفعل ذلك. وفي هذه الأثناء، يتعلم فرخ بيدج الطيران.\n\n"
+               "كنبة واحدة. باب واحد. ويوم طويل جدًا."),
+        "fr": ("Le canapé ne passe pas la porte : déménagement raté | Mr. Bowly Ep 9 | Dessin animé drôle",
+               "Le lendemain de Noël, un ressort jaillit du vieux canapé de Mr. Bowly : BOING ! Le journal annonce : "
+               "SOLDES, CANAPÉS À MOITIÉ PRIX. L'ancien sort sans problème, et par-dessus la clôture arrive le "
+               "nouveau : un canapé d'angle ÉNORME. Il ne bouge pas. Puis il est TELLEMENT confortable. Puis Biscuit, "
+               "le teckel, le porte comme un diable... et à la porte : de face, BONK ! Par le bout, BONK ! Debout, "
+               "BONK, et il lui retombe dessus. Pivote... pivote... PIVOTE ! Du beurre sur le cadre de la porte. Et "
+               "pendant que Mr. Bowly s'assoit pour réfléchir, Biscuit lui montre comment faire. Pendant ce temps, le "
+               "poussin de Pidge apprend à voler.\n\n"
+               "Un canapé. Une porte. Un très long lendemain de Noël."),
+        "de": ("Das Sofa passt nicht durch die Tür: Umzug geht schief | Mr. Bowly Ep 9 | Lustiger Cartoon",
+               "Zweiter Weihnachtstag, und aus Mr. Bowlys altem Sofa springt eine Feder: BOING! In der Zeitung steht: "
+               "SCHLUSSVERKAUF, SOFAS ZUM HALBEN PREIS. Das alte geht ganz leicht raus, und über den Zaun kommt das "
+               "neue: ein RIESIGES Ecksofa. Es bewegt sich nicht. Dann ist es SO gemütlich. Dann trägt Biscuit, der "
+               "Dackel, es wie eine Sackkarre... und an der Tür: gerade, BONK! Mit dem Ende voran, BONK! Hochkant, "
+               "BONK, und es kippt auf ihn drauf. Drehen... drehen... DREHEN! Butter auf den Türrahmen. Und während "
+               "Mr. Bowly sich zum Nachdenken hinsetzt, zeigt Biscuit ihm, wie es geht. Und Pidges Küken lernt "
+               "fliegen.\n\n"
+               "Ein Sofa. Eine Tür. Ein sehr langer Tag."),
+        "ru": ("Диван не пролезает в дверь: переезд не удался | Mr. Bowly Ep 9 | Смешной мультик",
+               "Второй день Рождества, и из старого дивана мистера Боули выскакивает пружина: БОИНГ! В газете "
+               "написано: РАСПРОДАЖА, ДИВАНЫ ЗА ПОЛЦЕНЫ. Старый выходит легко, а через забор прилетает новый: ОГРОМНЫЙ "
+               "угловой диван. Он не сдвигается с места. Потом он оказывается ТАКИМ удобным. Потом Бисквит, такса, "
+               "несёт его, как тележку... а у двери: прямо, БУМ! Торцом, БУМ! Стоймя, БУМ, и он падает прямо на него. "
+               "Поворот... поворот... ПОВОРОТ! Масло на дверной раме. И пока мистер Боули сидит и думает, Бисквит "
+               "показывает ему, как это делается. А тем временем птенец Пидж учится летать.\n\n"
+               "Один диван. Одна дверь. Один очень длинный день."),
+        "tr": ("Kanepe Kapıdan Geçmiyor: Taşınma Günü Fiyaskosu | Mr. Bowly Bölüm 9 | Komik Çizgi Film",
+               "Noel'in ertesi günü, Mr. Bowly'nin eski kanepesinden bir yay fırlıyor: BOING! Gazetede yazıyor: "
+               "İNDİRİM, KANEPELER YARI FİYATINA. Eskisi kolayca çıkıyor ve çitin üzerinden yenisi geliyor: KOCAMAN "
+               "bir köşe kanepe. Yerinden kıpırdamıyor. Sonra ÇOK rahat. Sonra sosis köpek Biscuit onu el arabası gibi "
+               "taşıyor... ve kapıda: düz, BONK! Ucundan, BONK! Dikine, BONK, ve üstüne devriliyor. Döndür... "
+               "döndür... DÖNDÜR! Kapı kasasına tereyağı. Ve Mr. Bowly oturup düşünürken, Biscuit ona nasıl "
+               "yapılacağını gösteriyor. Bu arada Pidge'in yavrusu uçmayı öğreniyor.\n\n"
+               "Bir kanepe. Bir kapı. Çok uzun bir gün."),
+        "vi": ("Ghế Sofa Không Lọt Qua Cửa: Ngày Chuyển Đồ Thảm Họa | Mr. Bowly Tập 9 | Hoạt Hình Hài Hước",
+               "Ngày sau Giáng Sinh, một chiếc lò xo bật tung khỏi chiếc sofa cũ của Mr. Bowly: BOING! Tờ báo viết: "
+               "GIẢM GIÁ, SOFA NỬA GIÁ. Chiếc cũ ra ngoài dễ dàng, và từ bên kia hàng rào, chiếc mới bay tới: một "
+               "chiếc sofa góc KHỔNG LỒ. Nó không nhúc nhích. Rồi nó lại êm QUÁ. Rồi Biscuit, chú chó lạp xưởng, cõng "
+               "nó như một chiếc xe đẩy... và tới cửa: thẳng vào, BONK! Đầu trước, BONK! Dựng đứng, BONK, rồi đổ ập "
+               "lên ông. Xoay... xoay... XOAY! Bơ trên khung cửa. Và trong khi Mr. Bowly ngồi suy nghĩ, Biscuit chỉ "
+               "cho ông cách làm. Trong lúc đó, chú chim non của Pidge đang tập bay.\n\n"
+               "Một chiếc sofa. Một cánh cửa. Một ngày rất dài."),
+    },
 }
 
 FOOTERS = {
