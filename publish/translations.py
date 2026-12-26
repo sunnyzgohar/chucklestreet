@@ -527,6 +527,94 @@ EPISODES = {
                "cho ông cách làm. Trong lúc đó, chú chim non của Pidge đang tập bay.\n\n"
                "Một chiếc sofa. Một cánh cửa. Một ngày rất dài."),
     },
+    10: {
+        "es": ("Todos olvidaron su cumpleaños: fiesta sorpresa | Mr. Bowly Ep 10 | Caricatura divertida",
+               "28 de diciembre: ¡es el cumpleaños de Mr. Bowly! Con su gorro de fiesta, espera al cartero (solo llega "
+               "un folleto de sofás). Pidge le da la espalda. Biscuit pasa corriendo de largo. Nadie se acordó. Así "
+               "que organiza una fiesta para uno: un globo que sale disparado por toda la sala, otro que se queda "
+               "pegado al techo y otro que hace ¡BANG! Sillas musicales él solo. Pasar el paquete él solo. ¿La "
+               "pastelería? AGOTADO, y justo a sus espaldas, la última tarta grande sale por la puerta encima de un "
+               "perro salchicha. De vuelta en casa: un cupcake aplastado, una vela, cumpleaños feliz a mí... "
+               "Entonces, CLIC. Se apagan las luces. Ojos en la oscuridad. Y entonces: ¡SORPRESA!\n\n"
+               "El final de la temporada 1. Un cumpleaños. Nadie lo olvidó."),
+        "pt": ("Todo mundo esqueceu o aniversário dele: festa surpresa | Mr. Bowly Ep 10 | Desenho Engraçado",
+               "28 de dezembro: é aniversário do Mr. Bowly! De chapéu de festa, ele espera o carteiro (só chega um "
+               "folheto de sofás). A Pidge vira as costas. O Biscuit passa correndo direto. Ninguém lembrou. Então "
+               "ele faz uma festa para um: um balão que dispara pela sala, um que gruda no teto e um que faz BANG! "
+               "Dança das cadeiras sozinho. Passa o pacote sozinho. A padaria? ESGOTADO, e bem atrás dele, o último "
+               "bolo grande sai pela porta nas costas de um cachorro salsicha. De volta em casa: um cupcake amassado, "
+               "uma vela, parabéns pra mim... Então, CLIC. As luzes se apagam. Olhos no escuro. E então: SURPRESA!\n\n"
+               "O final da 1ª temporada. Um aniversário. Ninguém esqueceu."),
+        "hi": ("सब उनका जन्मदिन भूल गए: सरप्राइज़ बर्थडे पार्टी | Mr. Bowly Ep 10 | मज़ेदार कार्टून",
+               "28 दिसंबर: आज मिस्टर बोली का जन्मदिन है! पार्टी टोपी पहनकर वे डाक का इंतज़ार करते हैं (आता है बस "
+               "सोफ़े की सेल का पर्चा)। पिज मुँह फेर लेती है। बिस्किट सीधा दौड़कर निकल जाता है। किसी को याद नहीं। "
+               "तो वे अकेले के लिए पार्टी करते हैं: एक गुब्बारा जो पूरे कमरे में उड़ता है, एक जो छत से चिपक जाता है "
+               "और एक जो धमाके से फूटता है। अकेले म्यूज़िकल चेयर। अकेले पासिंग द पार्सल। बेकरी? सब बिक गया, और "
+               "ठीक उनकी पीठ के पीछे आख़िरी बड़ा केक एक सॉसेज कुत्ते की पीठ पर दरवाज़े से बाहर चला जाता है। घर पर: "
+               "एक पिचका हुआ कपकेक, एक मोमबत्ती, हैप्पी बर्थडे टू मी... फिर क्लिक। बत्ती गुल। अँधेरे में आँखें। "
+               "और फिर: सरप्राइज़!\n\n"
+               "सीज़न 1 का फ़िनाले। एक जन्मदिन। कोई नहीं भूला।"),
+        "id": ("Semua Lupa Ulang Tahunnya: Pesta Kejutan | Mr. Bowly Ep 10 | Kartun Lucu",
+               "28 Desember: hari ini ulang tahun Mr. Bowly! Dengan topi pesta, dia menunggu pak pos (yang datang cuma "
+               "brosur obral sofa). Pidge memunggunginya. Biscuit berlari lewat begitu saja. Tidak ada yang ingat. "
+               "Jadi dia mengadakan pesta untuk diri sendiri: balon yang melesat keliling ruangan, balon yang "
+               "menempel di langit-langit, dan balon yang meletus DOR! Kursi musik sendirian. Oper bingkisan "
+               "sendirian. Toko roti? HABIS, dan tepat di belakangnya, kue besar terakhir keluar dari pintu di "
+               "punggung seekor anjing dachshund. Di rumah: kue mangkuk yang gepeng, satu lilin, selamat ulang tahun "
+               "untukku... Lalu KLIK. Lampu padam. Mata di kegelapan. Lalu: KEJUTAN!\n\n"
+               "Final Musim 1. Satu ulang tahun. Tidak ada yang lupa."),
+        "ar": ("الجميع نسوا عيد ميلاده: حفلة مفاجئة | Mr. Bowly Ep 10 | كرتون مضحك",
+               "28 ديسمبر: إنه عيد ميلاد السيد بولي! يرتدي قبعة الحفلة وينتظر البريد (لا يصل إلا إعلان تخفيضات كنب). "
+               "بيدج تدير له ظهرها. بسكويت يركض مارًا به. لم يتذكر أحد. فيقيم حفلة لشخص واحد: بالون ينطلق في أرجاء "
+               "الغرفة، وآخر يلتصق بالسقف، وثالث ينفجر: بانغ! الكراسي الموسيقية وحده. تمرير الهدية وحده. المخبز؟ "
+               "نفدت الكمية، وخلف ظهره تمامًا تخرج آخر كعكة كبيرة من الباب على ظهر كلب النقانق. وفي البيت: كب كيك "
+               "مهروس، وشمعة واحدة، وعيد ميلاد سعيد لي... ثم كليك. تنطفئ الأضواء. عيون في الظلام. ثم: مفاجأة!\n\n"
+               "ختام الموسم الأول. عيد ميلاد واحد. لم ينسَ أحد."),
+        "fr": ("Tout le monde a oublié son anniversaire : fête surprise | Mr. Bowly Ep 10 | Dessin animé drôle",
+               "28 décembre : c'est l'anniversaire de Mr. Bowly ! Chapeau de fête sur la tête, il attend le facteur "
+               "(rien qu'un prospectus de canapés). Pidge lui tourne le dos. Biscuit passe en courant sans s'arrêter. "
+               "Personne ne s'en souvient. Alors il fait une fête pour un : un ballon qui file dans tout le salon, un "
+               "qui reste collé au plafond et un qui fait BANG ! Les chaises musicales tout seul. Le passe-le-paquet "
+               "tout seul. La boulangerie ? ÉPUISÉ, et juste dans son dos, le dernier gros gâteau sort par la porte "
+               "sur le dos d'un teckel. De retour à la maison : un cupcake écrasé, une bougie, joyeux anniversaire à "
+               "moi... Puis CLIC. Les lumières s'éteignent. Des yeux dans le noir. Et puis : SURPRISE !\n\n"
+               "Le final de la saison 1. Un anniversaire. Personne n'a oublié."),
+        "de": ("Alle haben seinen Geburtstag vergessen: Überraschungsparty | Mr. Bowly Ep 10 | Lustiger Cartoon",
+               "28. Dezember: Mr. Bowly hat Geburtstag! Mit Partyhut wartet er auf die Post (nur ein Sofa-Prospekt). "
+               "Pidge dreht ihm den Rücken zu. Biscuit rennt einfach vorbei. Keiner hat daran gedacht. Also feiert er "
+               "eine Party für einen: ein Luftballon, der durchs ganze Zimmer saust, einer, der an der Decke kleben "
+               "bleibt, und einer, der PENG macht. Reise nach Jerusalem allein. Päckchen weitergeben allein. Die "
+               "Bäckerei? AUSVERKAUFT - und direkt hinter seinem Rücken spaziert die letzte große Torte auf einem "
+               "Dackel zur Tür hinaus. Zu Hause: ein plattgedrückter Cupcake, eine Kerze, Happy Birthday to me... "
+               "Dann KLICK. Das Licht geht aus. Augen im Dunkeln. Und dann: ÜBERRASCHUNG!\n\n"
+               "Das Finale von Staffel 1. Ein Geburtstag. Keiner hat ihn vergessen."),
+        "ru": ("Все забыли про его день рождения: вечеринка-сюрприз | Mr. Bowly Ep 10 | Смешной мультик",
+               "28 декабря: у мистера Боули день рождения! В праздничном колпаке он ждёт почту (приходит только "
+               "листовка про диваны). Пидж отворачивается. Бисквит пробегает мимо. Никто не вспомнил. И он устраивает "
+               "праздник для одного: шарик, который носится по всей комнате, шарик, который прилипает к потолку, и "
+               "шарик, который делает БАХ! Музыкальные стулья в одиночку. «Передай посылку» в одиночку. Кондитерская? "
+               "ВСЁ РАСПРОДАНО - а прямо у него за спиной последний большой торт уезжает за дверь на спине таксы. "
+               "Дома: раздавленный капкейк, одна свечка, с днём рождения меня... И тут ЩЁЛК. Гаснет свет. Глаза в "
+               "темноте. И потом: СЮРПРИЗ!\n\n"
+               "Финал первого сезона. Один день рождения. Никто не забыл."),
+        "tr": ("Herkes Doğum Gününü Unuttu: Sürpriz Parti | Mr. Bowly Bölüm 10 | Komik Çizgi Film",
+               "28 Aralık: bugün Mr. Bowly'nin doğum günü! Parti şapkasını takıp postacıyı bekliyor (gelen tek şey "
+               "bir kanepe broşürü). Pidge ona sırtını dönüyor. Biscuit koşarak yanından geçip gidiyor. Kimse "
+               "hatırlamamış. Bu yüzden kendine tek kişilik bir parti veriyor: odada fırıl fırıl dönen bir balon, "
+               "tavana yapışan bir balon ve PAT diye patlayan bir balon. Tek başına müzikli sandalye. Tek başına "
+               "paket kapmaca. Pastane mi? TÜKENDİ - ve tam arkasında, son büyük pasta bir sosis köpeğin sırtında "
+               "kapıdan çıkıp gidiyor. Evde: ezilmiş bir kek, tek bir mum, iyi ki doğdum ben... Sonra KLİK. Işıklar "
+               "sönüyor. Karanlıkta gözler. Ve sonra: SÜRPRİZ!\n\n"
+               "1. Sezon finali. Bir doğum günü. Kimse unutmadı."),
+        "vi": ("Ai Cũng Quên Sinh Nhật Ông: Tiệc Bất Ngờ | Mr. Bowly Tập 10 | Hoạt Hình Hài Hước",
+               "Ngày 28 tháng 12: hôm nay là sinh nhật Mr. Bowly! Đội mũ tiệc, ông chờ người đưa thư (chỉ có một tờ rơi "
+               "giảm giá sofa). Pidge quay lưng đi. Biscuit chạy vụt qua. Chẳng ai nhớ cả. Vậy là ông tự tổ chức tiệc "
+               "một mình: một quả bóng bay vèo khắp phòng, một quả dính lên trần nhà và một quả nổ ĐÙNG! Chơi ghế âm "
+               "nhạc một mình. Chuyền quà một mình. Tiệm bánh ư? HẾT HÀNG, và ngay sau lưng ông, chiếc bánh kem lớn "
+               "cuối cùng đi ra khỏi cửa trên lưng một chú chó lạp xưởng. Về nhà: một chiếc cupcake bẹp dí, một cây "
+               "nến, chúc mừng sinh nhật tôi... Rồi CẠCH. Đèn tắt. Những đôi mắt trong bóng tối. Và rồi: BẤT NGỜ!\n\n"
+               "Tập cuối Mùa 1. Một ngày sinh nhật. Không ai quên cả."),
+    },
 }
 
 FOOTERS = {
