@@ -23,7 +23,7 @@ OUT = ROOT / "out" / "thumbnails"
 FONT = str(ROOT / "assets" / "fonts" / "Anton-Regular.ttf")
 EPISODES = {1: "s01e01_icy_step.py", 2: "s01e02_snow_shovel.py", 3: "s01e03_the_snowman.py",
             4: "s01e04_the_peel.py", 5: "s01e05_new_year.py", 6: "s01e06_hat_thief.py",
-            7: "s01e07_the_lightbulb.py", 8: "s01e08_painting_the_fence.py"}
+            7: "s01e07_the_lightbulb.py", 8: "s01e08_painting_the_fence.py", 9: "s01e09_moving_day.py"}
 STEP = 4.0
 YELLOW, INK = (255, 214, 64), (30, 24, 32)
 
@@ -55,6 +55,9 @@ PICKS = {
     8: [dict(t=202.0, cam=(1.7, 0, -240), text="WET PAINT!", pos="top-left"),       # red nose, red cheeks, red fence
         dict(t=147.9, cam=(1.3, 130, -240), text="OOPS!", pos="top-left"),          # the hairdryer paints Pidge: a robin
         dict(t=49.0, cam=(1.45, 40, -200), text="CLONK!", pos="top-left")],         # the paint tin on his foot
+    9: [dict(t=151.6, cam=("abs", 470, 470, 1.45), text="PIVOT!", pos="top-right"),  # the sofa wedged in his doorway
+        dict(t=136.6, cam=("abs", 470, 420, 1.3), text="TIMBER!", pos="top-right"),  # up on its end - and over, on him
+        dict(t=189.0, cam=("abs", 560, 520, 1.6), text="BUTTER!", pos="top-right")], # belly first along the buttered sofa
 }
 BRAND = {"avatar": dict(n=1, t=21.0, cam=(3.2, 0, -280)),        # his face, close
          "banner": dict(n=1, t=14.0, cam=("abs", 800, 450, 1.0))}  # the whole street
