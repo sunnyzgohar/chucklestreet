@@ -351,7 +351,8 @@ marks = dict(loc=[], sprays=[], flyers=[], inserts=[], chick=[(0.0, "window")], 
              candles=[], cream=None, toots=[], bowler_carry=None, chick_cosy=None, chick_tip=[], hall_shapes=[],
              pidge_balloons=[], window_open=None, tv=[(0.0, "off")], crumbs=None, snowcap=None, peel2_gone=None,
              bag_table=None, bag_table_end=None, chick_card=None, tears=None, tears2=None, ceiling_pop=None,
-             camera_set=None, flash=None, photo=None)
+             camera_set=None, flash=None, photo=None, cupcake_seat=None, sad_blow=None, cake_wobble=None,
+             tears3=None)
 
 
 def loc(t, w):
@@ -936,6 +937,17 @@ spray(DRAFT, 0.8, hx_ + 10.0, hy_ - 70.0, (-40, 40), (-160, -60), n=6, size=5, s
       col=(190, 190, 200))
 bowly.face(**F(A.DEADPAN, lid_l=0.7, lid_r=0.7)).wait(1.8)
 ep.cue(bowly.t - 1.2, C.sad_trombone(), 0.25)
+bowly.pose(0.3, arms="reach")                                       # (the cupcake down on the seat beside him...)
+cup_seat = [bowly.t, None]
+marks["cupcake_seat"] = cup_seat
+bowly.set(prop="")
+A.from_pocket(ep, bowly, "blower", arms="sip")                      # (...and a party blower. One last try:)
+SADB = bowly.t
+marks["sad_blow"] = (SADB, SADB + 1.4)                              # (pfweee... it unrolls half way, and droops)
+ep.cue(SADB, C.slide_whistle(520, 300, 1.1, vibrato=True), 0.3)
+bowly.wait(1.5)
+A.into_pocket(ep, bowly)
+bowly.face(**F(A.DEADPAN, lid_l=0.75, lid_r=0.75)).wait(1.0)
 silences.append((DRAFT, bowly.t + 0.4))
 # ---- meanwhile: Pidge and three balloons
 CUT2 = beats["...meanwhile: Pidge and three balloons"] = bowly.t + 0.2
@@ -989,7 +1001,11 @@ ep.cue(SNEAK + 1.2, C.pizz(220, 0.3), 0.3)
 ep.cue(SNEAK + 1.8, C.pizz(196, 0.3), 0.3)
 LIVING_DOOR.set(SNEAK + 2.6, 0.0, 0.4)
 ep.cue(SNEAK + 2.95, "stamp-thud.wav", 0.3)
-EYES = beats["...more eyes in the dark"] = SNEAK + 3.3
+ep.cue(SNEAK + 3.4, "dry-thud.wav", 0.6)                            # (bump: somebody walked into the sofa...)
+ep.cue(SNEAK + 3.45, C.boop(220, 160, 0.2), 0.3)
+ep.cue(SNEAK + 3.9, C.hiss(0.6), 0.35)                              # (...SHHH!)
+later(bowly, SNEAK + 3.5).face(**F(A.ALARM, eye=1.5, lx=10)).wait(0.9)
+EYES = beats["...more eyes in the dark"] = SNEAK + 4.9
 marks["eyes_dark"].append([EYES, None, "others"])
 ep.cue(EYES, C.boop(700, 900, 0.15), 0.3)
 ep.cue(EYES + 0.5, C.boop(800, 1000, 0.15), 0.3)
@@ -1048,6 +1064,10 @@ bowly.set(facing=1).pose(0.3, arms="carry", bend=20.0)
 cake_in[1] = bowly.t
 marks["cake_carried"] = [bowly.t, None]                             # (lifted off his back...)
 bowly.pose(0.3, bend=0.0, arms="carry")
+marks["cake_wobble"] = (bowly.t, bowly.t + 1.3)                     # (...it wobbles - wobbles - whoa - phew)
+ep.cue(bowly.t, C.boing(0.6, 140), 0.35)
+bowly.face(**F(A.ALARM, eye=1.4)).pose(0.3, lean=-8.0).pose(0.3, lean=8.0).pose(0.3, lean=-4.0).pose(0.3, lean=0.0)
+bowly.face(**F(A.BLISS, smile=0.8)).wait(0.3)
 hold_walk(bowly, TABLE_HOME - 110.0, speed=110, arms="carry")       # (...carefully...)
 bowly.set(facing=1, arms="carry").pose(0.3, bend=20.0)
 marks["cake_carried"][1] = bowly.t
@@ -1062,6 +1082,20 @@ pidge.set(facing=-1)
 chick_move(CAKE2 + 1.6, 1.1, (CHAISE_X, float(BASE + 52 - 140)), (SHADE[0] + 22.0, SHADE[1]), "fly",
            h=-60.0, where_="living")
 room_right(bowly.t, cut=False, ease_s=1.0)
+# ---- and they sing to him: Happy Birthday (the whole song, this time - and not on his own)
+SING = beats["...they sing him Happy Birthday"] = max(bowly.t, pidge.t) + 0.3
+song = ["G5", "G5", "A5", "G5", "C6", "B5", "G5", "G5", "A5", "G5", "D6", "C6"]
+ep.cue(SING, C.xylo_run(song, step=0.34), 0.45)
+waltzes.append((SING, SING + 4.6))
+for k in range(len(song)):                                          # (Pidge's beak, keeping time; Biscuit, howling along)
+    later(pidge, SING + 0.34 * k).pose(0.12, "in", peck=0.4).pose(0.14, "out", peck=0.0)
+    if k % 3 == 2:
+        ep.cue(SING + 0.34 * k, C.yip(1), 0.3)
+later(biscuit, SING).set(wag=1)
+chick_laughs(SING, 4.2)                                             # (the chick, bobbing along, beaming)
+later(bowly, SING).set(facing=1).face(**F(A.BLISS, smile=1.0, lid_l=0.85, lid_r=0.85)).wait(0.6)
+marks["tears3"] = (SING + 1.0, SING + 4.6)
+bowly.pose(0.3, arms="hold").wait(3.2).pose(0.3, arms="down")        # (a hand on his heart, again)
 # ---- the candles (and Biscuit, behind his back, at the cream)
 CANDLES = beats["...the candles (and a lick of the cream)"] = bowly.t + 0.2
 bowly.set(facing=-1)
@@ -1105,6 +1139,9 @@ for k in range(3):
         spray(SPLAT, 0.8, TABLE_HOME, float(TABLE_TOP - 60), (-420, 420), (-380, -100), n=26, size=10, seed=88,
               grav=700.0, col=(255, 250, 240))
         bowly.pose(0.2, bend=0.0).face(**F(A.DEADPAN, lid_l=0.5, lid_r=0.5)).wait(1.0)
+        bowly.pose(0.25, arms="sip")                                # (a fingerful of the cream off his nose...)
+        ep.cue(bowly.t, C.boop(300, 240, 0.25), 0.3)
+        bowly.face(**F(A.BLISS, smile=1.0, lid_l=1.0, lid_r=1.0)).wait(0.8).pose(0.2, arms="down")   # (...mm.)
 LAUGH = beats["...everybody laughs (him too)"] = bowly.t
 pidge_laughs(LAUGH - 0.2, 1.6, back=lambda tt: room_right(tt, cut=True))
 later(biscuit, LAUGH).set(wag=1)
@@ -1125,15 +1162,20 @@ later(pidge, G1)
 A.pidge_fly(ep, pidge, 900.0, float(BASE), 0.6, -30)                # (everybody down on the floor -)
 pidge.set(facing=-1)
 chick_move(G1 + 0.1, 0.6, (SHADE[0] + 22.0, SHADE[1]), (950.0, float(BASE)), "fly", h=-30.0, where_="living")
-later(biscuit, G1 + 0.4)
-bowly.walk(430.0, speed=190, arms="hold")                           # (- round they go: him, Biscuit, Pidge, the chick)
-trot(biscuit, 300.0, speed=180)
+for k in range(4):                                                  # (a wiggle to the music, first)
+    bowly.pose(0.2, "inout", lean=8.0, sy=0.97).pose(0.2, "inout", lean=-8.0, sy=1.0)
+bowly.pose(0.15, lean=0.0)
+MARCH = bowly.t
+later(biscuit, MARCH + 0.3)
+bowly.walk(430.0, speed=150, arms="hold")                           # (- round they go: him, Biscuit, Pidge, the chick)
+trot(biscuit, 300.0, speed=150)
 cx_ = 950.0
-for k in range(4):                                                  # (Pidge and the chick hop along behind)
-    pidge.arc(0.55, pidge.st["x"] - 85.0, float(BASE), -30)
-    chick_move(G1 + 0.8 + 0.55 * k, 0.55, (cx_, float(BASE)), (cx_ - 72.0, float(BASE)), "fly", h=-24.0,
+later(pidge, MARCH + 0.2)
+for k in range(5):                                                  # (Pidge and the chick hop along behind)
+    pidge.arc(0.6, pidge.st["x"] - 70.0, float(BASE), -30)
+    chick_move(MARCH + 0.4 + 0.6 * k, 0.6, (cx_, float(BASE)), (cx_ - 60.0, float(BASE)), "fly", h=-24.0,
                where_="living")
-    cx_ -= 72.0
+    cx_ -= 60.0
 STOP2 = max(bowly.t, biscuit.t, pidge.t)
 galops.append((G1 + 0.2, STOP2))
 later(bowly, STOP2).set(facing=1).pose(0.15, arms="reach")          # (click: the music stops -)
@@ -1200,6 +1242,21 @@ marks["tears2"] = (bowly.t, bowly.t + 2.4)
 bowly.wait(1.2)
 A.into_pocket(ep, bowly)                                            # (into his pocket. Next to his heart.)
 chick_move(bowly.t, 0.8, (840.0, 420.0), (560.0, float(BASE + 52 - 260)), "fly", h=-30.0, where_="living")
+# ---- the chick shows off: it can FLY now (Moving Day)
+LOOPS = beats["...the chick shows off (it can FLY)"] = bowly.t + 1.0
+pts_ = [(560.0, float(BASE + 52 - 260)), (900.0, 200.0), (1200.0, 340.0), (760.0, 160.0),
+        (560.0, float(BASE + 52 - 260))]
+for k in range(4):                                                  # (round the room: up, over, round, home)
+    chick_move(LOOPS + 0.9 * k, 0.9, pts_[k], pts_[k + 1], "fly", h=-80.0, where_="living")
+ep.cue(LOOPS, C.slide_whistle(800, 1600, 1.8), 0.3)
+ep.cue(LOOPS + 1.8, C.slide_whistle(1600, 900, 1.8), 0.3)
+ep.cue(LOOPS + 3.7, C.coo(2), 0.4)                                  # (Mum: proud)
+room_wide(LOOPS, cut=False, ease_s=0.6)
+later(bowly, LOOPS).face(**F(A.BLISS, smile=1.0, lx=8, ly=-8)).wait(1.2)
+bowly.face(**F(A.BLISS, smile=1.0, lx=-8, ly=-10)).wait(1.2).face(**F(A.BLISS, smile=1.0, ly=-4)).wait(1.4)
+for k in range(3):                                                  # (applause)
+    ep.cue(bowly.t + 0.05, "tap.wav", 0.35)
+    bowly.pose(0.12, arms="hold").pose(0.12, arms="carry")
 # ---- Pidge's: THE BOWLER
 HAT = beats["...Pidge's: THE BOWLER (from the nest)"] = bowly.t + 0.4
 later(pidge, HAT).set(fly=0)
@@ -1230,8 +1287,10 @@ marks["bowler_carry"] = (BACK, ON_HEAD)
 later(bowly, ON_HEAD).set(hat="on")                                 # (- on. Home at last.)
 ep.cue(ON_HEAD, C.ta_da(), 0.45)
 ep.cue(ON_HEAD + 0.2, C.xylo_run(["C5", "E5", "G5", "C6", "E6"], step=0.08), 0.45)
-bowly.face(**F(A.BLISS, smile=1.0, lid_l=0.9, lid_r=0.9)).wait(1.6)
-react(ON_HEAD + 0.3, bowly, 2.0, zoom=2.0, dy=-170.0, back=lambda tt: room_right(tt, cut=True))
+bowly.face(**F(A.BLISS, smile=1.0, lid_l=0.9, lid_r=0.9)).wait(1.2)
+bowly.pose(0.3, arms="tip").pose(0.2, hat_lift=5.0).pose(0.2, hat_lift=0.0)   # (a wiggle: just so)
+bowly.pose(0.3, arms="carry").wait(0.8)
+react(ON_HEAD + 0.3, bowly, 2.8, zoom=2.0, dy=-170.0, back=lambda tt: room_right(tt, cut=True))
 waltzes.append((ON_HEAD, ON_HEAD + 6.0))
 A.pidge_fly(ep, pidge, SHADE[0] - 14.0, SHADE[1], 0.9, -40)        # (back up on the lamp shade, both)
 pidge.set(fly=0, facing=-1)
@@ -1245,7 +1304,9 @@ marks["chick_cosy"] = bowly.t                                       # (...on it 
 bowly.set(prop="").pose(0.3, arms="down")
 ep.cue(marks["chick_cosy"], C.tweet(3), 0.4)
 ep.cue(marks["chick_cosy"] + 0.3, C.coo(2), 0.35)
-bowly.face(**F(A.BLISS, smile=1.0)).wait(0.9)
+marks["chick_tip"].append((marks["chick_cosy"] + 0.6, marks["chick_cosy"] + 1.2))   # (a peek out from under it)
+chick_laughs(marks["chick_cosy"] + 1.3, 1.0)
+bowly.face(**F(A.BLISS, smile=1.0)).wait(2.2)
 # ---- a hug
 HUG = beats["...a hug"] = bowly.t + 0.2
 later(biscuit, HUG).set(carry="")
@@ -1257,7 +1318,7 @@ ep.cue(bowly.t, C.boop(400, 500, 0.4), 0.3)
 later(pidge, bowly.t - 0.2)
 A.pidge_fly(ep, pidge, bowly.st["x"] - 6.0, float(BASE - 330), 0.7, -30)   # (Pidge: onto his bowler)
 pidge.set(facing=1)
-bowly.face(**F(A.BLISS, smile=1.0, lid_l=1.0, lid_r=1.0)).wait(2.0)
+bowly.face(**F(A.BLISS, smile=1.0, lid_l=1.0, lid_r=1.0)).wait(2.6)
 waltzes.append((HUG, bowly.t + 1.0))
 # ---- a photo (on a timer)
 PHOTO = beats["the photo (on a timer)"] = bowly.t + 0.2
@@ -1686,7 +1747,18 @@ class Scene:
                 p.line([(ce[1] + (30 + 50 * k) * math.cos(ang), 60 + (30 + 50 * k) * math.sin(ang)),
                         (ce[1] + (60 + 90 * k) * math.cos(ang), 60 + (60 + 90 * k) * math.sin(ang))], w=5,
                        fill=(250, 214, 80))
-        for tm in (marks["tears"], marks["tears2"]):                         # (happy tears)
+        cs_ = marks["cupcake_seat"]
+        if cs_ and cs_[0] <= t < (cs_[1] if cs_[1] is not None else 1e9):    # (his cupcake, on the seat beside him)
+            R.PROPS["cupcake_candle"](p, JOIN_X + 84.0, SEAT_LOW - 30.0, 1, t)
+        sb = marks["sad_blow"]
+        if sb and sb[0] <= t < sb[1] and bs["visible"]:                      # (pfweee: half out - and a droop)
+            fc = 1 if bs["facing"] >= 0 else -1
+            mx, my = mouth(bs)
+            e = math.sin(math.pi * min(1.0, (t - sb[0]) / (sb[1] - sb[0]) * 1.6))
+            ln = 14 + 34 * e
+            p.line([(mx + 16 * fc, my), (mx + (16 + ln * 0.6) * fc, my + 4), (mx + (16 + ln) * fc, my + 30 * e)],
+                   w=9, fill=(66, 130, 200))
+        for tm in (marks["tears"], marks["tears2"], marks["tears3"]):        # (happy tears)
             if tm and tm[0] <= t < tm[1] and bs["visible"]:
                 for ex, ey in eyes(bs):
                     k = ((t - tm[0]) * 1.3) % 1.0
@@ -1711,7 +1783,17 @@ class Scene:
         cc = marks["cake_carried"]
         if cc and cc[0] <= t < (cc[1] if cc[1] is not None else 1e9) and bs["visible"]:   # (in his hands)
             hx2, hy2 = hand(bs, t)
-            R.PROPS["cake"](p, hx2 - 10 * (1 if bs["facing"] >= 0 else -1), hy2 + 6, 1, t)
+            cw_ = marks["cake_wobble"]
+            wob = 0.0
+            if cw_ and cw_[0] <= t < cw_[1]:                                 # (wobble... wobble...)
+                u = (t - cw_[0]) / (cw_[1] - cw_[0])
+                wob = 14.0 * (1 - u) * math.sin(u * 18)
+            cx2 = hx2 - 10 * (1 if bs["facing"] >= 0 else -1)
+            if abs(wob) > 0.5:
+                p.rotate(cx2, hy2 + 6, wob)
+            R.PROPS["cake"](p, cx2, hy2 + 6, 1, t)
+            if abs(wob) > 0.5:
+                p.rotate(0, 0, 0)
         bc = marks["bowler_carry"]
         if bc and bc[0] <= t < bc[1]:                                        # (the bowler, in Pidge's feet - the chick
             ps = pidge.state_at(t)                                           #  holding the other side of the brim)
