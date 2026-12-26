@@ -90,8 +90,13 @@ that used to live in a single session. Times for the owner: **Pakistan time (PKT
   push is `pose(..., legs="walk", phase=+...)` (phase grows when walking forwards).
 - `paint_living_room(table=False, sofa=False)` for an episode that moves them: draw your own (E7/E9 do).
 
-## Queue (as of 2026-12-26, ~4:25 am PKT)
+## Queue (as of 2026-12-26, ~6:05 am PKT)
 - (A pause on 23-26 Dec moved the daily slots: E8 26 Dec, E9 27 Dec, E10 28 Dec - 9:00 pm PKT each.)
+- **E9 "Moving Day"** - 5:04, scheduled Sun 27 Dec 9:00 pm PKT (https://youtu.be/lN7hCysgRFQ), render 51871791302,
+  thumbnail A "PIVOT!", 19 chapters, 10 languages, 7 Shorts (Shorts run 51873137934). Title "Sofa Won't Fit Through
+  the Door: Moving Day Fail | Funny Cartoon | Mr. Bowly Ep 9" (searched: "sofa won't fit through door", "moving sofa
+  fail", "moving couch through door", "funny moving day animation"). The chick FLIES for the first time at the end
+  (set-up for E10). Engine: `paint_living_room(sofa=False)`; see Gotchas above.
 - **E8 "Painting the Fence"** - 5:02, scheduled Sat 26 Dec 9:00 pm PKT (https://youtu.be/A3J5NF0J4RQ), 7 Shorts.
   Engine bits it added: `paint_home(fence=False)` + `S.FENCE_*`, Pidge `robin=1`, Biscuit `redtail=1`.
 - **E6 "Hat Thief"** - public since Tue 22 Dec 9:00 pm PKT (https://youtu.be/wDxbOVE3iKE). Done.
@@ -99,7 +104,6 @@ that used to live in a single session. Times for the owner: **Pakistan time (PKT
   title "Changing a Light Bulb Goes Wrong | Funny Cartoon | Mr. Bowly Ep 7" (searched: "changing a light bulb",
   "changing a lightbulb on a tower", "light bulb cartoon", "power outage cartoon"), 10 translations, 7 Shorts;
   publishes **Wed 23 Dec 9 pm PKT**.
-- **E9 "Moving Day"** - Sun 27 Dec 9 pm PKT. Moving a sofa/piano through the door, stairs, the bus.
 - **E10 "Bowly's Birthday" (finale)** - Mon 28 Dec 9 pm PKT. Everything goes wrong at his party; topper: Pidge (and
   the chick, now flying) give him back his BOWLER from the nest - the tea cosy goes to the chick. Season compilation
   later (render all 10 into one long video).
