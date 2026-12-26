@@ -354,7 +354,7 @@ marks = dict(loc=[], sprays=[], flyers=[], inserts=[], chick=[(0.0, "window")], 
              candles=[], cream=None, toots=[], bowler_carry=None, chick_cosy=None, chick_tip=[], hall_shapes=[],
              pidge_balloons=[], window_open=None, tv=[(0.0, "off")], crumbs=None, snowcap=None, peel2_gone=None,
              bag_table=None, bag_table_end=None, chick_card=None, tears=None, tears2=None, ceiling_pop=None,
-             camera_set=None, flash=None, photo=None, cupcake_seat=None, sad_blow=None, cake_wobble=None,
+             camera_set=None, flash=[], photo=[], cupcake_seat=None, sad_blow=None, cake_wobble=None,
              tears3=None, bisc_door=None)
 
 
@@ -1358,23 +1358,38 @@ bowly.set(facing=1).pose(0.3, arms="reach")                         # (...on the
 marks["camera_set"] = bowly.t
 bowly.set(prop="").pose(0.15, arms="hold").pose(0.15, arms="reach")   # (...click: the timer -)
 ep.cue(bowly.t, "click-soft.wav", 0.5)
-ep.cue(bowly.t + 0.1, C.tick_tock(6, 0.3), 0.35)
+ep.cue(bowly.t + 0.1, C.tick_tock(2, 0.2), 0.35)
 RUN = bowly.t
-bowly.walk(GROUP_X, speed=320, arms="swing", rate=20)               # (- and back, quick -)
-bowly.set(facing=1)
 later(biscuit, RUN + 0.2).set(wag=1)
 BISC_X = biscuit.st["x"]
-later(pidge, RUN + 0.4)
+bowly.walk(1090.0, speed=320, arms="swing", rate=20)                # (- and back, quick - not quick enough:)
+SNAP1 = bowly.t
+bowly.set(legs="walk", phase=1.6, arms="swing", lean=12.0).face(**F(A.ALARM, eye=1.5))   # (FLASH: him, mid-dash;
+marks["flash"].append(SNAP1)                                        #  Pidge still on the TV, nobody ready)
+ep.cue(SNAP1, "click-sharp.wav", 0.8)
+marks["photo"].append((SNAP1 + 0.15, SNAP1 + 1.8))
+silences.append((SNAP1, SNAP1 + 1.8))
+bowly.wait(1.8)
+bowly.set(legs="stand", lean=0.0, arms="down").face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(0.9)   # (...hm.)
+ep.cue(bowly.t - 0.7, C.sad_trombone(), 0.25)
+bowly.walk(CAM_X - 100.0, speed=200)                                # (back to the camera. Again. LONGER, this time -)
+bowly.set(facing=1).pose(0.2, arms="reach").pose(0.15, arms="hold").pose(0.15, arms="reach")
+ep.cue(bowly.t, "click-soft.wav", 0.5)
+ep.cue(bowly.t + 0.1, C.tick_tock(6, 0.3), 0.35)
+RUN2 = bowly.t
+bowly.walk(GROUP_X, speed=360, arms="swing", rate=22)               # (- and RUN -)
+bowly.set(facing=1)
+later(pidge, RUN2 + 0.1)
 A.pidge_fly(ep, pidge, GROUP_X - 4.0, float(BASE - 358), 1.0, -40)  # (- Pidge on his bowler -)
 pidge.set(facing=1)
-chick_move(RUN + 0.5, 0.8, (SHADE[0] + 22.0, SHADE[1]), (BISC_X + 22.0, float(BASE - 98)), "fly", h=-30.0,
+chick_move(RUN2 + 0.3, 0.8, (SHADE[0] + 22.0, SHADE[1]), (BISC_X + 22.0, float(BASE - 98)), "fly", h=-30.0,
            where_="living")                                         # (- the chick on Biscuit's head)
-SNAP_T = max(bowly.t, RUN + 1.8) + 0.5
+SNAP_T = max(bowly.t, RUN2 + 1.6) + 0.5
 later(bowly, SNAP_T - 0.5).face(**F(A.BLISS, smile=1.0)).pose(0.3, arms="balance")   # (everybody: SMILE -)
-marks["flash"] = SNAP_T
+marks["flash"].append(SNAP_T)
 ep.cue(SNAP_T, "click-sharp.wav", 0.8)
 ep.cue(SNAP_T + 0.05, C.cymbal(1.0), 0.3)
-marks["photo"] = (SNAP_T + 0.15, SNAP_T + 3.6)                       # (the photo: 28 December)
+marks["photo"].append((SNAP_T + 0.15, SNAP_T + 3.6))                 # (the photo: 28 December - all of them)
 silences.append((SNAP_T, SNAP_T + 3.6))
 bowly.wait(3.6)
 later(biscuit, SNAP_T + 3.0)
@@ -1975,12 +1990,11 @@ class Scene:
 
     def photo(self, out, t):
         """The photo on the timer: a white flash, then the picture, framed, with the date."""
-        fl = marks["flash"]
-        if fl is not None and fl <= t < fl + 0.35:
-            k = (t - fl) / 0.35
-            out.paste(Image.blend(out, Image.new("RGB", out.size, (255, 255, 255)), 0.95 * (1 - k)))
-        ph = marks["photo"]
-        if ph and ph[0] <= t < ph[1]:
+        for fl in marks["flash"]:
+            if fl <= t < fl + 0.35:
+                k = (t - fl) / 0.35
+                out.paste(Image.blend(out, Image.new("RGB", out.size, (255, 255, 255)), 0.95 * (1 - k)))
+        if any(p0 <= t < p1 for p0, p1 in marks["photo"]):
             W, H = out.size
             d = ImageDraw.Draw(out)
             b = int(26 * W / 1280)
