@@ -479,7 +479,7 @@ ep.cue(SPRING, C.boing(0.7, 160), 0.7)
 ep.cue(SPRING, C.slide_whistle(400, 1300, 0.4, vibrato=False), 0.35)
 mx_, my_ = hand(bowly.state_at(SPRING), SPRING)
 later(bowly, SPRING).set(prop="").face(**F(A.ALARM, eye=1.4))
-bowly.arc(0.75, OLD_X + 90.0, float(BASE), -320, legs="stand", arms="up")   # (- BOING: up he goes, down on his feet)
+bowly.arc(0.75, OLD_X + 90.0, float(BASE), -240, legs="stand", arms="up")   # (- BOING: up he goes, down on his feet)
 ep.cue(bowly.t, "dry-thud.wav", 0.4)
 bowly.pose(0.2, "out", arms="down")
 fly(SPRING, 0.8, (mx_, my_), (TABLE_HOME + 24.0, TABLE_TOP - 4.0), "mug", h=-260, spin=360)
@@ -574,13 +574,16 @@ FAREWELL = bowly.t + 0.3                                            # (from the 
 marks["curb_boing"] = FAREWELL                                      #  says goodbye)
 ep.cue(FAREWELL, C.boing(0.5, 180), 0.55)
 later(bowly, FAREWELL + 0.25).face(**F(A.DEADPAN, lid_l=0.5, lid_r=0.5, lx=8)).wait(1.1)
+garden_wide(bowly.t + 0.2, cut=False)
+bowly.walk(700.0, speed=150)                                        # (back up the path...)
 # ---- meanwhile, on the lamp post: the chick's flying lesson
-LESSON1 = beats["the chick's flying lesson (plop)"] = bowly.t + 0.2
-ep.shot(LESSON1, "hold", cut=True, cx=LAMP_X, cy=480.0, zoom=1.7)
+LESSON1 = beats["the chick's flying lesson (plop)"] = bowly.t - 0.6
+ep.shot(LESSON1, "hold", cut=True, cx=LAMP_X, cy=440.0, zoom=2.0)
 SNOW1 = (LAMP_X + 70.0, float(BASE))
 t_ = chick_move(LESSON1 + 0.4, 1.0, CHICK_LAMP, CHICK_LAMP, "flap")        # (flap flap flap flap...)
 ep.cue(LESSON1 + 0.4, C.tweet(3), 0.35)
 t_ = chick_move(t_ + 0.1, 0.75, CHICK_LAMP, SNOW1, "fall", h=-40.0)      # (...and off. Down. PLOP.)
+ep.shot(t_ - 0.3, "hold", cut=True, cx=LAMP_X, cy=560.0, zoom=2.0)
 ep.cue(t_ - 0.7, C.slide_whistle(1500, 500, 0.65, vibrato=False), 0.35)
 ep.cue(t_, C.poof(), 0.45)
 spray(t_, 0.6, SNOW1[0], SNOW1[1] - 6, (-130, 130), (-200, -60), n=10, size=6, seed=41)
@@ -597,7 +600,6 @@ garden_wide(pidge.t + 0.6)
 later(bowly, pidge.t + 0.4)
 
 # ================================================================== ACT 2 - the van: SOFA SALE (over the fence)
-bowly.walk(700.0, speed=150)                                        # (back up the path...)
 VAN = beats["the van: SOFA SALE"] = bowly.t
 ep.cue(VAN, C.honk(), 0.6)                                          # (- BEEP BEEP)
 ep.cue(VAN + 0.4, C.honk(), 0.6)
@@ -615,7 +617,7 @@ spray(LAND, 0.8, NEW_LAND, float(BASE - 10), (-300, 300), (-260, -80), n=16, siz
 later(bowly, LAND - 0.6).face(**F(A.ALARM, eye=1.4, lx=8)).wait(1.0)
 react(LAND + 0.4, bowly, 1.5, zoom=1.8, dy=-150.0, back=garden_wide)
 bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(0.8)
-later(bowly, STOP + 3.4).face(**F(A.CONTENT, lx=10, smile=0.4))     # (off goes the van: a polite tip of the
+later(bowly, LAND + 2.0).face(**F(A.CONTENT, lx=10, smile=0.4))     # (off goes the van: a polite tip of the
 A.tip_hat(ep, bowly)                                                #  tea cosy - thank you)
 bowly.wait(0.3)
 GOAL = beats["...and in it goes (?)"] = bowly.t
@@ -710,7 +712,7 @@ d_ = (FX + 46.0 - (FX - 260.0)) / 70.0
 biscuit.pose(d_, "linear", x=FX - 260.0, shown=306.0, run=biscuit.st["run"] + d_ * 14)
 trot(biscuit, sofa_mid - 120.0, speed=150)                          # (...under the sofa...)
 LIFT = biscuit.t
-later(new, LIFT).pose(0.4, "out", y=float(BASE - 40))               # (...and UP it goes, on his back)
+later(new, LIFT).pose(0.4, "out", y=float(BASE - 66))               # (...and UP it goes, on his back)
 ep.cue(LIFT, C.boing(0.3, 400), 0.4)
 later(bowly, LIFT).face(**F(A.BLISS, smile=0.9)).wait(0.6)
 TROLLEY = LIFT + 0.6
@@ -739,7 +741,7 @@ ep.cue(RIDE_T, C.galop(d_), 0.4)
 galops.append((TROLLEY, RIDE_T + d_))
 DROP = RIDE_T + d_
 later(pidge, DROP - 1.3)
-A.pidge_fly(ep, pidge, END3 - 90.0, float(BASE - 300), 1.0, -60)    # (Pidge drops in, onto the back of it -)
+A.pidge_fly(ep, pidge, END3 - 90.0, float(BASE - 326), 1.0, -60)    # (Pidge drops in, onto the back of it -)
 pidge.set(facing=-1)
 later(biscuit, DROP - 0.2).set(wag=1)                               # (- Biscuit's seen her -)
 ep.cue(DROP - 0.2, C.yip(2), 0.45)
@@ -839,7 +841,7 @@ new.pose(0.3, "out", x=cx_door + 130.0)
 bowly.set(legs="stand", phase=0.0).pose(0.3, "out", x=cx_door + 130.0 + 125.0 + GAP + 30.0)
 bowly.face(**F(A.ANNOYED)).wait(0.5)
 # ---- the window, then? (no)
-WIN = beats["...the window? (no)"] = bowly.t + 0.1
+WIN = beats["...the window? (no.)"] = bowly.t + 0.1
 bowly.face(**F(A.CONTENT, lx=-10, ly=-4)).wait(0.4)
 ep.shot(WIN + 0.4, "hold", cut=True, cx=150.0, cy=470.0, zoom=2.4)     # (the front window: even smaller)
 ep.cue(WIN + 0.6, C.boop(520, 300, 0.3), 0.3)
@@ -1054,6 +1056,7 @@ later(biscuit, STK).set(visible=1, x=FX + 46.0, facing=-1, shown=0.0, run=0.0, c
 ep.cue(STK, C.sniff(3), 0.4)
 d_ = 1.8
 biscuit.pose(d_, "linear", x=FX - 260.0, shown=306.0, run=biscuit.st["run"] + d_ * 14)
+wide(STK + 1.0, cut=False, cx=960.0, cy=500.0, zoom=1.45, ease_s=1.4)   # (closer: the dog, the stick, the fence)
 trot(biscuit, LEG3 + 60.0, speed=240)                               # (...a stick!)
 biscuit.pose(0.25, sniff=1.0).set(carry="leg_up", wag=1).pose(0.2, sniff=0.0)
 marks["leg_taken"] = biscuit.t - 0.2
@@ -1247,6 +1250,7 @@ later(bowly, HORN).face(**F(A.ALARM, eye=1.3, lx=8)).wait(1.0)
 VAN2 = HORN + 1.2
 loc(VAN2, "home")
 garden_wide(VAN2)
+later(bowly, VAN2).set(visible=0)                                   # (he's indoors: not drawn out here)
 later(pidge, VAN2).set(x=LAMP_X, y=PERCH_Y, facing=-1)
 chick_at(VAN2, "lamp")
 marks["van"].append((VAN2 - 2.0, VAN2, VAN2 + 4.0, "BUY ONE GET ONE FREE!"))
@@ -1271,7 +1275,7 @@ loc(INSIDE3, "living")
 room_wide(INSIDE3)
 later(pidge, INSIDE3).set(x=SILL_IN[0], y=SILL_IN[1], facing=-1)
 chick_at(INSIDE3, "window")
-later(bowly, INSIDE3).face(**F(A.DEADPAN, lid_l=0.7, lid_r=0.7)).wait(1.6)   # (he heard it land.)
+later(bowly, INSIDE3).set(visible=1).face(**F(A.DEADPAN, lid_l=0.7, lid_r=0.7)).wait(1.6)   # (he heard it land.)
 FAINT = beats["...he faints (the tape gives)"] = bowly.t
 ep.cue(FAINT, C.slide_whistle(900, 200, 0.8), 0.4)
 mx_, my_ = hand(bowly.state_at(FAINT), FAINT)
@@ -1292,6 +1296,7 @@ pidge_laughs(max(bowly.t - 0.6, MUG_BACK + 0.4), 1.8, back=room_wide)
 # ---- and the free one? Biscuit's.
 TAG = beats["...and the free one? (Biscuit's)"] = max(bowly.t, pidge.t) + 0.4
 loc(TAG, "home")
+later(bowly, TAG).set(visible=0)                                    # (he's still on his living room floor)
 ep.shot(TAG, "hold", cut=True, cx=1080.0, cy=460.0, zoom=1.45)
 later(pidge, TAG).set(x=LAMP_X, y=PERCH_Y, facing=-1, laugh=0, fly=0)
 chick_at(TAG, "lamp")
@@ -1375,7 +1380,7 @@ class Scene:
         for t0, stop, go, words in marks["van"]:
             if t < t0:
                 continue
-            l0, l1 = 1700.0, GATE_X - 80.0
+            l0, l1 = 1700.0, 1000.0                                          # (it stops with its sign in view)
             if t < stop:
                 L = l0 - (l0 - l1) * ease((t - t0) / max(0.01, stop - t0), "out")
             elif t < go:
@@ -1453,8 +1458,8 @@ class Scene:
         if ls and t >= ls[0]:                                                # (the sofa's legs, in the snow at his feet -
             taken = marks["leg_taken"]                                       #  until Biscuit takes one)
             for k in range(3 if taken is None or t < taken else 2):
-                lx = ls[1] - 50 + 50 * k
-                p.rect((lx - 7, BASE - 34 + 6 * k, lx + 7, BASE + 2), (90, 64, 46), r=3, w=0)
+                lx = ls[1] - 50 + 50 * k                                     # (lying in the snow)
+                p.rect((lx - 26, BASE - 12 + 4 * k, lx + 26, BASE + 1 + 4 * k), (90, 64, 46), r=4, w=0)
         fl = marks["fluff"]
         if fl and t >= fl[0]:                                                # (sawdust and stuffing)
             rnd = random.Random(3)
@@ -1566,6 +1571,13 @@ class Scene:
                             fill=tuple(int(v * 0.86) for v in NEW_COL))
         d.rounded_rectangle((bx - 270 * s, by - 100 * s, bx - 130 * s, by - 20 * s), radius=int(14 * s),
                             fill=NEW_COL)
+        for k in range(3):                                                   # (its cushions, its legs)
+            cx = bx - 60 * s + 105 * s * k
+            d.rounded_rectangle((cx - 42 * s, by - 140 * s, cx + 42 * s, by - 86 * s), radius=int(12 * s),
+                                fill=(238, 198, 90))
+        for lx in (bx - 262 * s, bx - 140 * s, bx + 250 * s):
+            d.rectangle((lx, by - 20 * s, lx + 12 * s, by + 8 * s), fill=(90, 64, 46))
+        d.text((W / 2, by + 60 * s), "BIG. COMFY. HALF PRICE.", font=self.font_ad2, fill=(60, 60, 70), anchor="mm")
 
     def overlay(self, out, t):
         d = ImageDraw.Draw(out)
