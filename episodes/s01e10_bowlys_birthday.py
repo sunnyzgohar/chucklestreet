@@ -266,7 +266,8 @@ for _name, _fn in (("party_hat", _party_hat), ("envelope", _envelope), ("balloon
                    ("bone", _bone), ("present", _present), ("bunting_roll", _bunting_roll), ("blower", _blower),
                    ("cosy_hand", _cosy_hand), ("crumbs", _crumbs), ("dog_biscuit", _dog_biscuit), ("remote", _remote),
                    ("candle_bag", _candle_bag), ("camera", _camera), ("card", _card), ("parcel3", _parcel(56.0)),
-                   ("parcel2", _parcel(40.0)), ("parcel1", _parcel(26.0)), ("sweet", _sweet)):
+                   ("parcel2", _parcel(40.0)), ("parcel1", _parcel(26.0)), ("parcel0", _parcel(16.0)),
+                   ("sweet", _sweet)):
     R.PROPS[_name] = _fn
 
 
@@ -622,7 +623,7 @@ bowly.set(facing=1)
 bowly.arc(0.35, S.STEP_X, float(BASE), -16, legs="sit")             # (down on the step, chin up)
 bowly.face(**F(A.CONTENT, smile=0.4, lx=8)).wait(0.6)
 SNOW0 = bowly.t
-for k in range(3):                                                  # (left... right... nobody. The snow piles up.)
+for k in range(4):                                                  # (left... right... nobody. The snow piles up.)
     ep.cue(bowly.t, C.tick_tock(2, 0.45), 0.3)
     bowly.face(**F(A.CONTENT, smile=0.2 - 0.25 * k, lx=(8 if k % 2 == 0 else -8))).wait(1.3)
 bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(0.7)
@@ -797,7 +798,7 @@ A.into_pocket(ep, bowly)                                            # (the remot
 # ---- pass the parcel (for one)
 PARCEL = beats["...pass the parcel (for one)"] = bowly.t + 0.2
 A.from_pocket(ep, bowly, "parcel3", arms="carry")                   # (a parcel - he wrapped it himself, last night)
-for nxt in ("parcel2", "parcel1", "sweet"):
+for nxt in ("parcel2", "parcel1", "parcel0", "sweet"):
     PT = bowly.t
     galops.append((PT, PT + 1.8))
     for k in range(3):                                              # (pass... pass... pass - one hand, the other)
@@ -842,7 +843,7 @@ SOLD = beats["...the bakery: SOLD OUT"] = bowly.t + 0.2
 bowly.walk(1300.0, speed=160)
 bowly.set(facing=-1).face(**F(A.BLISS, smile=0.8)).pose(0.4, "out", lean=10.0)   # (nose to the window -)
 WIN2 = bowly.t
-bowly.wait(0.5).face(**F(A.ALARM, eye=1.4)).wait(0.7)               # (- SOLD OUT. Not a crumb.)
+bowly.wait(0.5).face(**F(A.ALARM, eye=1.4)).wait(1.2)               # (- SOLD OUT. Not a crumb.)
 ep.cue(WIN2 + 0.5, C.sad_trombone(), 0.3)
 OUTB = WIN2 + 0.9
 BAKERY_DOOR.set(OUTB, 1.0, 0.4)
@@ -981,6 +982,16 @@ bowly.face(**F(A.ALARM, eye=1.3)).wait(0.6)
 for k in range(2):                                                  # (his eyes: left... right...)
     bowly.face(**F(A.ALARM, eye=1.3, lx=(-12 if k == 0 else 12))).wait(0.6)
 ep.cue(bowly.t - 0.8, C.boop(300, 200, 0.4), 0.3)
+bowly.arc(0.35, JOIN_X - 20.0, float(BASE), -20, legs="stand")     # (up - feeling his way to the light switch -)
+bowly.walk(SWITCH[0] + 105.0, speed=80)
+bowly.set(facing=-1).pose(0.25, arms="reach")
+for k in range(3):                                                  # (click. click. CLICK. Nothing.)
+    ep.cue(bowly.t + 0.05, "click-sharp.wav", 0.5)
+    bowly.pose(0.15, arms="hold").pose(0.15, arms="reach")
+bowly.pose(0.2, arms="down").face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(0.7)
+bowly.walk(JOIN_X + 10.0, speed=90)                                 # (back to the sofa, in the dark. Sit.)
+bowly.set(facing=1).arc(0.35, JOIN_X, SEAT_LOW - 2.0, -20, legs="sit")
+bowly.face(**F(A.ALARM, eye=1.3)).wait(0.4)
 # ---- the door opens on the hall light: three shapes slip in
 SNEAK = beats["...the door: three shapes slip in"] = bowly.t + 0.2
 LIVING_DOOR.set(SNEAK, 1.0, 0.45)
@@ -1038,8 +1049,10 @@ bowly.set(legs="sit").face(**F(A.BLISS, smile=1.0, eye=1.2)).wait(1.4)   # (...t
 waltzes.append((ON + 1.2, ON + 4.0))
 react(ON + 1.4, bowly, 2.4, zoom=1.8, dy=-140.0, back=lambda tt: room_wide(tt, cut=True))
 ep.cue(ON + 1.5, C.xylo_run(["C6", "E6", "G6", "C7"], step=0.07), 0.35)
-marks["tears"] = (bowly.t - 0.4, bowly.t + 2.6)                     # (happy tears)
+marks["tears"] = (bowly.t - 0.4, bowly.t + 4.2)                     # (happy tears)
 bowly.pose(0.3, arms="hold").face(**F(A.BLISS, smile=1.0, lid_l=0.85, lid_r=0.85)).wait(1.4)   # (hand on heart)
+bowly.face(**F(A.BLISS, smile=1.0, lx=-10, ly=-8)).wait(0.8)        # (...the bunting... the banner...)
+bowly.face(**F(A.BLISS, smile=1.0, lx=10, ly=-8)).wait(0.8)          # (...the balloons...)
 bowly.pose(0.2, arms="down").wait(0.3)
 # ---- Pidge: the balloon on the ceiling (POP)
 CPOP = beats["...Pidge pops the ceiling balloon"] = bowly.t + 0.2
@@ -1349,9 +1362,9 @@ later(bowly, SNAP_T - 0.5).face(**F(A.BLISS, smile=1.0)).pose(0.3, arms="balance
 marks["flash"] = SNAP_T
 ep.cue(SNAP_T, "click-sharp.wav", 0.8)
 ep.cue(SNAP_T + 0.05, C.cymbal(1.0), 0.3)
-marks["photo"] = (SNAP_T + 0.15, SNAP_T + 3.0)                       # (the photo: 28 December)
-silences.append((SNAP_T, SNAP_T + 3.0))
-bowly.wait(3.0)
+marks["photo"] = (SNAP_T + 0.15, SNAP_T + 3.6)                       # (the photo: 28 December)
+silences.append((SNAP_T, SNAP_T + 3.6))
+bowly.wait(3.6)
 later(biscuit, SNAP_T + 3.0)
 later(pidge, SNAP_T + 3.0)
 # ---- the tip of the hat - and the tip of the cosy
@@ -1372,7 +1385,7 @@ for k in range(4):
 chick_laughs(CTIP + 0.9, 1.4)
 pidge.set(fly=0)
 END = beats["end card"] = bowly.t + 0.6
-TOTAL = END + 7.0
+TOTAL = END + 8.0
 ep.cue(END, C.xylo_run(["C5", "E5", "G5", "C6", "E6", "G6", "C7"], step=0.08), 0.45)
 ep.cue(END + 0.6, C.ta_da(), 0.45)
 
