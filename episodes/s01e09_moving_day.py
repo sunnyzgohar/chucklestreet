@@ -444,7 +444,7 @@ def heave(a, n=3, note=0.35):
     """Push... push... PUSH (nothing moves)."""
     for k in range(n):
         ep.cue(a.t, C.creak(0.4), note)
-        a.face(**F(A.DETERMINED, eye=1.3, smile=-0.5)).pose(0.35, "inout", lean=-10.0, sy=0.97)
+        a.face(**F(A.DETERMINED, eye=1.3, smile=-0.5)).pose(0.35, "inout", lean=10.0, sy=0.97)   # (into it)
         a.pose(0.25, "inout", lean=0.0, sy=1.0)
     return a
 
@@ -472,7 +472,7 @@ ep.cue(SIT, C.boing(0.25, 260), 0.3)
 bowly.arc(0.4, OLD_X + 60.0, SEAT_Y - 2.0, -30, legs="sit")         # (down onto the sofa...)
 bowly.face(**F(A.BLISS, smile=0.8)).pose(0.3, arms="sip")
 ep.cue(bowly.t, C.boop(300, 240, 0.25), 0.3)
-bowly.wait(0.7)
+bowly.wait(0.5).face(**F(A.BLISS, smile=1.0, lid_l=1.0, lid_r=1.0)).wait(0.7)   # (aaah. Bliss.)
 SPRING = beats["...BOING: a spring"] = bowly.t + 0.1
 later(old, SPRING).set(spring=1)                                    # (up through the seat comes a spring -)
 ep.cue(SPRING, C.boing(0.7, 160), 0.7)
@@ -523,7 +523,7 @@ LIVING_DOOR.set(PIV1, 1.0, 0.4)
 ep.cue(PIV1, C.creak(0.4), 0.35)
 bowly.walk(OLD_PIV + 50.0 + GAP, speed=200, arms="push")
 bowly.set(facing=-1, arms="push")
-bowly.pose(0.2, "out", lean=-10.0).pose(0.3, lean=0.0, arms="down")   # (...one last shove - and it slides on in)
+bowly.pose(0.2, "out", lean=10.0).pose(0.3, lean=0.0, arms="down")   # (...one last shove - and it slides on in)
 later(old, bowly.t - 0.3).pose(0.5, "out", x=LIVING_DOOR.cx)
 IN1 = old.t                                                         # (he stays back: whoever is in a doorway hides
 LIVING_DOOR.inside.append([IN1, IN1 + 0.9])                         #  everything near it)
@@ -620,6 +620,23 @@ bowly.face(**F(A.CONTENT, lx=-8)).wait(0.6).face(**F(A.CONTENT, lx=8)).wait(0.6)
 bowly.face(**F(A.DETERMINED)).wait(0.3)
 
 # ================================================================== ACT 3 - up the path
+PULL = beats["pull it, then (his hands slip)"] = bowly.t + 0.1
+wide(PULL, cut=False, cx=760.0, cy=470.0, zoom=1.35, ease_s=0.9)
+bowly.walk(NEW_LAND - 315.0 - GAP, speed=60)                        # (his hands on its near end...)
+bowly.set(facing=1, arms="push")
+heave(bowly, 2)                                                     # (...pull... PULL...)
+ep.cue(bowly.t, C.slide_whistle(400, 1000, 0.7), 0.3)
+bowly.face(**F(A.DETERMINED, eye=1.4, smile=-0.6)).pose(0.7, "linear", legs="walk", lean=-12.0,
+                                                          phase=bowly.st["phase"] - 26.0)   # (his feet, going nowhere)
+spray(bowly.t - 0.7, 0.7, bowly.st["x"] - 30.0, float(BASE - 4), (-220, -40), (-200, -60), n=10, size=7, seed=9)
+SLIPH = bowly.t                                                     # (...his hands slip off it -)
+ep.cue(SLIPH, C.boing(0.3, 300), 0.4)
+bowly.set(legs="stand", phase=0.0).face(**F(A.ALARM, eye=1.4))
+bowly.arc(0.5, bowly.st["x"] - 90.0, float(BASE), -50, legs="sit", arms="up", lean=0.0)
+ep.cue(bowly.t, C.thwump(), 0.5)                                    # (- THUMP: onto his bottom, in the snow)
+spray(bowly.t, 0.6, bowly.st["x"], float(BASE - 8), (-160, 160), (-200, -60), n=10, size=8, seed=10)
+bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(1.0)
+A.stand_up(ep, bowly)
 PUSH = beats["it won't budge (his feet spin)"] = bowly.t
 right_end = NEW_LAND + (DIMS["new"][0] + DIMS["new"][1]) / 2
 push_shot(PUSH + 0.3)
@@ -628,7 +645,7 @@ bowly.set(facing=-1, arms="push")
 heave(bowly, 3)
 SPIN = bowly.t                                                      # (harder: his feet spin in the snow)
 ep.cue(SPIN, C.slide_whistle(500, 1200, 0.8), 0.35)
-bowly.face(**F(A.DETERMINED, eye=1.4, smile=-0.6)).pose(1.0, "linear", legs="walk", lean=-14.0,
+bowly.face(**F(A.DETERMINED, eye=1.4, smile=-0.6)).pose(1.0, "linear", legs="walk", lean=14.0,
                                                           phase=bowly.st["phase"] + 40.0)
 spray(SPIN, 1.0, bowly.st["x"] + 30.0, float(BASE - 4), (40, 220), (-200, -60), n=12, size=7, seed=8)
 GIVE = bowly.t                                                      # (...then it goes - all at once:)
@@ -640,10 +657,12 @@ ep.cue(FACE, C.thwump(), 0.5)                                        # (face fir
 bowly.pose(0.25, "in", rot=-85.0, y=float(BASE - 60), lift=0.0)     # (flat out on the seat)
 COMFY = beats["...face first: SO comfy (Zzz)"] = bowly.t
 bowly.face(**F(A.BLISS, smile=0.9, lid_l=0.7, lid_r=0.7)).wait(1.0)
-marks["zzz"] = (bowly.t, bowly.t + 2.6)
-waltzes.append((COMFY + 0.6, COMFY + 4.0))
-bowly.face(**F(A.BLISS, smile=0.7, lid_l=1.0, lid_r=1.0)).wait(2.6)   # (...zzz...)
-later(pidge, COMFY + 0.4)
+marks["zzz"] = (bowly.t, bowly.t + 3.0)
+waltzes.append((COMFY + 0.6, COMFY + 4.2))
+ep.cue(COMFY + 1.6, C.deflate(0.9), 0.2)                            # (a snore...)
+ep.cue(COMFY + 2.9, C.deflate(0.9), 0.2)
+bowly.face(**F(A.BLISS, smile=0.7, lid_l=1.0, lid_r=1.0)).wait(3.0)   # (...zzz...)
+later(pidge, COMFY + 1.6)
 s_ = bowly.state_at(COMFY + 2.0)
 hx_, hy_, hr_ = head(s_)
 A.pidge_fly(ep, pidge, hx_ + 20.0, hy_ - 40.0, 1.5, -80)            # (Pidge comes down for a look...)
@@ -781,6 +800,8 @@ BONK2 = bowly.t
 bonk(BONK2, 12)                                                      # (- BONK: face first into his own front door)
 bowly.set(stars=1, legs="sit").pose(0.35, "in", sy=0.9).pose(0.2, sy=1.0)   # (...and down it, onto the step)
 bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(1.1).set(stars=0)
+pidge_laughs(BONK2 + 0.7, 1.6, back=door_shot)
+later(bowly, pidge.t - 0.3)
 A.stand_up(ep, bowly)
 A.into_pocket(ep, bowly)
 bowly.pose(0.22, arms="reach")
@@ -846,7 +867,7 @@ bowly.face(**F(A.SMUG)).wait(0.5)
 PUSH3 = bowly.t
 d_ = 0.5
 later(new, PUSH3).pose(d_, "in", k=0.95, x=END_L + 315.0 * 0.95, y=float(BASE - 8))   # (...and in it goes -)
-bowly.face(**F(A.DETERMINED)).pose(d_, "in", x=bowly.st["x"] - 16.0, lean=-10.0, arms="up")
+bowly.face(**F(A.DETERMINED)).pose(d_, "in", x=bowly.st["x"] - 16.0, lean=10.0, arms="up")
 B3 = bowly.t
 bonk(B3, 12)                                                         # BONK (the top of it: the wall over the door)
 new.pose(0.25, "out", k=1.0, x=X3, y=float(BASE))
@@ -961,8 +982,9 @@ marks["legs_snow"] = (OFFL, bowly.st["x"])                          # (three leg
 ep.cue(OFFL, "drop-item.wav", 0.4)
 ep.cue(OFFL + 0.05, "dry-thud.wav", 0.35)                           # (...clonk: down it drops)
 A.straighten(ep, bowly)
-bowly.face(**F(A.CONTENT, lx=8, ly=6)).wait(0.6)                    # (...a little lower. Exactly as wide.)
-bowly.face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(1.2)
+bowly.set(facing=-1).pose(0.25, arms="reach").face(**F(A.CONTENT, lid_l=0.9, lid_r=0.2, lx=-8)).wait(0.8)   # (thumb
+bowly.set(facing=1).face(**F(A.CONTENT, lid_l=0.2, lid_r=0.9, lx=8)).wait(0.8)   # up: the doorway... the sofa...)
+bowly.pose(0.2, arms="down").face(**F(A.DEADPAN, lid_l=0.55, lid_r=0.55)).wait(1.2)   # (a little lower. Exactly as wide.)
 ep.cue(bowly.t - 0.7, C.sad_trombone(), 0.25)
 # ---- butter (it'll slide in)
 BUTTER = beats["...butter (it'll slide in)"] = bowly.t + 0.2
@@ -1013,6 +1035,8 @@ A.come_out(ep, bowly, HOME_DOOR, t=bowly.t, facing=1, stars=1)
 bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6)).wait(0.6)
 bowly.face(**F(A.DEADPAN, lid_l=0.6, lid_r=0.6, lx=10)).wait(1.1).set(stars=0)   # (...and there it is. Where it was.)
 ep.cue(bowly.t - 0.8, C.sad_trombone(), 0.25)
+pidge_laughs(bowly.t - 0.4, 1.6, back=lambda tt: door_tall(tt, cut=True))
+later(bowly, pidge.t - 0.3)
 # ---- a sit and a think - and Biscuit: a stick! (too tall for the gap under the fence: he chews it in two)
 THINK = beats["...a think (Biscuit: a stick, in two)"] = bowly.t + 0.2
 garden_wide(THINK, cut=False)
@@ -1061,7 +1085,11 @@ bowly.walk(cut_x - 70.0, speed=150, arms="hold")
 bowly.set(facing=1)
 SAWING = bowly.t
 marks["fluff"] = (SAWING + 0.5, cut_x)
-for k in range(6):                                                  # (zzt-zzt-zzt-zzt... RRRIP)
+for k in range(9):                                                  # (zzt-zzt-zzt-zzt... RRRIP)
+    if k == 4:                                                      # (...a breather: phew...)
+        bowly.pose(0.2, bend=0.0).face(**F(A.DEADPAN, lid_l=0.7, lid_r=0.7)).wait(0.3)
+        ep.cue(bowly.t, C.deflate(0.7), 0.3)
+        bowly.wait(0.8).face(**F(A.DETERMINED))
     ep.cue(bowly.t, C.scrape(0.18), 0.4)
     bowly.pose(0.16, "inout", arms="push", bend=18.0).pose(0.16, "inout", arms="hold", bend=10.0)
     spray(bowly.t, 0.5, cut_x, float(BASE - 100), (-120, 120), (-220, -60), n=5, size=6, seed=60 + k,
@@ -1087,14 +1115,17 @@ d_ = 2.0
 LET_GO = cx_door + 130.0                                            # (a last shove from here - he stays well back:
 chaise.pose(d_, "inout", x=LET_GO)                                  #  whoever's in a doorway hides all round it)
 bowly.wait(0.6).pose(d_, "inout", x=LET_GO + 50.0 + GAP, legs="walk", phase=bowly.st["phase"] + 20.0, arms="push")
-bowly.set(legs="stand", phase=0.0).pose(0.2, "out", lean=-8.0).pose(0.3, lean=0.0, arms="down")
+bowly.set(legs="stand", phase=0.0).pose(0.2, "out", lean=8.0).pose(0.3, lean=0.0, arms="down")
 later(chaise, bowly.t - 0.3).pose(0.5, "out", x=cx_door)            # (...it slides on, into the doorway...)
 FIT1 = chaise.t
 HOME_DOOR.inside.append([FIT1, FIT1 + 1.0])
 chaise.pose(0.6, "inout", k=0.82, y=float(BASE - 14)).set(visible=0)
 ep.cue(FIT1 + 0.3, "whoosh-soft.wav", 0.4)
 ep.cue(FIT1 + 0.6, C.ta_da(), 0.4)
-later(bowly, FIT1).face(**F(A.BLISS, smile=1.0)).wait(0.8)
+later(bowly, FIT1).face(**F(A.BLISS, smile=1.0)).wait(0.5)
+for k in range(2):                                                  # (a little jig)
+    bowly.pose(0.16, "out", lift=24.0).pose(0.16, "in", lift=0.0)
+ep.cue(FIT1 + 0.55, C.xylo_run(["C6", "E6"], step=0.12), 0.3)
 A.smug_to_camera(ep, bowly, 0.5)
 IN_L = bowly.t
 lx_ = long_.st["x"]
@@ -1105,7 +1136,7 @@ ep.cue(bowly.t, C.squeak(), 0.3)
 d_ = 2.4
 long_.pose(d_, "inout", x=LET_GO)
 bowly.wait(0.6).pose(d_, "inout", x=LET_GO + 50.0 + GAP, legs="walk", phase=bowly.st["phase"] + 24.0, arms="push")
-bowly.set(legs="stand", phase=0.0).pose(0.2, "out", lean=-8.0).pose(0.3, lean=0.0, arms="down")
+bowly.set(legs="stand", phase=0.0).pose(0.2, "out", lean=8.0).pose(0.3, lean=0.0, arms="down")
 later(long_, bowly.t - 0.3).pose(0.5, "out", x=cx_door)             # (...and in it slides)
 FIT2 = long_.t
 HOME_DOOR.inside.append([FIT2, FIT2 + 1.0])
@@ -1253,7 +1284,30 @@ later(long_, GIVES).pose(0.5, "out", x=LONG2 + 80.0)
 bowly.pose(0.4, "in", x=join2 + 40.0, y=float(BASE) - 6.0, rot=-80.0)
 bonk(bowly.t, 8)
 pidge_laughs(max(bowly.t + 0.3, MUG_BACK + 0.4), 1.8, back=room_wide)
-END = beats["end card"] = max(bowly.t, pidge.t) + 0.4
+# ---- and the free one? Biscuit's.
+TAG = beats["...and the free one? (Biscuit's)"] = max(bowly.t, pidge.t) + 0.4
+loc(TAG, "home")
+ep.shot(TAG, "hold", cut=True, cx=1080.0, cy=460.0, zoom=1.45)
+later(pidge, TAG).set(x=LAMP_X, y=PERCH_Y, facing=-1, laugh=0, fly=0)
+chick_at(TAG, "lamp")
+later(biscuit, TAG + 0.3).set(visible=1, x=FX + 46.0, facing=-1, shown=0.0, run=0.0, carry="", carry2="", wag=0,
+                              lift=0.0)
+ep.cue(TAG + 0.3, C.sniff(3), 0.4)
+d_ = 1.6
+biscuit.pose(d_, "linear", x=FX - 260.0, shown=306.0, run=biscuit.st["run"] + d_ * 14)   # (out from under the fence -
+trot(biscuit, 1010.0, speed=200)                                    #  a sniff along it...)
+biscuit.pose(0.3, sniff=1.0).pose(0.3, sniff=0.0)
+HOP = biscuit.t
+biscuit.arc(0.45, 990.0, float(BASE - 128), -70)                    # (...hop: up onto it)
+ep.cue(HOP, C.boing(0.3, 420), 0.4)
+biscuit.set(wag=1)
+ep.cue(HOP + 0.55, C.yip(2), 0.4)                                   # (yip yip: his.)
+later(pidge, HOP + 0.5)
+A.pidge_fly(ep, pidge, 1200.0, float(BASE - 260), 1.0, -50)         # (Pidge and the chick come and sit on it too)
+pidge.set(facing=-1)
+chick_move(HOP + 0.7, 1.0, CHICK_LAMP, (1162.0, float(BASE - 262)), "fly", h=-40.0)
+ep.cue(HOP + 1.8, C.coo(2), 0.35)
+END = beats["end card"] = HOP + 3.4
 TOTAL = END + 6.0
 ep.cue(END, C.xylo_run(["C5", "E5", "G5", "C6"], step=0.08), 0.45)
 ep.cue(END + 0.45, C.ta_da(), 0.4)
